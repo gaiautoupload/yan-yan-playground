@@ -16,6 +16,18 @@ Release 445 — 2026-11-26 (Asia/Taipei).
 
 - The next care follow-up recovered the previously missing browser coverage using short calls: 360×800, 390×844 and 844×390 each completed sleep, direct switch to hug, feeding, bathing, guidance replay and Home. Every action returned the expected status, and Home paused/cleared audio at each size. The viewport was reset. These click-based in-app browser samples supplement the earlier 320×568 result; gestures, physical touch and actual audio listening were not tested in this follow-up. Application code and deployment remained unchanged.
 
+### December 2 production follow-up (Asia/Taipei)
+
+The ChatGPT in-app browser recovered after earlier unavailable-browser checks. The following returned browser results cover unchanged release 445; they do not represent a new deployment. No external browser was used, and temporary viewport overrides were reset after each follow-up.
+
+- At 320×568, 360×800, 390×844 and 844×390, click-based care completed sleep → direct switch to hug → feed → bath → replay guidance → Home. Each action produced its expected feedback, and Home left audio paused with no source.
+- At 390×844, normal-speed Woodman level 16 advanced from 0% to 17%, stayed at 17% while paused, and preserved 17% after returning Home and reopening. Continue/reentry displayed the preparation phase. Subsequent green-light holds reached 35%, 55%, 73%, 90% and 100%. The completion screenshot showed both actions, Next opened level 17 at 0%, and category/Home navigation cleared audio. This was a segmented pause/return/resume round, not uninterrupted timing or audio synchronization coverage.
+- Fresh hide-and-seek rounds completed at all four sizes, followed by Replay and Home. Early cat/dog discoveries counted before the requested rabbit; optional butterfly discovery did not block completion. The 320×568 screenshot showed rabbit long ears, cat pointed ears and dog hanging ears. Home cleared audio at every size.
+- At all four sizes, selecting banana then dragging strawberry onto the baby produced the fed response and 😋. At 320×568, a separate strawberry drop outside the baby first produced the retry prompt while banana remained selected; the subsequent drop onto the baby succeeded. Each sample ended at Home with paused/source-free audio.
+- Separate washing drags across the baby produced ✨ and the washed response at all four sizes. Switching through hug reset washing between samples. Home paused and cleared audio at every size.
+
+These are browser pointer samples. Physical touch, actual audio listening, active-gesture rotation and exhaustive timing checks remain unverified. No application files changed during these follow-ups.
+
 ## Release 444
 
 - Speech that already finished ignores subsequent error callbacks and rejected playback promises. Successful guidance can no longer acquire a misleading retry marker from these late events. Genuine failures still expose replay guidance.
