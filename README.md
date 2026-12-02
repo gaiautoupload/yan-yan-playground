@@ -32,6 +32,13 @@ The ChatGPT in-app browser recovered after earlier unavailable-browser checks. T
 
 These are browser pointer samples. Physical touch, actual audio listening, active-gesture rotation and exhaustive timing checks remain unverified. A separate HTTP request for the sleep guidance returned 200, audio/mpeg and 28,368 bytes with an MP3 header; this checks the service response, not browser playback or listening. No application files changed during these follow-ups.
 
+### December 3 Woodman viewport follow-up (Asia/Taipei)
+
+- In the ChatGPT in-app browser, level 17 started at 0% at 320×568 and reached 17%. After releasing the hold, changing to 844×390 automatically paused the game, preserved 17% and cleared audio. Continue displayed the preparation phase, then green-light input reached 35%. Returning to 320×568 paused again at 35%; category/Home navigation cleared audio.
+- A later browser turn reopened level 17 at 360×800 with 35% preserved. Green-light holds reached 55%, 73%, 92% and 100%, with no retry count displayed. The completion screenshot showed both actions fully visible. Next opened level 18 at 0%, then category/Home navigation cleared audio. Viewport overrides were reset after both turns.
+
+This was one round split across viewport changes and separate browser turns, not an uninterrupted round from 0% at 360×800. Resizing while a pointer remained pressed, physical-phone rotation and actual audio listening were not tested. Application code and the release 445 deployment remained unchanged.
+
 ## Release 444
 
 - Speech that already finished ignores subsequent error callbacks and rejected playback promises. Successful guidance can no longer acquire a misleading retry marker from these late events. Genuine failures still expose replay guidance.
