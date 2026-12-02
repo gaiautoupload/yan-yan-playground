@@ -26,7 +26,11 @@ The ChatGPT in-app browser recovered after earlier unavailable-browser checks. T
 - At all four sizes, selecting banana then dragging strawberry onto the baby produced the fed response and 😋. At 320×568, a separate strawberry drop outside the baby first produced the retry prompt while banana remained selected; the subsequent drop onto the baby succeeded. Each sample ended at Home with paused/source-free audio.
 - Separate washing drags across the baby produced ✨ and the washed response at all four sizes. Switching through hug reset washing between samples. Home paused and cleared audio at every size.
 
-These are browser pointer samples. Physical touch, actual audio listening, active-gesture rotation and exhaustive timing checks remain unverified. No application files changed during these follow-ups.
+- Later follow-ups at all four sizes held the baby for two seconds in hug mode, then released. The hug response appeared and the holding class was absent after release. Home cleared audio each time; the 320×568 sample also switched to sleep successfully after the hold.
+- At 320×568, hide-and-seek preserved the discovered rabbit and butterfly after Home/reentry. Clicking the already found rabbit did not complete the round; finding the remaining cat and dog did. Both Home exits cleared audio.
+- At 320×568, care preserved the sleeping baby after a full page reload and reopening from Home. Waking the baby, switching to feeding and returning Home worked, with audio cleared at Home.
+
+These are browser pointer samples. Physical touch, actual audio listening, active-gesture rotation and exhaustive timing checks remain unverified. A separate HTTP request for the sleep guidance returned 200, audio/mpeg and 28,368 bytes with an MP3 header; this checks the service response, not browser playback or listening. No application files changed during these follow-ups.
 
 ## Release 444
 
