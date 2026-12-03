@@ -37,6 +37,12 @@ function start(){
  cleanup=()=>{cancelDrag();listeners.abort()};
  const prompts={feed:'把食物拖給娃娃。也可以選食物，再點娃娃。',bath:'洗澡囉！在泡泡上搓搓，也可以點一下。',hug:'按住娃娃，抱緊緊！放開再抱一次。',sleep:'晚安。點點娃娃，陪他睡覺。'};
  screen.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>{if(!live())return;cancelDrag();if(activity===b.dataset.activity){tell(prompt());return}completedStrokeDistance=0;activity=b.dataset.activity;if(activity!=='sleep')sleeping=false;washed=false;fed=false;paint();save();audio.play('tap');tell(prompt())});
+ function foodReachesBaby(event){
+  const bounds=baby.getBoundingClientRect();
+  const margin=14;
+  return event.clientX>=bounds.left-margin && event.clientX<=bounds.right+margin
+   && event.clientY>=bounds.top-margin && event.clientY<=bounds.bottom+margin;
+ }
  screen.querySelectorAll('[data-food]').forEach(b=>{
   let suppressClick=false;
   b.onclick=()=>{if(suppressClick){suppressClick=false;return}if(!live())return;food=b.dataset.food;fed=false;paint();save();tell(({ '🍌':'香蕉','🍓':'草莓','🥣':'粥'})[food]+'，拖給娃娃，或點娃娃餵一口。')};
@@ -48,9 +54,9 @@ function start(){
    drag.moved=true;suppressClick=true;e.preventDefault();
    let ghost=screen.querySelector('.pretend-drag-food');if(!ghost){ghost=document.createElement('span');ghost.className='pretend-drag-food';ghost.setAttribute('aria-hidden','true');ghost.textContent=b.dataset.food;screen.appendChild(ghost)}
    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
-   const r=baby.getBoundingClientRect();baby.classList.toggle('pretend-drop-ready',e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);
+   baby.classList.toggle('pretend-drop-ready',foodReachesBaby(e));
   };
-  b.onpointerup=e=>{if(!drag||drag.id!==e.pointerId||drag.button!==b)return;const moved=drag.moved,r=baby.getBoundingClientRect(),hit=moved&&live()&&activity==='feed'&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;cancelDrag();if(hit){food=b.dataset.food;baby.click()}else if(moved)tell('沒關係，再拖給娃娃。')};
+  b.onpointerup=e=>{if(!drag||drag.id!==e.pointerId||drag.button!==b)return;const moved=drag.moved,hit=moved&&live()&&activity==='feed'&&foodReachesBaby(e);cancelDrag();if(hit){food=b.dataset.food;baby.click()}else if(moved)tell('沒關係，再拖給娃娃。')};
   b.onpointercancel=b.onlostpointercapture=e=>{if(drag&&drag.id===e.pointerId){suppressClick=true;cancelDrag()}};
  });
  window.addEventListener('blur',cancelDrag,{signal:listeners.signal});
