@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function fixture(){
  let screen,ghost=null;const spoken=[];
- function node(){const attrs={},classes=new Set(),captured=new Set();return {dataset:{},style:{},isConnected:true,textContent:'',hidden:false,offsetWidth:10,
+ function node(){const attrs={},classes=new Set(),captured=new Set();return {querySelectorAll:()=>[],dataset:{},style:{},isConnected:true,textContent:'',hidden:false,offsetWidth:10,
   classList:{add:(...a)=>a.forEach(x=>classes.add(x)),remove:(...a)=>a.forEach(x=>classes.delete(x)),contains:c=>classes.has(c),toggle:(c,v)=>v?classes.add(c):classes.delete(c)},
   setAttribute:(k,v)=>attrs[k]=v,getAttribute:k=>attrs[k],click(){this.onclick?.()},
   setPointerCapture:id=>captured.add(id),hasPointerCapture:id=>captured.has(id),releasePointerCapture:id=>captured.delete(id),

@@ -10,7 +10,7 @@ function start(){
  stop();audio.unlock();const saved=checkpoint(sh.state.pretendSession);
  let {activity,food,sleeping,washed,fed}=saved||{activity:'hug',food:'🍌',sleeping:false,washed:false,fed:false};
  const save=()=>{sh.state.pretendSession={version:1,activity,food,sleeping,washed,fed};sh.persist()};
- sh.app.innerHTML='<section class="screen pretend-screen"><header class="bar"><button class="iconbtn" id="pretend-home" aria-label="回首頁">⌂</button><span class="chip">🧸 照顧娃娃</span><button class="iconbtn" id="pretend-voice" aria-label="再聽一次">🔊</button></header><main class="pretend-room"><div class="pretend-window" aria-hidden="true">☀️ ☁️</div><div class="pretend-hearts" aria-hidden="true">💛 💛 💛</div><button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃"><span class="pretend-face" aria-hidden="true">👶</span><span class="pretend-effect" aria-hidden="true">🧸</span><span class="pretend-hand" aria-hidden="true">👆</span></button><div class="pretend-bed" aria-hidden="true">🛏️</div><div class="pretend-food" aria-label="選擇食物" hidden><button data-food="🍌" aria-label="選香蕉">🍌</button><button data-food="🍓" aria-label="選草莓">🍓</button><button data-food="🥣" aria-label="選粥">🥣</button></div></main><footer class="pretend-tools" aria-label="自由選擇照顧方式"><button data-activity="feed" aria-label="餵飯" aria-pressed="false">🥣</button><button data-activity="bath" aria-label="洗澡" aria-pressed="false">🛁</button><button data-activity="hug" aria-label="抱抱" aria-pressed="true">🧸</button><button data-activity="sleep" aria-label="睡覺" aria-pressed="false">🌙</button></footer><div class="pretend-status" role="status" aria-live="polite"></div></section>';
+ sh.app.innerHTML='<section class="screen pretend-screen"><header class="bar"><button class="iconbtn" id="pretend-home" aria-label="回首頁">⌂</button><span class="chip">🧸 照顧娃娃</span><button class="iconbtn" id="pretend-voice" aria-label="再聽一次">🔊</button></header><main class="pretend-room"><div class="pretend-window" aria-hidden="true">☀️ ☁️</div><div class="pretend-hearts" aria-hidden="true">💛 💛 💛</div><button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃"><span class="bath-tub" aria-hidden="true">🛁</span><span class="bath-foam" aria-hidden="true"><i>🫧</i><i>🫧</i><i>🫧</i></span><span class="pretend-face" aria-hidden="true">👶</span><span class="pretend-effect" aria-hidden="true">🧸</span><span class="pretend-hand" aria-hidden="true">👆</span></button><div class="pretend-bed" aria-hidden="true">🛏️</div><div class="pretend-food" aria-label="選擇食物" hidden><button data-food="🍌" aria-label="選香蕉">🍌</button><button data-food="🍓" aria-label="選草莓">🍓</button><button data-food="🥣" aria-label="選粥">🥣</button></div></main><footer class="pretend-tools" aria-label="自由選擇照顧方式"><button data-activity="feed" aria-label="餵飯" aria-pressed="false">🥣</button><button data-activity="bath" aria-label="洗澡" aria-pressed="false">🛁</button><button data-activity="hug" aria-label="抱抱" aria-pressed="true">🧸</button><button data-activity="sleep" aria-label="睡覺" aria-pressed="false">🌙</button></footer><div class="pretend-status" role="status" aria-live="polite"></div></section>';
  const screen=sh.app.querySelector('.pretend-screen');owner=screen;
  const live=()=>owner===screen&&screen.isConnected;
  const baby=screen.querySelector('#pretend-baby'),effect=screen.querySelector('.pretend-effect');
@@ -19,10 +19,12 @@ function start(){
   baby.classList.remove('pretend-scrubbing');
   const roomProps = { feed: '🪑', bath: '🛁', hug: '🧸', sleep: '🛏️' };
   screen.querySelector('.pretend-bed').textContent = roomProps[activity];
+  baby.classList.toggle('bath-clean', activity==='bath' && washed);
+  baby.querySelectorAll('.bath-foam i').forEach(bubble=>bubble.classList.remove('popped'));
   screen.dataset.activity=activity;screen.classList.toggle('is-asleep',sleeping);
-  screen.querySelector('.pretend-hand').textContent=activity==='bath'?'🖐️ ↔️':'👆';
+  screen.querySelector('.pretend-hand').textContent=activity==='bath'?'🖐️':'👆';
   screen.querySelector('.pretend-window').textContent=sleeping?'🌙 ⭐':'☀️ ☁️';
-  screen.querySelector('.pretend-face').textContent=sleeping?'😴':'👶';
+  screen.querySelector('.pretend-face').textContent=sleeping?'😴':activity==='bath'&&washed?'😊':'👶';
   screen.querySelector('.pretend-food').hidden=activity!=='feed';
   screen.querySelectorAll('[data-activity]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.activity===activity)));
   screen.querySelectorAll('[data-food]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.food===food)));
@@ -32,7 +34,7 @@ function start(){
  let drag=null,wash=null,hugging=null,suppressWashClick=false;const listeners=new AbortController();
  function cancelDrag(){baby.classList.remove('pretend-scrubbing','pretend-hugging');if(hugging!==null){suppressWashClick=true;const id=hugging;hugging=null;if(baby.hasPointerCapture(id))baby.releasePointerCapture(id)}if(wash){suppressWashClick=true;const id=wash.id;wash=null;if(baby.hasPointerCapture(id))baby.releasePointerCapture(id)}const old=drag;drag=null;screen.querySelector('.pretend-drag-food')?.remove();baby.classList.remove('pretend-drop-ready');if(old&&old.button.hasPointerCapture(old.id))old.button.releasePointerCapture(old.id)}
  cleanup=()=>{cancelDrag();listeners.abort()};
- const prompts={feed:'把食物拖給娃娃。也可以選食物，再點娃娃。',bath:'洗澡囉！在娃娃身上搓搓，也可以點一下。',hug:'按住娃娃，抱緊緊！放開再抱一次。',sleep:'晚安。點點娃娃，陪他睡覺。'};
+ const prompts={feed:'把食物拖給娃娃。也可以選食物，再點娃娃。',bath:'洗澡囉！在泡泡上搓搓，也可以點一下。',hug:'按住娃娃，抱緊緊！放開再抱一次。',sleep:'晚安。點點娃娃，陪他睡覺。'};
  screen.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>{if(!live())return;cancelDrag();if(activity===b.dataset.activity){tell(prompt());return}activity=b.dataset.activity;if(activity!=='sleep')sleeping=false;washed=false;fed=false;paint();save();audio.play('tap');tell(prompt())});
  screen.querySelectorAll('[data-food]').forEach(b=>{
   let suppressClick=false;
@@ -64,6 +66,10 @@ function start(){
   if(wash.travel<24)return;e.preventDefault();suppressWashClick=true;
   baby.classList.toggle('pretend-scrubbing',!wash.done&&wash.distance>=24&&inside(e.clientX,e.clientY));
   if(wash.done)return;
+  baby.querySelectorAll('.bath-foam i').forEach(bubble=>{
+   const bounds=bubble.getBoundingClientRect();
+   if(e.clientX>=bounds.left-8 && e.clientX<=bounds.right+8 && e.clientY>=bounds.top-8 && e.clientY<=bounds.bottom+8) bubble.classList.add('popped');
+  });
   if(!inside(e.clientX,e.clientY))return;
   if(wash.distance>=80){wash.done=true;washed=true;paint();save();audio.play('hit');tell('搓搓洗洗，娃娃洗乾淨了！')}
  };

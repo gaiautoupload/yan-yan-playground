@@ -39,3 +39,35 @@
   left: 5%;
   font-size: clamp(42px, 13vmin, 82px);
 }
+.bath-tub, .bath-foam { display: none; }
+.pretend-screen[data-activity=bath] .pretend-bed,
+.pretend-screen[data-activity=bath] .pretend-effect { display: none; }
+.pretend-screen[data-activity=bath] .pretend-baby {
+  width: min(86%, 350px);
+  max-width: 350px;
+  isolation: isolate;
+  container-type: size;
+}
+.pretend-screen[data-activity=bath] .pretend-face {
+  position: absolute; top: 22%; font-size: min(32cqw, 34cqh);
+}
+.pretend-screen[data-activity=bath] .bath-tub {
+  display: grid; place-items: center; position: absolute; inset: 30% 0 0;
+  font-size: min(78cqw, 72cqh); line-height: 1; pointer-events: none;
+}
+.pretend-screen[data-activity=bath] .bath-foam {
+  display: flex; justify-content: center; position: absolute; top: 51%;
+  inset-inline: 12%; z-index: 2; pointer-events: none;
+}
+.bath-foam i { font-size: min(16cqw, 18cqh); font-style: normal; transition: opacity .18s; }
+.bath-foam .popped, .bath-clean .bath-foam i { opacity: 0; }
+.pretend-screen[data-activity=bath] .pretend-hand {
+  top: 55%; left: 30%; bottom: auto; z-index: 3; pointer-events: none;
+  animation: bath-demo 1.6s ease-in-out infinite alternate;
+}
+@keyframes bath-demo { to { left: 60%; } }
+.pretend-screen[data-activity=bath] :is(.bath-clean,.pretend-scrubbing) .pretend-hand { visibility: hidden; }
+@media(prefers-reduced-motion:reduce) {
+  .pretend-screen[data-activity=bath] .pretend-hand { animation: none; }
+  .pretend-screen[data-activity=bath] .pretend-hand::after { content: '↔'; }
+}
