@@ -31,11 +31,12 @@ function start(){
   effect.textContent=activity==='feed'?(fed?'😋':food):activity==='bath'?'🫧':activity==='sleep'?(sleeping?'💤':'🌙'):'💛';
   baby.setAttribute('aria-label',activity==='feed'?'餵娃娃吃東西':activity==='bath'?(washed?'再玩一次泡泡':'幫娃娃洗泡泡'):activity==='sleep'?(sleeping?'叫醒娃娃':'哄娃娃睡覺'):'抱抱娃娃');
  }
+ let completedStrokeDistance=0;
  let drag=null,wash=null,hugging=null,suppressWashClick=false;const listeners=new AbortController();
  function cancelDrag(){baby.classList.remove('pretend-scrubbing','pretend-hugging');if(hugging!==null){suppressWashClick=true;const id=hugging;hugging=null;if(baby.hasPointerCapture(id))baby.releasePointerCapture(id)}if(wash){suppressWashClick=true;const id=wash.id;wash=null;if(baby.hasPointerCapture(id))baby.releasePointerCapture(id)}const old=drag;drag=null;screen.querySelector('.pretend-drag-food')?.remove();baby.classList.remove('pretend-drop-ready');if(old&&old.button.hasPointerCapture(old.id))old.button.releasePointerCapture(old.id)}
  cleanup=()=>{cancelDrag();listeners.abort()};
  const prompts={feed:'把食物拖給娃娃。也可以選食物，再點娃娃。',bath:'洗澡囉！在泡泡上搓搓，也可以點一下。',hug:'按住娃娃，抱緊緊！放開再抱一次。',sleep:'晚安。點點娃娃，陪他睡覺。'};
- screen.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>{if(!live())return;cancelDrag();if(activity===b.dataset.activity){tell(prompt());return}activity=b.dataset.activity;if(activity!=='sleep')sleeping=false;washed=false;fed=false;paint();save();audio.play('tap');tell(prompt())});
+ screen.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>{if(!live())return;cancelDrag();if(activity===b.dataset.activity){tell(prompt());return}completedStrokeDistance=0;activity=b.dataset.activity;if(activity!=='sleep')sleeping=false;washed=false;fed=false;paint();save();audio.play('tap');tell(prompt())});
  screen.querySelectorAll('[data-food]').forEach(b=>{
   let suppressClick=false;
   b.onclick=()=>{if(suppressClick){suppressClick=false;return}if(!live())return;food=b.dataset.food;fed=false;paint();save();tell(({ '🍌':'香蕉','🍓':'草莓','🥣':'粥'})[food]+'，拖給娃娃，或點娃娃餵一口。')};
@@ -71,9 +72,11 @@ function start(){
    if(e.clientX>=bounds.left-8 && e.clientX<=bounds.right+8 && e.clientY>=bounds.top-8 && e.clientY<=bounds.bottom+8) bubble.classList.add('popped');
   });
   if(!inside(e.clientX,e.clientY))return;
-  if(wash.distance>=80){wash.done=true;washed=true;paint();save();audio.play('hit');tell('搓搓洗洗，娃娃洗乾淨了！')}
+  if(completedStrokeDistance+wash.distance>=80){wash.done=true;completedStrokeDistance=0;washed=true;paint();save();audio.play('hit');tell('搓搓洗洗，娃娃洗乾淨了！')}
  };
- baby.onpointerup=e=>{if(hugging===e.pointerId){hugging=null;baby.classList.remove('pretend-hugging');if(baby.hasPointerCapture(e.pointerId))baby.releasePointerCapture(e.pointerId);return}if(!wash||wash.id!==e.pointerId)return;baby.classList.remove('pretend-scrubbing');const id=wash.id;wash=null;if(baby.hasPointerCapture(id))baby.releasePointerCapture(id)};
+ baby.onpointerup=e=>{if(hugging===e.pointerId){hugging=null;baby.classList.remove('pretend-hugging');if(baby.hasPointerCapture(e.pointerId))baby.releasePointerCapture(e.pointerId);return}if(!wash||wash.id!==e.pointerId)return;
+  if(!wash.done && !washed && wash.distance>=24)completedStrokeDistance+=wash.distance;
+  baby.classList.remove('pretend-scrubbing');const id=wash.id;wash=null;if(baby.hasPointerCapture(id))baby.releasePointerCapture(id)};
  baby.onpointercancel=baby.onlostpointercapture=e=>{if(hugging===e.pointerId||wash&&wash.id===e.pointerId)cancelDrag()};
  baby.onclick=()=>{
   if(wash||drag||hugging!==null)return;
@@ -81,7 +84,7 @@ function start(){
   if(!live())return;
   baby.classList.remove('pretend-bounce');void baby.offsetWidth;baby.classList.add('pretend-bounce');
   if(activity==='feed'){fed=true;tell('啊嗚！好好吃，謝謝你！')}
-  else if(activity==='bath'){washed=!washed;tell(washed?'泡泡沖乾淨了，香香的！':'搓搓泡泡，洗洗小手！')}
+  else if(activity==='bath'){completedStrokeDistance=0;washed=!washed;tell(washed?'泡泡沖乾淨了，香香的！':'搓搓泡泡，洗洗小手！')}
   else if(activity==='sleep'){sleeping=!sleeping;tell(sleeping?'呼，娃娃睡著了。晚安。':'早安！我們再一起玩。')}
   else tell('抱緊緊！娃娃好開心，謝謝你照顧我。');
   paint();save();audio.play(activity==='sleep'?'tap':'hit');
