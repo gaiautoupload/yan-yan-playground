@@ -57,17 +57,24 @@ function decorateWin(){
 }
 function decorateHub(){
  const el=app.querySelector('#yan-hub');if(!el)return;
- const cards=el.querySelectorAll('.hub-cat');
- if(cards.length){
-  const s=summary(),head=el.querySelector('.hub-head');
-  if(head&&!head.querySelector('.passport-total')){const info=document.createElement('small');info.className='passport-total';info.textContent='📒 冒險護照 '+s.done+'/'+s.total+'　🏅 '+s.medals+'/'+groups.length;head.appendChild(info)}
-  cards.forEach(card=>{
-   const id=card.dataset.g,p=progress(id);
-   if(!p.total||card.querySelector('.passport-count'))return;
-   const badge=document.createElement('span');badge.className='passport-count';badge.textContent=(p.medal?'🏅 ':'📒 ')+p.done+'/'+p.total;card.appendChild(badge);
-  });
-  return;
+ if(!el.querySelector('.hub-cats')||el.querySelector('.passport-book'))return;
+ const book=document.createElement('details');
+ book.className='passport-book hub-more';
+ const toggle=document.createElement('summary');
+ toggle.textContent='📒 冒險護照';
+ book.appendChild(toggle);
+ const totals=summary();
+ const overview=document.createElement('p');
+ overview.textContent='印章 '+totals.done+'/'+totals.total+'　🏅 '+totals.medals+'/'+groups.length;
+ book.appendChild(overview);
+ const list=document.createElement('ul');
+ for(const [id,icon,title] of groups){
+  const count=progress(id),row=document.createElement('li');
+  row.textContent=icon+' '+title+'　'+count.done+'/'+count.total+(count.medal?' 🏅':'');
+  list.appendChild(row);
  }
+ book.appendChild(list);
+ el.appendChild(book);
 }
 
 const observer=new MutationObserver(()=>{decorateWin();decorateHub()});observer.observe(app,{childList:true,subtree:true});decorateHub();
