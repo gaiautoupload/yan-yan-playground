@@ -17,6 +17,8 @@ function start(){
  const tell=text=>{if(live()){screen.querySelector('.pretend-status').textContent=text;sh.say(text)}};
  function paint(){
   baby.classList.remove('pretend-scrubbing');
+  const roomProps = { feed: '🪑', bath: '🛁', hug: '🧸', sleep: '🛏️' };
+  screen.querySelector('.pretend-bed').textContent = roomProps[activity];
   screen.dataset.activity=activity;screen.classList.toggle('is-asleep',sleeping);
   screen.querySelector('.pretend-hand').textContent=activity==='bath'?'🖐️ ↔️':'👆';
   screen.querySelector('.pretend-window').textContent=sleeping?'🌙 ⭐':'☀️ ☁️';
