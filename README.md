@@ -39,6 +39,15 @@ These are browser pointer samples. Physical touch, actual audio listening, activ
 
 This was one round split across viewport changes and separate browser turns, not an uninterrupted round from 0% at 360×800. Resizing while a pointer remained pressed, physical-phone rotation and actual audio listening were not tested. Application code and the release 445 deployment remained unchanged.
 
+### December 3 care gesture interruption follow-up (Asia/Taipei)
+
+The in-app browser's permitted CDP mouse input supported separate press, move and release actions. These samples used that input to keep the mouse pressed during viewport changes; they are not physical touch or phone-rotation tests.
+
+- Holding the baby in hug mode at 320×568 added the holding class. Changing to 844×390 while still pressed removed that class. Releasing did not trigger the hug response or switch activities; a subsequent ordinary hug click worked. Home cleared audio.
+- At 320×568, strawberry was dragged onto the baby without releasing: one drag ghost and the drop-ready marker were present. Changing to 844×390 removed both. Releasing left banana selected and did not feed the baby. A fresh strawberry drag then succeeded, and Home cleared audio.
+
+All pressed buttons were released and viewport overrides reset before finishing. No application files changed or deployment was repeated.
+
 ## Release 444
 
 - Speech that already finished ignores subsequent error callbacks and rejected playback promises. Successful guidance can no longer acquire a misleading retry marker from these late events. Genuine failures still expose replay guidance.
