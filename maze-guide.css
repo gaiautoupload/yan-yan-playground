@@ -13,3 +13,19 @@
 .maze-guide-tools button{width:100%;min-width:0;min-height:48px;padding:5px 3px;line-height:1.2;overflow-wrap:anywhere}
 @media(max-height:640px){.maze-guide-tools{width:min(96vw,530px);gap:4px}.maze-guide-tools button{min-height:44px;font-size:clamp(11px,3.2vw,15px);padding:4px 2px}}
 @media(pointer:coarse){.maze-guide-tools button{min-height:44px}}
+
+.maze-shell .maze-assist {
+  max-width: 100%;
+  text-align: center;
+  flex: 0 0 auto;
+}
+.maze-assist summary {
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: #fff3cb;
+  color: #513722;
+  font-weight: bold;
+}
+.maze-assist[open] { max-height: 35dvh; overflow-y: auto; }
+.maze-assist[open] summary { position: sticky; top: 0; z-index: 2; }
