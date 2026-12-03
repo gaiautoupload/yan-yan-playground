@@ -286,6 +286,12 @@ function start(){solved=false;errors=0;selected=null;matches=[];flipped=[];busy=
 
 // Tap-to-swap and drag-to-swap. No written instructions are required to solve.
 function renderOrdering(board,q){
+ function storyPicture(card){
+  if(q.story.name!=='蘋果樹長大')return card.icon;
+  const stage=q.story.items.indexOf(card.icon);
+  if(stage<0)return card.icon;
+  return `<img src="./assets/apple-growth-${stage}.svg" alt="" draggable="false" style="width:1.3em;height:1.3em;vertical-align:middle;pointer-events:none">`;
+ }
  let picked=null,down=null;
  board.innerHTML=`<div class="order-shell"><div class="order-scene"><img src="./assets/mom.webp" alt="媽媽"><span class="order-story-name">${q.story.icon} ${q.story.name}</span><button type="button" class="order-story-audio" id="story-replay" aria-label="再聽一次故事">🔊 故事</button><img src="./assets/kid.webp" alt="彥彥"></div><div class="order-track" id="order-track" style="--order-n:${q.cards.length}" role="group" aria-label="圖片排序"></div><div class="order-arrows" aria-hidden="true">${Array.from({length:q.cards.length},(_,i)=>i===q.cards.length-1?'🏁':'➜').map(x=>`<span>${x}</span>`).join('')}</div><div class="order-progress" id="order-progress">${'⭐'.repeat(q.cards.length)}　👩‍👦</div><div class="order-checkpoint"><button type="button" id="order-undo" aria-label="撤銷上一步交換">↶ 回上一步</button><span id="order-save-indicator" aria-live="polite">${q.resumed?'💾 接著上次排':'💾 自動存檔'}</span></div></div>`;
  const track=board.querySelector('#order-track'),status=board.querySelector('#order-progress'),undoBtn=board.querySelector('#order-undo'),saveIndicator=board.querySelector('#order-save-indicator');
@@ -293,7 +299,7 @@ function renderOrdering(board,q){
  function openStoryTheatre(){
   if(game!==q||board.querySelector('.order-theatre'))return;
   const cover=document.createElement('div');cover.className='order-theatre';
-  cover.innerHTML=`<div class="theatre-panel"><div class="theatre-family"><img src="./assets/mom.webp" alt="媽媽"><div><div class="theatre-title">${q.story.icon} ${q.story.name}</div><div class="theatre-caption">👩‍👦 📖 ✨</div></div><img src="./assets/kid.webp" alt="彥彥"></div><button class="theatre-narrate" id="theatre-narrate" aria-label="聽媽媽說這一關的故事">🔊 👩 媽媽說故事</button><div class="theatre-steps" style="--story-count:${q.correct.length}">${q.correct.map((c,i)=>`<button class="theatre-step" data-story-step="${i}" aria-label="故事第${i+1}步：${q.stepVoices[c.key]}"><span class="theatre-number">${i+1}</span><span class="theatre-icon">${c.icon}</span><span class="theatre-arrow">${i===q.correct.length-1?'🏁':'➜'}</span></button>`).join('')}</div><button class="theatre-start" id="theatre-start" aria-label="開始圖片排序遊戲">▶️ 開始排排隊</button></div>`;
+  cover.innerHTML=`<div class="theatre-panel"><div class="theatre-family"><img src="./assets/mom.webp" alt="媽媽"><div><div class="theatre-title">${q.story.icon} ${q.story.name}</div><div class="theatre-caption">👩‍👦 📖 ✨</div></div><img src="./assets/kid.webp" alt="彥彥"></div><button class="theatre-narrate" id="theatre-narrate" aria-label="聽媽媽說這一關的故事">🔊 👩 媽媽說故事</button><div class="theatre-steps" style="--story-count:${q.correct.length}">${q.correct.map((c,i)=>`<button class="theatre-step" data-story-step="${i}" aria-label="故事第${i+1}步：${q.stepVoices[c.key]}"><span class="theatre-number">${i+1}</span><span class="theatre-icon">${storyPicture(c)}</span><span class="theatre-arrow">${i===q.correct.length-1?'🏁':'➜'}</span></button>`).join('')}</div><button class="theatre-start" id="theatre-start" aria-label="開始圖片排序遊戲">▶️ 開始排排隊</button></div>`;
   board.appendChild(cover);
   cover.querySelector('#theatre-narrate').onclick=()=>say(q.voice);
   cover.querySelectorAll('[data-story-step]').forEach(btn=>btn.onclick=()=>{
@@ -305,7 +311,7 @@ function renderOrdering(board,q){
  board.querySelector('#story-replay').onclick=()=>{openStoryTheatre();say(q.voice)};
  setTimeout(()=>{if(game===q&&!solved)openStoryTheatre()},30);
  function paint(){
-  track.innerHTML=q.cards.map((c,i)=>`<button class="order-card ${picked===i?'picked':''} ${q.correct[i].key===c.key?'placed':''}" data-order="${i}" aria-label="第${i+1}張圖片：${q.stepVoices[c.key]}"><span class="order-num">${i+1}</span><span class="order-emoji">${c.icon}</span></button>`).join('');
+  track.innerHTML=q.cards.map((c,i)=>`<button class="order-card ${picked===i?'picked':''} ${q.correct[i].key===c.key?'placed':''}" data-order="${i}" aria-label="第${i+1}張圖片：${q.stepVoices[c.key]}"><span class="order-num">${i+1}</span><span class="order-emoji">${storyPicture(c)}</span></button>`).join('');
   const count=q.cards.filter((c,i)=>c.key===q.correct[i].key).length;
   status.innerHTML=`<span>👩‍👦</span><span>${Array.from({length:q.cards.length},(_,i)=>i<count?'⭐':'☆').join('')}</span><span>🏁</span>`;
   undoBtn.disabled=q.history.length===0;
