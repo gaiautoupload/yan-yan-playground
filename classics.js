@@ -61,7 +61,7 @@ function wood(){
   mom.classList.toggle('turned',phase==='red');
   words.textContent=paused?'✋ 休息一下':!state.voice?'🔇 點右上角 🔊':!audio.canSpeak()?'🔇 請開啟手機語音':ready?'👂 一二三木頭人':phase==='green'?'1️⃣ 2️⃣ 3️⃣ 🏃':'🛑 ✋ 🧊';
   button.disabled=ready||paused;
-  button.textContent=paused?'⏸ 暫停中':ready?'🎧 聽完就開始':phase==='green'?'👆 按住前進 🏃':'✋ 放開，不要動';
+  button.textContent=paused?'⏸ 暫停中':ready?'🎧 聽完就開始':phase==='green'?'按住前進':'放開小手';
   button.classList.toggle('stop',phase==='red');
   kid.style.left=Math.min(86,progress*.86)+'%';meter.style.width=progress+'%';
   speed.textContent=practice()?'🐇 正常速度':'🐢 慢慢玩';

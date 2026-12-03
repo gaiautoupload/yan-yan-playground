@@ -90,3 +90,28 @@
 .wood-signal.paused{background:#dce6fa;color:#576688;animation:none}
 #wood-status{font-size:clamp(14px,4vw,20px);padding:4px 2px}
 @media(max-height:620px){.wood-toolbar button{min-height:35px;font-size:13px}.wood-game{gap:3px}.wood-signal{font-size:clamp(20px,6vw,28px)}.wood-hold{min-height:62px}#wood-status{font-size:13px;padding:3px 1px}}
+
+/* Demonstrate contact and release on the control the child actually uses. */
+.wood-hold:enabled::before {
+  content: '👇';
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-end: .4em;
+  line-height: 1;
+  border-bottom: .1em solid currentColor;
+  animation: wood-press 1.3s ease-in-out infinite;
+}
+.wood-hold:enabled:active::before { animation: none; transform: translateY(.08em); }
+.wood-hold.stop:enabled::before {
+  content: '✋';
+  animation: none;
+  border-color: transparent;
+  transform: translateY(-.12em);
+}
+@keyframes wood-press {
+  0%, 100% { transform: translateY(-.12em); border-color: transparent; }
+  35%, 75% { transform: translateY(.08em); border-color: currentColor; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wood-hold:enabled::before { animation: none; }
+}
