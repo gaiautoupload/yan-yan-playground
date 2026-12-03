@@ -48,6 +48,12 @@ The in-app browser's permitted CDP mouse input supported separate press, move an
 
 All pressed buttons were released and viewport overrides reset before finishing. No application files changed or deployment was repeated.
 
+### December 3 Woodman held-input interruption follow-up (Asia/Taipei)
+
+A separate in-app browser CDP mouse sample started level 18 at 320×568. Keeping the forward button pressed while changing to 844×390 paused at 6% and cleared audio. Releasing left the game paused at 6%. After explicitly continuing, no further forward input was sent; progress remained 6% through the next red signal. Category/Home navigation cleared audio, and the viewport override was reset. An initial opening call timed out; the existing tab was recovered before gameplay, and the timeout supplied no test result.
+
+This sample did not complete level 18. It covers held mouse input during resizing, not physical touch, phone rotation or actual audio listening. Application code and deployment remained unchanged.
+
 ## Release 444
 
 - Speech that already finished ignores subsequent error callbacks and rejected playback promises. Successful guidance can no longer acquire a misleading retry marker from these late events. Genuine failures still expose replay guidance.
