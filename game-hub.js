@@ -69,6 +69,13 @@ function pickSurprise(){
  state.yanHubSurpriseRecent=[...recent,choice.key].slice(-4);
  persist();return true;
 }
+let libraryExtras;
+function openLibrary(extras){
+ libraryExtras=extras;
+ libraryExtras.open=false;
+ menuGroup=null;
+ window.YanClassics.menu();
+}
 function show(id){
  const el=app.querySelector('#yan-hub');if(!el)return;
  const g=groups.find(x=>x[0]===id);menuGroup=g?g[0]:null;
@@ -76,7 +83,7 @@ function show(id){
  const menu=el.closest('.classic-menu');if(menu)menu.scrollTop=0;
  if(!g){
   const saved=lastPlayed();
-  el.innerHTML='<div class="hub-head">選一款，慢慢玩<small>過關繼續同一款，想換再回來選</small></div>'+(saved?'<button class="hub-continue" data-continue="'+saved.id+':'+saved.i+'">▶ 繼續上次：'+saved.item[1]+'</button>':'')+'<div class="hub-cats">'+groups.map(x=>'<button class="hub-cat" data-g="'+x[0]+'"><span class="hub-category-icon">'+x[1]+'</span><b>'+x[2]+'</b><small>'+x[3]+'</small></button>').join('')+'</div>';return;
+  el.innerHTML='<div class="hub-head">遊戲圖書館</div>'+(saved?'<button class="hub-continue" data-continue="'+saved.id+':'+saved.i+'">▶ 繼續上次：'+saved.item[1]+'</button>':'')+'<div class="hub-cats">'+groups.map(x=>'<button class="hub-cat" data-g="'+x[0]+'"><span class="hub-category-icon">'+x[1]+'</span><b>'+x[2]+'</b><small>'+x[3]+'</small></button>').join('')+'</div>';if(libraryExtras)el.appendChild(libraryExtras);return;
  }
  const preferred={play:['YanHideSeek','YanPretendPlay'],look:['YanPhotoQuiz','YanFamilyTreasure'],memory:['YanMemoryCards','YanRhythmGame'],action:['YanClassics'],build:['YanPushBoxGame','YanPipeGame','YanParkingGame','YanRailGame'],logic:['YanSlidePuzzle','YanFeedGame']};
  const card=(x,i)=>'<div class="hub-mode-wrap"><button class="hub-mode" data-p="'+id+':'+i+'"><span>'+x[0]+'</span><b>'+x[1]+'<small>'+x[2]+'</small></b><span class="hub-open" aria-hidden="true">›</span></button></div>';
@@ -134,5 +141,5 @@ function nextOnWin(){
  b.addEventListener('click',e=>{if(!relay)return;e.preventDefault();e.stopImmediatePropagation();run(active,next,true)},true);
 }
 const observer=new MutationObserver(()=>{if(app.querySelector('.screen.home')){active=null;relay=false;surprise=false;}enhance();nextOnWin();syncSkip()});observer.observe(app,{childList:true,subtree:true});enhance();
-window.YanGameHub={groups,run,show,pickSurprise,pickPractice,skipRelay,toggleFavorite,favoriteEntries,lastPlayed,session:()=>({active,index,relay,surprise})};
+window.YanGameHub={groups,run,show,openLibrary,pickSurprise,pickPractice,skipRelay,toggleFavorite,favoriteEntries,lastPlayed,session:()=>({active,index,relay,surprise})};
 })();
