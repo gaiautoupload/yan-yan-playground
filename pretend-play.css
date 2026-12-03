@@ -110,3 +110,18 @@
 .pretend-screen[data-activity=sleep] .pretend-hand { z-index: 1; bottom: 0; }
 .pretend-screen.is-asleep .pretend-hand { visibility: hidden; }
 .pretend-screen.is-asleep .pretend-face { animation: none; rotate: -12deg; }
+
+/* Give the child a visible way to start another bubble bath. */
+.pretend-screen[data-activity=bath] .bath-clean .pretend-effect {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 7%; bottom: 10%;
+  width: 23%; aspect-ratio: 1;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #bde9ed;
+  font-size: min(15cqw, 20cqh);
+  z-index: 3;
+  pointer-events: none;
+}
