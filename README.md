@@ -1,6 +1,14 @@
 # 彥彥配對樂園
 
-Release 445 — 2026-11-26 (Asia/Taipei).
+Release 447 — 2026-12-03 (Asia/Taipei).
+
+## Release 447
+
+Home has three picture shortcuts for Woodman, Hide-and-seek and Care. Game Library opens the category list and includes the matching, puzzle and maze shortcuts. Each care activity has its own room prop.
+
+Production build `8c30e92` passed 221 static checks and the play-routing test. In the GPT in-app browser, Home → Game Library → Together → Care → Hug → Home worked at 320×568, 360×800, 390×844 and 844×390. This covered the library route and hug feedback. Physical touch and audio listening were outside this sample.
+
+The production alias resolves to READY deployment `dpl_5GHcTLveiHXXwf9LbuUb3Y6bK2GC`.
 
 ## Release 445
 
