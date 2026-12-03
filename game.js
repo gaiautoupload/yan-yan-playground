@@ -523,7 +523,7 @@ function renderPuzzle(board,q){
  const draw=()=>{
   grid.innerHTML=game.pieces.map((piece,pos)=>{
    const x=(piece%n)*100/(n-1),y=Math.floor(piece/n)*100/(n-1);
-   return `<button class="puzzle-piece ${piece===pos?'in-place':''} ${selected===pos?'chosen':''}" data-pos="${pos}" data-piece="${piece}" aria-label="拼圖第${pos+1}塊" style="background-image:url('${q.sceneUrl}');background-size:${n*100}% ${n*100}%;background-position:${x}% ${y}%"></button>`;
+   return `<button class="puzzle-piece ${piece===pos?'in-place':''} ${selected===pos?'chosen':''}" aria-pressed="${selected===pos}" data-destination="${selected!==null && selected!==pos && game.pieces[selected]===pos}" data-pos="${pos}" data-piece="${piece}" aria-label="拼圖第${pos+1}塊" style="background-image:url('${q.sceneUrl}');background-size:${n*100}% ${n*100}%;background-position:${x}% ${y}%"></button>`;
   }).join('');
   grid.querySelectorAll('.puzzle-piece').forEach(el=>{
    el.addEventListener('pointerdown',()=>{downIndex=Number(el.dataset.pos);chooseTile(downIndex)},{passive:true});
