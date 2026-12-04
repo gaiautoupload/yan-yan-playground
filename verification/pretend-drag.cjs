@@ -98,6 +98,16 @@ for(const mode of [1,2]){
  assert.equal(t.spoken.length,before+1,'owner release still responds once');
 }
 const shortWash=fixture();shortWash.modes[1].click();shortWash.baby.onpointerdown(shortWash.event(110,150));shortWash.baby.onpointermove(shortWash.event(140,150));shortWash.baby.onpointerup(shortWash.event(140,150));shortWash.baby.click();assert.equal(shortWash.effect.textContent,'🫧','short rub does not complete or fall through to tap');
+const gradualBath = fixture();
+gradualBath.modes[1].click();
+for (let stroke = 1; stroke <= 3; stroke++) {
+  gradualBath.baby.onpointerdown(gradualBath.event(110, 150));
+  gradualBath.baby.onpointermove(gradualBath.event(140, 150));
+  gradualBath.baby.onpointerup(gradualBath.event(140, 150));
+  gradualBath.baby.click();
+  assert.equal(gradualBath.baby.classList.contains('bath-clean'), stroke === 3,
+    'three separate short strokes finish the bath only on the third stroke');
+}
 const outsideWash=fixture();outsideWash.modes[1].click();outsideWash.baby.onpointerdown(outsideWash.event(110,150));outsideWash.baby.onpointermove(outsideWash.event(400,150));outsideWash.baby.onpointerup(outsideWash.event(400,150));outsideWash.baby.click();assert.equal(outsideWash.effect.textContent,'🫧','outside movement does not wash clean');
 const returnWash=fixture();returnWash.modes[1].click();returnWash.baby.onpointerdown(returnWash.event(110,150));returnWash.baby.onpointermove(returnWash.event(400,150));returnWash.baby.onpointermove(returnWash.event(110,150));assert.equal(returnWash.effect.textContent,'🫧','leaving and returning does not count outside travel as rubbing');returnWash.baby.onpointermove(returnWash.event(195,150));assert.equal(returnWash.baby.classList.contains('bath-clean'),true,'rubbing inside still completes after returning');
 const outsideRelease=fixture();outsideRelease.modes[1].click();outsideRelease.baby.onpointerdown(outsideRelease.event(110,150));outsideRelease.baby.onpointermove(outsideRelease.event(400,150));outsideRelease.baby.onpointermove(outsideRelease.event(110,150));outsideRelease.baby.onpointerup(outsideRelease.event(110,150));outsideRelease.baby.click();assert.equal(outsideRelease.effect.textContent,'🫧','return and release cannot fall through to tap');assert.equal(outsideRelease.baby.hasPointerCapture(1),false,'outside-return release frees capture');outsideRelease.baby.onpointerdown(outsideRelease.event(150,150));outsideRelease.baby.onpointerup(outsideRelease.event(150,150));outsideRelease.baby.click();assert.equal(outsideRelease.baby.classList.contains('bath-clean'),true,'next intentional tap still works');
