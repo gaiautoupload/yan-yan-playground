@@ -38,7 +38,7 @@ function start(reset=false){
   if(!live())return;const i=Number(b.dataset.spot),f=deck[i];
   if(opened.has(i)){speak((f<0?'小蝴蝶也來玩了！':'找到'+friends[f][1]+'了！')+(celebrated?completedText:''));return}
   opened.add(i);b.classList.add('seek-open');b.classList.remove('seek-peek');
-  b.innerHTML='<span class="seek-reveal" aria-hidden="true">'+(f<0?'🦋':friends[f][0])+'</span><span class="seek-found" aria-hidden="true">'+(f<0?'✨':'💛')+'</span>';
+  b.innerHTML='<span class="seek-hideout" aria-hidden="true">'+places[i][0]+'</span><span class="seek-reveal" aria-hidden="true">'+(f<0?'🦋':friends[f][0])+'</span><span class="seek-found" aria-hidden="true">'+(f<0?'✨':'💛')+'</span>';
   b.setAttribute('aria-label',f<0?'發現小蝴蝶':'找到'+friends[f][1]);if(!restoring)audio.play(f<0?'tap':'hit');
   if(f>=0){const badge=screen.querySelector('[data-friend="'+f+'"]');badge.classList.add('found');badge.querySelector('small').textContent='✓';badge.setAttribute('aria-label','找到'+friends[f][1])}
   markTarget();
