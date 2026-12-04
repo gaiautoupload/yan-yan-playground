@@ -66,7 +66,8 @@ function start(){
  baby.onpointermove=e=>{
   if(!wash||wash.id!==e.pointerId||!live()||activity!=='bath')return;
   const r=baby.getBoundingClientRect(),inside=(x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
-  const distance=Math.hypot(e.clientX-wash.x,e.clientY-wash.y);
+  const startX=wash.x, startY=wash.y;
+  const distance=Math.hypot(e.clientX-startX,e.clientY-startY);
   wash.travel=(wash.travel||0)+distance;
   if(inside(wash.x,wash.y)&&inside(e.clientX,e.clientY))wash.distance+=distance;
   wash.x=e.clientX;wash.y=e.clientY;
@@ -75,7 +76,21 @@ function start(){
   if(wash.done)return;
   baby.querySelectorAll('.bath-foam i').forEach(bubble=>{
    const bounds=bubble.getBoundingClientRect();
-   if(e.clientX>=bounds.left-8 && e.clientX<=bounds.right+8 && e.clientY>=bounds.top-8 && e.clientY<=bounds.bottom+8) bubble.classList.add('popped');
+   // Clip the stroke to the bubble's padded rectangle on both axes.
+   let enter = 0, leave = 1;
+   for (const [start, end, low, high] of [
+    [startX, e.clientX, bounds.left - 8, bounds.right + 8],
+    [startY, e.clientY, bounds.top - 8, bounds.bottom + 8]
+   ]) {
+    if (start === end) {
+     if (start < low || start > high) return;
+    } else {
+     const a = (low - start) / (end - start), b = (high - start) / (end - start);
+     enter = Math.max(enter, Math.min(a, b));
+     leave = Math.min(leave, Math.max(a, b));
+    }
+   }
+   if (enter <= leave) bubble.classList.add('popped');
   });
   if(!inside(e.clientX,e.clientY))return;
   if(completedStrokeDistance+wash.distance>=80){wash.done=true;completedStrokeDistance=0;washed=true;paint();save();audio.play('hit');tell('搓搓洗洗，娃娃洗乾淨了！')}

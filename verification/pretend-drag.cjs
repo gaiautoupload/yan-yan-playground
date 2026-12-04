@@ -98,6 +98,16 @@ for(const mode of [1,2]){
  assert.equal(t.spoken.length,before+1,'owner release still responds once');
 }
 const shortWash=fixture();shortWash.modes[1].click();shortWash.baby.onpointerdown(shortWash.event(110,150));shortWash.baby.onpointermove(shortWash.event(140,150));shortWash.baby.onpointerup(shortWash.event(140,150));shortWash.baby.click();assert.equal(shortWash.effect.textContent,'🫧','short rub does not complete or fall through to tap');
+for (const [endY, shouldPop] of [[130, true], [170, false]]) {
+ const bath = fixture();
+ bath.modes[1].click();
+ const popped = new Set();
+ const bubble = { classList: popped, getBoundingClientRect: () => ({left: 135, right: 140, top: 127, bottom: 132}) };
+ bath.baby.querySelectorAll = () => [bubble];
+ bath.baby.onpointerdown(bath.event(110, 130));
+ bath.baby.onpointermove(bath.event(170, endY));
+ assert.equal(popped.has('popped'), shouldPop, 'only pop bubbles crossed by the stroke');
+}
 const gradualBath = fixture();
 gradualBath.modes[1].click();
 for (let stroke = 1; stroke <= 3; stroke++) {
