@@ -14,7 +14,7 @@ function fixture(){
 }
 for(const action of ['hidden','blur','resize']){
  const t=fixture();t.cue.finish();t.run();t.cue.start();
- t.node('#wood-hold').pointerdown({preventDefault(){},pointerId:1});
+ t.node('#wood-hold').pointerdown({preventDefault(){},pointerId:1,button:0});
  const progress=parseFloat(t.node('#wood-progress').style.width),old=t.cue;
  if(action==='hidden'){t.document.hidden=true;t.emit('document','visibilitychange')}else t.emit('window',action);
  assert.equal(t.node('#wood-pause')['aria-label'],'繼續遊戲',action+' pauses automatically');
@@ -36,3 +36,51 @@ for(const action of ['hidden','resize'])for(const phase of ['intro','loading','r
  assert(!t.node('#wood-status').textContent.includes('再試'),phase+' background cannot add a retry');
 }
 console.log('Woodman background: intro/loading/green/red pause, repeated events, preserved progress, stale cue, explicit resume and listener cleanup passed.');
+
+const game = fixture();
+game.cue.finish();
+game.run();
+game.cue.start();
+const button = game.node('#wood-hold');
+const progress = () => parseFloat(game.node('#wood-progress').style.width);
+const pointer = (pointerId, button = 0) => ({ pointerId, button, preventDefault() {} });
+button.pointerdown(pointer(1, 2));
+assert.equal(progress(), 0, 'secondary mouse button does not move');
+button.pointerdown(pointer(1));
+const firstStep = progress();
+assert(firstStep > 0, 'primary pointer takes the first step');
+button.pointerdown(pointer(2));
+assert.equal(progress(), firstStep, 'a second finger does not add a step');
+button.pointerup(pointer(2));
+game.run();
+assert(progress() > firstStep, 'releasing the second finger keeps the first finger moving');
+button.pointerup(pointer(1));
+const stopped = progress();
+game.run();
+assert.equal(progress(), stopped, 'releasing the controlling finger stops the child');
+button.keydown({ key: ' ', preventDefault() {} });
+const keyStep = progress();
+button.keyup({ key: 'Enter' });
+game.run();
+assert(progress() > keyStep, 'an unrelated key release does not stop a keyboard hold');
+button.blur();
+const blurred = progress();
+game.run();
+assert.equal(progress(), blurred, 'leaving the button releases a keyboard hold');
+console.log('Woodman input: only the controlling finger or key can continue and stop a hold.');
+
+for (const releasedPointer of [1, 2]) {
+ const game = fixture();
+ game.cue.finish();
+ game.run();
+ game.cue.start();
+ const button = game.node('#wood-hold');
+ button.pointerdown(pointer(1));
+ game.cue.finish();
+ game.run();
+ assert.equal(game.node('#wood-signal').className, 'wood-signal red');
+ button.pointerup(pointer(releasedPointer));
+ game.run();
+ assert.equal(game.node('#wood-status').textContent.includes('再試'), releasedPointer === 2,
+  'the red-light grace period checks whether the controlling finger was released');
+}

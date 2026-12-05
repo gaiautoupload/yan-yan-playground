@@ -39,7 +39,7 @@ function win(title,desc,next){
 function wood(){
  clean();audio.unlock();audio.play('welcome');const token=session,level=state.woodLevel;
  const checkpoint=state.woodCheckpoint?.level===level?state.woodCheckpoint:null;
- let phase='ready',hold=false,done=false,progress=checkpoint?Math.max(0,Math.min(98,Number(checkpoint.progress)||0)):0,
+ let phase='ready',heldInput=null,done=false,progress=checkpoint?Math.max(0,Math.min(98,Number(checkpoint.progress)||0)):0,
  misses=checkpoint?Math.max(0,Number(checkpoint.misses)||0):0,steps=0,penalized=false,round=0;
  let savedAt=progress;
  const live=()=>session===token&&!done;
@@ -80,7 +80,7 @@ function wood(){
   if(!live()||phase!=='green')return;
   progress=Math.min(100,progress+n);paint();saveCheckpoint();
   if(progress>=100){
-   done=true;hold=false;clean();audio.play('win');fx('win');vib([20,30,20]);
+   done=true;heldInput=null;clean();audio.play('win');fx('win');vib([20,30,20]);
    state.woodCheckpoint=null;
    const first=level<60||state.woodMaxAwarded!==true;
    state.woodLevel=Math.min(60,level+1);
@@ -90,19 +90,19 @@ function wood(){
  }
  function caught(){
   if(!live()||penalized)return;
-  penalized=true;hold=false;misses++;progress=Math.max(0,progress-8);
+  penalized=true;heldInput=null;misses++;progress=Math.max(0,progress-8);
   audio.play('wrong');fx('error');vib([50,30,50]);paint();saveCheckpoint(true);
   audio.voice('哎呀，動到了！下次聽到木頭人就放開手！');
  }
  function red(){
   if(!live()||phase!=='green')return;
   phase='red';paint();audio.play('stop');audio.voice('木頭人！不可以動！');
-  later(()=>{if(live()&&phase==='red'&&hold)caught()},practice()?1200:650);
+  later(()=>{if(live()&&phase==='red'&&heldInput!==null)caught()},practice()?1200:650);
   later(green,practice()?3200:level>30?2050:2450);
  }
  function green(){
   if(!live()||phase==='paused')return;
-  phase='loading';hold=false;penalized=false;round++;paint();
+  phase='loading';heldInput=null;penalized=false;round++;paint();
   const cue=round;let began=Date.now();
   audio.speakTimed('一、二、三，木頭人！',()=>{
    const wait=practice()?Math.max(0,4700-(Date.now()-began)):0;
@@ -111,25 +111,46 @@ function wood(){
  }
  function tick(){
   if(!live()||phase==='paused')return;
-  if(hold&&phase==='green'&&!document.hidden){forward(level>25?1.05:1.4);if(++steps%5===0)audio.play('step')}
+  if(heldInput!==null&&phase==='green'&&!document.hidden){forward(level>25?1.05:1.4);if(++steps%5===0)audio.play('step')}
   if(live())later(tick,95);
  }
- function down(e){
-  e.preventDefault();if(!live()||phase!=='green')return;
-  hold=true;audio.play('step');forward(2.5);fx('tap');try{button.setPointerCapture(e.pointerId)}catch(_){}
+ function beginHold(input){
+  if(!live()||phase!=='green'||heldInput!==null)return false;
+  heldInput=input;
+  audio.play('step');forward(2.5);fx('tap');
+  return live();
  }
- button.addEventListener('pointerdown',down);
- for(const ev of ['pointerup','pointercancel','lostpointercapture','pointerleave'])button.addEventListener(ev,()=>{hold=false;saveCheckpoint(true)});
- button.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down({preventDefault(){},pointerId:-1})}});
- button.addEventListener('keyup',()=>{hold=false;saveCheckpoint(true)});
- speed.onclick=()=>{hold=false;saveCheckpoint(true);state.woodPractice=!practice();persist();wood()};
+ function releaseHold(input){
+  if(heldInput!==input)return;
+  heldInput=null;
+  saveCheckpoint(true);
+ }
+ button.addEventListener('pointerdown',event=>{
+  event.preventDefault();
+  if(event.button===0&&beginHold(event.pointerId)){
+   try{button.setPointerCapture(event.pointerId)}catch(_){}
+  }
+ });
+ for(const name of ['pointerup','pointercancel','lostpointercapture','pointerleave']){
+  button.addEventListener(name,event=>releaseHold(event.pointerId));
+ }
+ button.addEventListener('keydown',event=>{
+  if(event.key!==' '&&event.key!=='Enter')return;
+  event.preventDefault();
+  if(!event.repeat)beginHold(event.key);
+ });
+ button.addEventListener('keyup',event=>releaseHold(event.key));
+ button.addEventListener('blur',()=>{
+  if(typeof heldInput==='string')releaseHold(heldInput);
+ });
+ speed.onclick=()=>{heldInput=null;saveCheckpoint(true);state.woodPractice=!practice();persist();wood()};
  function pauseRound(){
-  if(!live()||phase==='paused')return;hold=false;
+  if(!live()||phase==='paused')return;heldInput=null;
   phase='paused';round++;timers.forEach(clearTimeout);timers=[];audio.cancelTimed();window.YanSpeech?.cancel();
   saveCheckpoint(true);paint();
  }
  pause.onclick=()=>{
-  if(!live())return;hold=false;
+  if(!live())return;heldInput=null;
   if(phase==='paused'){phase='ready';paint();later(green,550);later(tick,95);return}
   pauseRound();
  };
