@@ -126,12 +126,34 @@ for (const [endY, shouldPop] of [[130, true], [170, false]]) {
  const bath = fixture();
  bath.modes[1].click();
  const popped = new Set();
- const bubble = { classList: popped, getBoundingClientRect: () => ({left: 135, right: 140, top: 127, bottom: 132}) };
+ const bubble = { classList: {add: name => popped.add(name), contains: name => popped.has(name)},
+  getBoundingClientRect: () => ({left: 135, right: 140, top: 127, bottom: 132}) };
  bath.baby.querySelectorAll = () => [bubble];
  bath.baby.onpointerdown(bath.event(110, 130));
  bath.baby.onpointermove(bath.event(170, endY));
  assert.equal(popped.has('popped'), shouldPop, 'only pop bubbles crossed by the stroke');
 }
+const cancelledBubbleBath = fixture();
+cancelledBubbleBath.modes[1].click();
+const foam = [130, 175].map(left => {
+ const classes = new Set();
+ return {
+  classList: {add: name => classes.add(name), remove: name => classes.delete(name), contains: name => classes.has(name)},
+  getBoundingClientRect: () => ({left, right: left + 5, top: 145, bottom: 155})
+ };
+});
+cancelledBubbleBath.baby.querySelectorAll = () => foam;
+cancelledBubbleBath.baby.onpointerdown(cancelledBubbleBath.event(110, 150));
+cancelledBubbleBath.baby.onpointermove(cancelledBubbleBath.event(140, 150));
+cancelledBubbleBath.baby.onpointerup(cancelledBubbleBath.event(140, 150));
+assert(foam[0].classList.contains('popped'), 'releasing a valid stroke keeps its bubble popped');
+cancelledBubbleBath.baby.onpointerdown(cancelledBubbleBath.event(140, 150));
+cancelledBubbleBath.baby.onpointermove(cancelledBubbleBath.event(180, 150));
+assert(foam[1].classList.contains('popped'), 'bubble pops before the child releases');
+cancelledBubbleBath.baby.onpointercancel(cancelledBubbleBath.event(180, 150));
+assert(!foam[1].classList.contains('popped'), 'cancelled stroke restores its own bubble');
+assert(foam[0].classList.contains('popped'), 'cancelled stroke preserves the earlier completed stroke');
+
 const gradualBath = fixture();
 gradualBath.modes[1].click();
 // A cancelled stroke must not count towards the next deliberate short strokes.
