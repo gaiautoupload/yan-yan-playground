@@ -51,7 +51,7 @@ function wood(){
   savedAt=progress;persist();
  }
  app.innerHTML='<section class="screen game classic-screen">'+bg('play')+header('🚦 123 木頭人',level)
- +'<main class="wood-game"><div class="wood-signal ready" id="wood-signal" aria-live="polite">🎧 聽口令，準備！</div><div class="wood-parent"><div id="wood-mom" class="wood-mom"><img src="./assets/mom.webp" alt="媽媽"></div><div id="wood-words">👂 一二三木頭人</div></div>'
+ +'<main class="wood-game"><div class="wood-signal ready" id="wood-signal" aria-live="polite">⏳ 準備！</div><div class="wood-parent"><div id="wood-mom" class="wood-mom"><img src="./assets/mom.webp" alt="媽媽"></div><div id="wood-words" aria-hidden="true">⏳</div></div>'
  +'<div class="wood-field"><div class="wood-path"><span class="wood-house">🏠</span><div class="wood-kid" id="wood-kid"><img src="./assets/kid.webp" alt="彥彥"></div></div><div class="wood-progress"><div id="wood-progress"></div></div></div>'
  +'<button id="wood-hold" class="wood-hold" aria-label="綠燈時按住前進，紅燈時放開">👆 按住前進 🏃</button>'
  +'<div class="wood-toolbar"><button id="wood-speed" aria-label="切換慢速練習">🐢 慢慢玩</button><button id="wood-pause" aria-label="暫停遊戲">⏸ 暫停</button><button id="wood-restart" aria-label="重新開始這一關">🔄 重來</button></div>'
@@ -68,17 +68,21 @@ function wood(){
  back.onclick=exit;
  const signal=app.querySelector('#wood-signal'),mom=app.querySelector('#wood-mom'),words=app.querySelector('#wood-words'),
  kid=app.querySelector('#wood-kid'),meter=app.querySelector('#wood-progress'),button=app.querySelector('#wood-hold'),
- speed=app.querySelector('#wood-speed'),pause=app.querySelector('#wood-pause'),restart=app.querySelector('#wood-restart'),status=app.querySelector('#wood-status');
+ speed=app.querySelector('#wood-speed'),pause=app.querySelector('#wood-pause'),restart=app.querySelector('#wood-restart'),status=app.querySelector('#wood-status'),
+ speaker=app.querySelector('#classic-speak');
  function paint(){
   if(!live())return;
   const ready=phase==='ready'||phase==='loading',paused=phase==='paused';
+  const voiceAvailable=state.voice&&audio.canSpeak();
   signal.className='wood-signal '+phase;
-  signal.textContent=paused?'⏸ 暫停中，按繼續！':ready?'🎧 聽口令，準備！':phase==='green'?'🟢 一、二、三！':'🔴 木頭人！停！';
+  signal.textContent=paused?'⏸ 暫停中，按繼續！':ready?(voiceAvailable?'🎧 聽口令，準備！':'⏳ 準備！'):phase==='green'?'🟢 一、二、三！':'🔴 木頭人！停！';
   mom.classList.toggle('turned',phase==='red');
-  words.textContent=paused?'✋ 休息一下':!state.voice?'🔇 點右上角 🔊':!audio.canSpeak()?'🔇 請開啟手機語音':ready?'👂 一二三木頭人':phase==='green'?'1️⃣ 2️⃣ 3️⃣ 🏃':'🛑 ✋ 🧊';
+  words.textContent=paused?'⏸':ready?'⏳':phase==='green'?'👟 ➜ 🏠':'✋ 🧊';
   button.disabled=ready||paused;
-  button.textContent=paused?'⏸ 暫停中':ready?'🎧 聽完就開始':phase==='green'?'按住前進':'放開小手';
+  button.textContent=paused?'⏸ 暫停中':ready?(voiceAvailable?'🎧 聽完就開始':'⏳ 等一下'):phase==='green'?'按住前進':'放開小手';
   button.classList.toggle('stop',phase==='red');
+  speaker.textContent=state.voice?'🔊':'🔇';
+  speaker.setAttribute('aria-label',state.voice?'再聽口令':'開啟語音並聽口令');
   kid.style.left=Math.min(86,progress*.86)+'%';meter.style.width=progress+'%';
   speed.textContent=practice()?'🐇 正常速度':'🐢 慢慢玩';
   speed.setAttribute('aria-pressed',String(practice()));
@@ -168,11 +172,11 @@ function wood(){
  window.addEventListener('resize',pauseRound,{signal:background.signal});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRound()},{signal:background.signal});
  restart.onclick=()=>{state.woodCheckpoint=null;persist();wood()};
- app.querySelector('#classic-speak').onclick=()=>{
+ speaker.onclick=()=>{
   audio.unlock();state.voice=true;persist();
-  if(phase==='paused')audio.voice('現在暫停了，按繼續再開始！');
+  if(phase==='paused'){paint();audio.voice('現在暫停了，按繼續再開始！')}
   else if(phase==='green'||phase==='loading')green();
-  else if(phase==='red')audio.voice('木頭人！不可以動！');
+  else if(phase==='red'){paint();audio.voice('木頭人！不可以動！')}
   else{audio.cancelTimed();green()}
  };
  paint();

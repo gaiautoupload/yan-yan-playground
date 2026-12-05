@@ -1,6 +1,6 @@
 # 彥彥配對樂園
 
-主線遊戲版本：Release 471。[開啟彥彥配對樂園](https://yan-yan-playground-pioter.vercel.app)
+主線遊戲版本：Release 472。[開啟彥彥配對樂園](https://yan-yan-playground-pioter.vercel.app)
 
 首頁的大圖卡可以直接開啟木頭人、躲貓貓和照顧娃娃。從首頁進入時，房子圖示會帶你回首頁。從遊戲圖書館進入時，左箭頭會帶你回原本的分類或圖書館首頁。
 

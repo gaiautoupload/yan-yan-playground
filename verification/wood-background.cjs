@@ -1,10 +1,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-function fixture(){
+function fixture({voice=true,canSpeak=true}={}){
  let next=0;const jobs=new Map(),nodes=new Map(),events={};let cue,cancelled=0;
  const node=id=>{if(!nodes.has(id))nodes.set(id,{style:{},classList:{toggle(){}},textContent:'',setAttribute(k,v){this[k]=v},addEventListener(k,fn){this[k]=fn},setPointerCapture(){}});return nodes.get(id)};
  const app={querySelector:node};
- const state={woodLevel:1,voice:true};
- const audio={unlock(){},play(){},canSpeak:()=>true,voice(){},cancelTimed(){cancelled++},speakTimed(text,finish,ms,start){cue={finish,start}}};
+ const state={woodLevel:1,voice};
+ const audio={unlock(){},play(){},canSpeak:()=>canSpeak,voice(){},cancelTimed(){cancelled++},speakTimed(text,finish,ms,start){cue={finish,start}}};
  const register=(target)=>(name,fn,options={})=>{(events[target+name]??=[]).push({fn,signal:options.signal})};
  const document={hidden:false,addEventListener:register('document')};
  const window={addEventListener:register('window'),YanClassicShared:{app,state,persist(){},say(){},fx(){},vib(){},bg:()=>'',renderHome(){}},YanClassicAudio:audio,YanSpeech:{cancel(){}}};
@@ -84,3 +84,17 @@ for (const releasedPointer of [1, 2]) {
  assert.equal(game.node('#wood-status').textContent.includes('再試'), releasedPointer === 2,
   'the red-light grace period checks whether the controlling finger was released');
 }
+for (const settings of [{voice:false},{canSpeak:false}]) {
+ const game=fixture(settings);
+ const cuePicture=()=>game.node('#wood-words').textContent;
+ assert.equal(cuePicture(),'⏳','waiting is shown as a picture with or without audio');
+ assert(!game.node('#wood-signal').textContent.includes('聽口令'),'silent prompt does not require listening');
+ game.cue.finish();
+ game.run();
+ game.cue.start();
+ assert.equal(cuePicture(),'👟 ➜ 🏠','green cue still shows how to move');
+ game.cue.finish();
+ game.run();
+ assert.equal(cuePicture(),'✋ 🧊','red cue still shows how to stop');
+}
+console.log('Woodman picture cues: wait, go and stop stay visible when muted or speech is unavailable.');
