@@ -1,16 +1,16 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 function fixture({voice=true,canSpeak=true}={}){
- let next=0;const jobs=new Map(),nodes=new Map(),events={};let cue,cancelled=0;
+ let next=0;const jobs=new Map(),nodes=new Map(),events={},spoken=[];let cue,cancelled=0;
  const node=id=>{if(!nodes.has(id))nodes.set(id,{style:{},classList:{toggle(){}},textContent:'',setAttribute(k,v){this[k]=v},addEventListener(k,fn){this[k]=fn},setPointerCapture(){}});return nodes.get(id)};
  const app={querySelector:node};
  const state={woodLevel:1,voice};
- const audio={unlock(){},play(){},canSpeak:()=>canSpeak,voice(){},cancelTimed(){cancelled++},speakTimed(text,finish,ms,start){cue={finish,start}}};
+ const audio={unlock(){},play(){},canSpeak:()=>canSpeak,voice:text=>spoken.push(text),cancelTimed(){cancelled++},speakTimed(text,finish,ms,start){cue={finish,start}}};
  const register=(target)=>(name,fn,options={})=>{(events[target+name]??=[]).push({fn,signal:options.signal})};
  const document={hidden:false,addEventListener:register('document')};
  const window={addEventListener:register('window'),YanClassicShared:{app,state,persist(){},say(){},fx(){},vib(){},bg:()=>'',renderHome(){}},YanClassicAudio:audio,YanSpeech:{cancel(){}}};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../classics.js'),'utf8'),{window,document,AbortController,Date,setTimeout(fn){jobs.set(++next,fn);return next},clearTimeout(id){jobs.delete(id)}});
  window.YanClassics.wood();
- return {node,state,document,window,get cue(){return cue},get cancelled(){return cancelled},emit(target,name){for(const x of events[target+name]||[])if(!x.signal?.aborted)x.fn()},run(){const batch=[...jobs];jobs.clear();for(const [,fn]of batch)fn()}};
+ return {node,state,document,window,spoken,get cue(){return cue},get cancelled(){return cancelled},emit(target,name){for(const x of events[target+name]||[])if(!x.signal?.aborted)x.fn()},run(){const batch=[...jobs];jobs.clear();for(const [,fn]of batch)fn()}};
 }
 for(const action of ['hidden','blur','resize']){
  const t=fixture();t.cue.finish();t.run();t.cue.start();
@@ -98,3 +98,29 @@ for (const settings of [{voice:false},{canSpeak:false}]) {
  assert.equal(cuePicture(),'✋ 🧊','red cue still shows how to stop');
 }
 console.log('Woodman picture cues: wait, go and stop stay visible when muted or speech is unavailable.');
+
+const reenable = fixture({voice:false});
+reenable.cue.finish();
+reenable.run();
+const originalCue = reenable.cue;
+originalCue.start();
+const speaker = reenable.node('#classic-speak');
+const readProgress = () => parseFloat(reenable.node('#wood-progress').style.width);
+reenable.node('#wood-hold').pointerdown(pointer(1));
+const beforeReenable = readProgress();
+speaker.onclick();
+assert.equal(reenable.state.voice,true);
+assert.equal(speaker.disabled,true);
+assert.equal(reenable.cue,originalCue,'turning on voice does not restart the cue');
+assert.equal(reenable.node('#wood-signal').className,'wood-signal green');
+reenable.run();
+assert(readProgress()>beforeReenable,'turning on voice does not release the controlling finger');
+reenable.node('#wood-hold').pointerup(pointer(1));
+originalCue.finish();
+reenable.run();
+assert.equal(reenable.node('#wood-signal').className,'wood-signal red');
+assert.equal(speaker.disabled,false);
+speaker.onclick();
+assert.equal(reenable.spoken.at(-1),'木頭人！不可以動！');
+assert.equal(reenable.node('#wood-signal').className,'wood-signal red');
+console.log('Woodman speaker: enabling voice preserves the green cue and a red replay stays red.');

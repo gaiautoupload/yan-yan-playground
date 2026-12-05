@@ -81,17 +81,22 @@ function wood(){
   button.disabled=ready||paused;
   button.textContent=paused?'⏸ 暫停中':ready?(voiceAvailable?'🎧 聽完就開始':'⏳ 等一下'):phase==='green'?'按住前進':'放開小手';
   button.classList.toggle('stop',phase==='red');
+  const cueInProgress=ready||phase==='green';
+  speaker.disabled=state.voice&&cueInProgress;
   speaker.textContent=state.voice?'🔊':'🔇';
-  speaker.setAttribute('aria-label',state.voice?'再聽口令':'開啟語音並聽口令');
-  kid.style.left=Math.min(86,progress*.86)+'%';meter.style.width=progress+'%';
+  speaker.setAttribute('aria-label',state.voice?'再聽口令':cueInProgress?'開啟下一次口令的語音':'開啟語音並聽口令');
   speed.textContent=practice()?'🐇 正常速度':'🐢 慢慢玩';
   speed.setAttribute('aria-pressed',String(practice()));
   pause.textContent=paused?'▶️ 繼續':'⏸ 暫停';pause.setAttribute('aria-label',paused?'繼續遊戲':'暫停遊戲');
+  paintProgress();
+ }
+ function paintProgress(){
+  kid.style.left=Math.min(86,progress*.86)+'%';meter.style.width=progress+'%';
   status.textContent='🏁 '+Math.floor(progress)+'%　'+(practice()?'🐢 練習':'🚦 挑戰')+'　'+(misses?'💛 再試 '+misses:'⭐ 加油');
  }
  function forward(n){
   if(!live()||phase!=='green')return;
-  progress=Math.min(100,progress+n);paint();saveCheckpoint();
+  progress=Math.min(100,progress+n);paintProgress();saveCheckpoint();
   if(progress>=100){
    done=true;heldInput=null;clean();audio.play('win');fx('win');vib([20,30,20]);
    state.woodCheckpoint=null;
@@ -173,11 +178,11 @@ function wood(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRound()},{signal:background.signal});
  restart.onclick=()=>{state.woodCheckpoint=null;persist();wood()};
  speaker.onclick=()=>{
+  if(!live()||speaker.disabled)return;
   audio.unlock();state.voice=true;persist();
-  if(phase==='paused'){paint();audio.voice('現在暫停了，按繼續再開始！')}
-  else if(phase==='green'||phase==='loading')green();
-  else if(phase==='red'){paint();audio.voice('木頭人！不可以動！')}
-  else{audio.cancelTimed();green()}
+  paint();
+  if(phase==='paused')audio.voice('現在暫停了，按繼續再開始！');
+  else if(phase==='red')audio.voice('木頭人！不可以動！');
  };
  paint();
  const introRound=round;
