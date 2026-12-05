@@ -124,6 +124,12 @@ for (const [endY, shouldPop] of [[130, true], [170, false]]) {
 }
 const gradualBath = fixture();
 gradualBath.modes[1].click();
+// A cancelled stroke must not count towards the next deliberate short strokes.
+gradualBath.baby.onpointerdown(gradualBath.event(110, 150));
+gradualBath.baby.onpointermove(gradualBath.event(150, 150));
+gradualBath.baby.onpointercancel(gradualBath.event(150, 150));
+gradualBath.baby.click();
+assert(!gradualBath.baby.classList.contains('bath-clean'), 'late click after cancellation is ignored');
 for (let stroke = 1; stroke <= 3; stroke++) {
   gradualBath.baby.onpointerdown(gradualBath.event(110, 150));
   gradualBath.baby.onpointermove(gradualBath.event(140, 150));
