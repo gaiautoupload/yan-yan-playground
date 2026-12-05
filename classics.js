@@ -29,12 +29,12 @@ function menu(){
 function header(title,level){
  return '<header class="bar topbar classic-top"><button class="iconbtn" id="classic-back">⌂</button><span class="chip">'+title+'</span><span class="chip">⭐ '+level+'/60</span><button class="iconbtn" id="classic-speak">🔊</button></header>';
 }
-function win(title,desc,next){
+function win(title,desc,next,back=menu){
  const el=document.createElement('div');el.className='overlay';
  el.innerHTML='<div class="popup"><div class="faces"><img src="./assets/mom.webp"><img src="./assets/kid.webp"></div><div class="stars">⭐⭐⭐</div><h2>'+title+'</h2><p>'+desc+'</p><button class="primary" id="classic-next">▶️ 下一關</button><button class="classic-secondary" id="classic-return">🎲 其他遊戲</button></div>';
  app.querySelector('.screen').appendChild(el);
  el.querySelector('#classic-next').onclick=next;
- el.querySelector('#classic-return').onclick=menu;
+ el.querySelector('#classic-return').onclick=back;
 }
 function wood(){
  clean();audio.unlock();audio.play('welcome');const token=session,level=state.woodLevel;
@@ -56,7 +56,16 @@ function wood(){
  +'<button id="wood-hold" class="wood-hold" aria-label="綠燈時按住前進，紅燈時放開">👆 按住前進 🏃</button>'
  +'<div class="wood-toolbar"><button id="wood-speed" aria-label="切換慢速練習">🐢 慢慢玩</button><button id="wood-pause" aria-label="暫停遊戲">⏸ 暫停</button><button id="wood-restart" aria-label="重新開始這一關">🔄 重來</button></div>'
  +'<div class="classic-instructions" id="wood-status">🟢 👆 🏃　🔴 ✋ 🧊</div></main></section>';
- app.querySelector('#classic-back').onclick=()=>{saveCheckpoint(true);menu()};
+ const back=app.querySelector('#classic-back'),hub=window.YanGameHub;
+ const fromLibrary=hub?.enteredFromLibrary();
+ back.textContent=fromLibrary?'‹':'⌂';
+ back.setAttribute('aria-label',fromLibrary?'返回遊戲圖書館':'回首頁');
+ const exit=()=>{
+  saveCheckpoint(true);
+  clean();
+  if(hub)hub.returnFromPlay();else renderHome();
+ };
+ back.onclick=exit;
  const signal=app.querySelector('#wood-signal'),mom=app.querySelector('#wood-mom'),words=app.querySelector('#wood-words'),
  kid=app.querySelector('#wood-kid'),meter=app.querySelector('#wood-progress'),button=app.querySelector('#wood-hold'),
  speed=app.querySelector('#wood-speed'),pause=app.querySelector('#wood-pause'),restart=app.querySelector('#wood-restart'),status=app.querySelector('#wood-status');
@@ -85,7 +94,7 @@ function wood(){
    const first=level<60||state.woodMaxAwarded!==true;
    state.woodLevel=Math.min(60,level+1);
    if(first){state.stars+=3;state.complete++;if(level===60)state.woodMaxAwarded=true}
-   persist();win('🏠 彥彥到家了！','媽媽說：彥彥真的會玩一二三木頭人了！',wood);say('太棒了，彥彥成功走到家了！');
+   persist();win('🏠 彥彥到家了！','媽媽說：彥彥真的會玩一二三木頭人了！',wood,exit);say('太棒了，彥彥成功走到家了！');
   }
  }
  function caught(){

@@ -36,9 +36,12 @@ function syncSkip(){
  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();skipRelay()});
  app.appendChild(btn);
 }
+let libraryReturnGroup;
 function run(id,i,mixed,randomMode){
  const g=groups.find(x=>x[0]===id),item=g&&g[4][i],mod=item&&window[item[3]],fn=item&&(item[4]||'start');
  if(!mod||typeof mod[fn]!=='function')return false;
+ const library=app.querySelector('#yan-hub');
+ libraryReturnGroup=library ? library.dataset.group || null : undefined;
  window.YanSpeech?.cancel();menuGroup=id;active=id;index=i;relay=false;surprise=false;state.yanHubLast=state.yanHubLast||{};state.yanHubLast[id]=i;state.yanHubLastPlayed={id,i};persist();mod[fn]();syncSkip();return true;
 }
 // v331: cross-world relay has a distinct name from the existing passport surprise game; v330: cross-world surprise relay; skip the four most recently launched games.
@@ -70,6 +73,13 @@ function pickSurprise(){
  persist();return true;
 }
 let libraryExtras;
+function enteredFromLibrary(){return libraryReturnGroup!==undefined}
+function returnFromPlay(){
+ if(enteredFromLibrary()){
+  menuGroup=libraryReturnGroup;
+  window.YanClassics.menu();
+ }else sh.renderHome();
+}
 function openLibrary(extras){
  libraryExtras=extras;
  libraryExtras.open=false;
@@ -94,6 +104,7 @@ function show(id){
 function enhance(){
  const m=app.querySelector('.classic-menu');if(!m||m.querySelector('#yan-hub'))return;
  active=null;relay=false;surprise=false; // Returning to menu ends relay; ordinary game launches stay ordinary.
+ libraryReturnGroup=undefined;
  m.classList.add('allow-scroll','yan-unified');
  const el=document.createElement('section');el.id='yan-hub';m.insertBefore(el,m.querySelector('.classic-audio-controls'));
  el.addEventListener('click',e=>{
@@ -140,6 +151,6 @@ function nextOnWin(){
  b.dataset.hubRelay='1';b.textContent='➡ 第'+(next+1)+'/'+g[4].length+'種：'+g[4][next][1];
  b.addEventListener('click',e=>{if(!relay)return;e.preventDefault();e.stopImmediatePropagation();run(active,next,true)},true);
 }
-const observer=new MutationObserver(()=>{if(app.querySelector('.screen.home')){active=null;relay=false;surprise=false;}enhance();nextOnWin();syncSkip()});observer.observe(app,{childList:true,subtree:true});enhance();
-window.YanGameHub={groups,run,show,openLibrary,pickSurprise,pickPractice,skipRelay,toggleFavorite,favoriteEntries,lastPlayed,session:()=>({active,index,relay,surprise})};
+const observer=new MutationObserver(()=>{if(app.querySelector('.screen.home')){active=null;relay=false;surprise=false;libraryReturnGroup=undefined;}enhance();nextOnWin();syncSkip()});observer.observe(app,{childList:true,subtree:true});enhance();
+window.YanGameHub={groups,run,show,openLibrary,enteredFromLibrary,returnFromPlay,pickSurprise,pickPractice,skipRelay,toggleFavorite,favoriteEntries,lastPlayed,session:()=>({active,index,relay,surprise})};
 })();

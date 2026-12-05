@@ -49,7 +49,13 @@ function start(reset=false){
   else announce((f<0?'哇，是小蝴蝶！':'找到'+friends[f][1]+'了！')+targetText());
   if(!restoring)save();
  });
- screen.querySelector('#seek-home').onclick=()=>{stop();sh.renderHome()};
+ const back=screen.querySelector('#seek-home');
+ const hub=window.YanGameHub;
+ if(hub?.enteredFromLibrary()){
+  back.textContent='‹';
+  back.setAttribute('aria-label','返回遊戲圖書館');
+ }
+ back.onclick=()=>{stop();if(hub)hub.returnFromPlay();else sh.renderHome()};
  screen.querySelector('#seek-again').onclick=()=>start(true);
  screen.querySelector('#seek-hint').onclick=hint;
  screen.querySelector('#seek-voice').onclick=()=>speak(targetText());
