@@ -72,6 +72,7 @@ function start(){
   if(inside(wash.x,wash.y)&&inside(e.clientX,e.clientY))wash.distance+=distance;
   wash.x=e.clientX;wash.y=e.clientY;
   if(wash.travel<24)return;e.preventDefault();suppressWashClick=true;
+  if(washed)return;
   baby.classList.toggle('pretend-scrubbing',!wash.done&&wash.distance>=24&&inside(e.clientX,e.clientY));
   if(wash.done)return;
   baby.querySelectorAll('.bath-foam i').forEach(bubble=>{
