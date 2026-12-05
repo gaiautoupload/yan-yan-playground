@@ -23,7 +23,7 @@ function start(){
   screen.classList.toggle('pretend-fed', activity==='feed' && fed);
   baby.querySelectorAll('.bath-foam i').forEach(bubble=>bubble.classList.remove('popped'));
   screen.dataset.activity=activity;screen.classList.toggle('is-asleep',sleeping);
-  screen.querySelector('.pretend-hand').textContent=activity==='bath'?'🖐️':'👆';
+  screen.querySelector('.pretend-hand').textContent=activity==='bath'?'🖐️':sleeping?'👆 ☀️':'👆';
   screen.querySelector('.pretend-window').textContent=sleeping?'🌙 ⭐':'☀️ ☁️';
   screen.querySelector('.pretend-face').textContent=sleeping?'😴':activity==='bath'&&washed?'😊':'👶';
   screen.querySelector('.pretend-food').hidden=activity!=='feed';
