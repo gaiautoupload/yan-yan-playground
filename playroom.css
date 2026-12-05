@@ -19,6 +19,31 @@
 #pretend-home-go, .hub-cat[data-g=play] { --tile: #ffd9df; }
 #classic-go, .hub-cat[data-g=memory] { --tile: #e6dfff; }
 .hub-cat[data-g=logic] { --tile: #cdeaf5; }
+#yan-hub .hub-cat { min-height: clamp(108px, 17dvh, 140px); }
+#yan-hub .hub-cat:last-child { grid-column: auto; }
+#yan-hub[data-group=play] .hub-modes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#yan-hub[data-group=play] .hub-mode {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-height: 128px;
+  padding: 12px 5px;
+  background: #ffe1ad;
+  border-radius: 24px;
+  box-shadow: inset 0 -4px #67445313, 0 3px 0 #5b405533;
+  color: var(--play-ink);
+  text-align: center;
+}
+#yan-hub[data-group=play] .hub-mode[data-p="play:1"] { background: #ffd9df; }
+#yan-hub[data-group=play] .hub-mode > span:first-child {
+  width: auto;
+  font-size: clamp(46px, 13vw, 64px);
+  line-height: 1.1;
+}
+#yan-hub[data-group=play] .hub-mode b { flex: none; }
+#yan-hub[data-group=play] .hub-open { display: none; }
 #yan-hub .kid-more { margin: 12px 0; background: #fff5dc; border-radius: 18px; padding: 10px; }
 #yan-hub .kid-more summary { cursor: pointer; font-weight: 800; padding: 8px; }
 #yan-hub .kid-more .game-launch-grid { grid-template-rows: none; margin-top: 10px; }

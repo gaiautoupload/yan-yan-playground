@@ -29,6 +29,13 @@ for(const group of ['', 'play']){
  hub.returnFromPlay();
  assert.equal(calls.at(-1),'library','a library launch returns to the library');
  assert.equal(library.dataset.group,group,'the same category or library landing page is restored');
+ if(group===''){
+  const categories=Array.from(library.innerHTML.matchAll(/data-g="([^"]+)"/g), match=>match[1]);
+  assert.deepEqual(categories.slice(0,2),['play','action'],'preschool categories appear first');
+  assert.equal(new Set(categories).size,hub.groups.length,'the library still shows every category once');
+ }else{
+  assert(library.innerHTML.includes('data-p="play:0"')&&library.innerHTML.includes('data-p="play:1"'),'both play cards remain direct launches');
+ }
 }
 library=null;menu=null;
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../world-passport.js'),'utf8'),context);
