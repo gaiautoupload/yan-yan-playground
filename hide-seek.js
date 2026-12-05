@@ -25,19 +25,21 @@ function start(reset=false){
  const speak=text=>{if(live()&&!restoring)sh.say(text)};
  const announce=text=>{screen.querySelector('.seek-status').textContent=text;speak(text)};
  const markTarget=()=>screen.querySelectorAll('[data-friend]').forEach(b=>{const target=Number(b.dataset.friend)===current();b.classList.toggle('seek-target',target);if(target)b.setAttribute('aria-label','現在找'+friends[current()][1])});
+ const clearHint=()=>screen.querySelector('.seek-peek')?.classList.remove('seek-peek');
  markTarget();
  const hint=()=>{
   if(!live())return;
   const target=current(),i=target<0?-1:deck.indexOf(target);
   if(i<0){speak(completedText);return}
-  screen.querySelectorAll('.seek-spot').forEach(b=>b.classList.remove('seek-peek'));
+  clearHint();
   screen.querySelector('[data-spot="'+i+'"]').classList.add('seek-peek');
   speak('聽！'+friends[deck[i]][1]+'躲在'+places[i][1]+'後面。點點看！');
  };
  screen.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{
   if(!live())return;const i=Number(b.dataset.spot),f=deck[i];
   if(opened.has(i)){speak((f<0?'小蝴蝶也來玩了！':'找到'+friends[f][1]+'了！')+(celebrated?completedText:''));return}
-  opened.add(i);b.classList.add('seek-open');b.classList.remove('seek-peek');
+  clearHint();
+  opened.add(i);b.classList.add('seek-open');
   b.innerHTML='<span class="seek-hideout" aria-hidden="true">'+places[i][0]+'</span><span class="seek-reveal" aria-hidden="true">'+(f<0?'🦋':friends[f][0])+'</span><span class="seek-found" aria-hidden="true">'+(f<0?'✨':'💛')+'</span>';
   b.setAttribute('aria-label',f<0?'發現小蝴蝶':'找到'+friends[f][1]);if(!restoring)audio.play(f<0?'tap':'hit');
   if(f>=0){const badge=screen.querySelector('[data-friend="'+f+'"]');badge.classList.add('found');badge.querySelector('small').textContent='✓';badge.setAttribute('aria-label','找到'+friends[f][1])}
