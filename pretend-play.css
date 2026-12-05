@@ -26,6 +26,41 @@
 .pretend-screen[data-activity=feed] .pretend-room {
   background: repeating-linear-gradient(90deg, transparent 0 26px, #ffffff38 26px 52px), linear-gradient(#ffe7ac 70%, #efa983 70%);
 }
+.pretend-screen[data-activity=feed] .pretend-hand { visibility: hidden; }
+.pretend-food button { position: relative; }
+.pretend-screen:not(.pretend-fed, :has(.pretend-drag-food)) .pretend-food [aria-pressed=true]::after {
+  content: '⬆' / '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  translate: -50% 0;
+  color: #754016;
+  background: #fff8dd;
+  border: 2px solid white;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  line-height: 1;
+  pointer-events: none;
+}
+.pretend-screen:has(.pretend-drag-food) .pretend-baby:not(.pretend-drop-ready) {
+  outline: 3px dashed #ad713b;
+  outline-offset: -4px;
+  border-radius: 28px;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .pretend-screen:not(.pretend-fed, :has(.pretend-drag-food)) .pretend-food [aria-pressed=true]::after {
+    content: '⬅' / '';
+    bottom: auto;
+    top: 50%;
+    left: auto;
+    right: calc(100% + 2px);
+    translate: 0 -50%;
+  }
+}
 .pretend-screen[data-activity=bath] .pretend-room {
   background: radial-gradient(circle at 20% 55%, #fff9 0 12px, transparent 13px), radial-gradient(circle at 78% 62%, #fff9 0 18px, transparent 19px), linear-gradient(#c3edf1 68%, #86cdd9 68%);
 }

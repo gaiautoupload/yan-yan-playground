@@ -17,7 +17,7 @@ function fixture(){
  window.YanPretendPlay.start();modes[0].click();
  const event=(x,y,id=1)=>({clientX:x,clientY:y,pointerId:id,button:0,preventDefault(){}});
  const begin=()=>{food[1].onpointerdown(event(10,10));food[1].onpointermove(event(140,140))};
- return {food,modes,baby,effect,status,window,document,listeners,event,begin,ghost:()=>ghost,spoken,map};
+ return {food,modes,baby,effect,status,screen,window,document,listeners,event,begin,ghost:()=>ghost,spoken,map};
 }
 for(const cancel of ['pointercancel','lostpointercapture','blur','visibilitychange','mode','stop']){
  const f=fixture();f.begin();assert(f.ghost(),'drag image appears');
@@ -29,6 +29,9 @@ for(const cancel of ['pointercancel','lostpointercapture','blur','visibilitychan
 }
 const f=fixture();f.begin();f.food[1].onpointerup(f.event(140,140));f.food[1].click();
 assert.equal(f.effect.textContent,'😋');assert.equal(f.spoken.filter(s=>s.startsWith('啊嗚')).length,1,'drop feeds once');assert.equal(f.ghost(),null);
+assert(f.screen.classList.contains('pretend-fed'),'successful feeding clears the food direction cue');
+f.food[0].click();
+assert(!f.screen.classList.contains('pretend-fed'),'choosing another food restores the direction cue');
 const missed=fixture();missed.begin();missed.food[1].onpointerup(missed.event(500,500));assert(!missed.spoken.some(s=>s.startsWith('啊嗚')));assert.equal(missed.ghost(),null);
 const tap=fixture();tap.food[2].onpointerdown(tap.event(10,10));tap.food[2].onpointerup(tap.event(10,10));tap.food[2].click();tap.baby.click();assert.equal(tap.effect.textContent,'😋');
 console.log('Pretend drag: successful drop once, miss, tap fallback, pointer cancellation, capture loss, blur, hidden page, mode change and late release passed.');

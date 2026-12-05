@@ -20,6 +20,7 @@ function start(){
   const roomProps = { feed: '🪑', bath: '🛁', hug: '🧸', sleep: '🛏️' };
   screen.querySelector('.pretend-bed').textContent = roomProps[activity];
   baby.classList.toggle('bath-clean', activity==='bath' && washed);
+  screen.classList.toggle('pretend-fed', activity==='feed' && fed);
   baby.querySelectorAll('.bath-foam i').forEach(bubble=>bubble.classList.remove('popped'));
   screen.dataset.activity=activity;screen.classList.toggle('is-asleep',sleeping);
   screen.querySelector('.pretend-hand').textContent=activity==='bath'?'🖐️':'👆';
