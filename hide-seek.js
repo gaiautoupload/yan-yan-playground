@@ -41,7 +41,7 @@ function start(reset=false,onBack){
   const target=current();
   if(guided){
    screen.querySelector('.follow-cue strong').textContent=targetText();
-   screen.querySelector('.follow-picture').textContent=target<0?'💛':'👂';
+   screen.querySelector('.follow-picture').textContent=target<0?'💛':friends[target][0];
   }
   screen.querySelectorAll('[data-friend]').forEach(b=>{
    const isTarget=Number(b.dataset.friend)===target;
@@ -73,6 +73,13 @@ function start(reset=false,onBack){
  screen.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{
   if(!live())return;const i=Number(b.dataset.spot),f=deck[i];
   if(opened.has(i)){if(!guided)speak((f<0?'小蝴蝶也來玩了！':'找到'+friends[f][1]+'了！')+(celebrated?completedText:''));return}
+  if(guided&&!restoring&&f!==current()){
+   if(!celebrated&&!screen.querySelector('.seek-peek')){
+    screen.classList.add('seek-compare');
+    hintButton.setAttribute('aria-label','告訴我藏在哪裡');
+   }
+   return;
+  }
   clearHint();
   opened.add(i);b.classList.add('seek-open');
   b.innerHTML='<span class="seek-hideout" aria-hidden="true">'+places[i][0]+'</span><span class="seek-reveal" aria-hidden="true">'+(f<0?'🦋':friends[f][0])+'</span><span class="seek-found" aria-hidden="true">'+(f<0?'✨':'💛')+'</span>';

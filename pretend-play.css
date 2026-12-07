@@ -9,7 +9,6 @@
 .pretend-baby{position:relative;margin:auto 0;min-height:150px;width:64%;flex:1;max-height:330px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;touch-action:manipulation;z-index:1}
 .pretend-face{font-size:clamp(100px,32vw,160px);filter:drop-shadow(0 8px 0 #c0927133)}
 .pretend-screen[data-activity=hug] .pretend-hugging .pretend-face{animation:none;transform:scale(.96)}
-.pretend-screen[data-activity=hug] .pretend-hugging .pretend-effect{transform:scale(1.3);filter:drop-shadow(0 0 8px #ffeaa2)}
 .pretend-effect{position:absolute;bottom:12%;right:0;font-size:55px}.pretend-hand{position:absolute;bottom:5%;left:15%;font-size:28px}
 .pretend-bed{position:absolute;bottom:15%;font-size:100px;opacity:.3}.pretend-food{display:flex;gap:16px;padding:8px;z-index:2;flex:none}.pretend-food[hidden]{display:none}
 .pretend-food button{min-width:65px;min-height:60px;border:3px solid white;background:#fff8d3;border-radius:18px;font-size:36px;touch-action:manipulation}
@@ -99,6 +98,23 @@
 }
 .pretend-screen[data-activity=hug] .pretend-room {
   background: radial-gradient(ellipse at 50% 85%, #f6b8ae 0 28%, transparent 29%), linear-gradient(#ffe4de 70%, #ebcaa9 70%);
+}
+.pretend-hug-hearts { display: none; }
+.pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .pretend-hug-hearts {
+  position: absolute; inset: 0; display: block; pointer-events: none;
+}
+.pretend-hug-hearts i {
+  position: absolute; top: 33%; left: 11%; rotate: -12deg;
+  font: normal clamp(22px, 8vmin, 42px)/1 system-ui, sans-serif;
+  filter: drop-shadow(0 2px 0 #fff7df);
+}
+.pretend-hug-hearts i+i { left: auto; right: 10%; top: 26%; rotate: 12deg; }
+.pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .pretend-effect,
+.pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .pretend-hand { visibility: hidden; }
+.pretend-hugged .pretend-hug-hearts i { animation: hug-heart .42s ease-out both; }
+@keyframes hug-heart { from { opacity: .5; scale: .85; } 60% { scale: 1.15; } }
+@media (prefers-reduced-motion: reduce) {
+  .pretend-hugged .pretend-hug-hearts i { animation: none; }
 }
 .pretend-room .pretend-bed {
   pointer-events: none;
@@ -254,7 +270,9 @@
   filter: drop-shadow(0 6px 0 #98665d20);
   pointer-events: none;
 }
-.plush-body, .plush-head, .plush-ear { position: absolute; background: #ffecd9; border: .025em solid #b87572; }
+.plush-body, .plush-head, .plush-ear, .plush-paw { position: absolute; background: #ffecd9; border: .017em solid #c18d83; }
+.plush-paw { inset: 82% auto 2% 19%; width: 25%; border-radius: 48%; background: #ffe5ce; rotate: -14deg; }
+.plush-paw-right { left: auto; right: 19%; rotate: 14deg; }
 .plush-body { inset: 58% 19% 2%; border-radius: 46% 46% 38% 38%; background: #efb6c6; }
 .plush-body::after { content: ''; position: absolute; inset: 22% 36%; border-radius: 50%; background: #ffeadf; }
 .plush-ear { top: 1%; left: 19%; width: 23%; height: 44%; border-radius: 54% 54% 43% 43%; rotate: -13deg; }
@@ -264,7 +282,7 @@
 .plush-head::before, .plush-head::after { content: ''; position: absolute; top: 57%; left: 13%; width: 15%; height: 16%; border-radius: 50%; background: #f6bbbd; }
 .plush-head::after { left: auto; right: 13%; }
 .plush-eye, .plush-nose, .plush-smile { position: absolute; display: block; }
-.plush-eye { top: 39%; left: 27%; width: 9%; height: 15%; border-radius: 50%; background: #553b54; }
+.plush-eye { top: 42%; left: 28%; width: 7%; height: 12%; border-radius: 50%; background: #634656; box-shadow: inset .009em .012em #fffdf3; }
 .plush-eye-right { left: auto; right: 27%; }
 .plush-nose { top: 55%; left: 44%; width: 12%; height: 11%; border-radius: 50% 50% 65% 65%; background: #b66b80; }
 .plush-smile { top: 62%; left: 41%; width: 18%; height: 16%; border-bottom: .018em solid #855063; border-radius: 0 0 50% 50%; }
@@ -280,7 +298,7 @@
   background: #a76276; border-radius: 50%;
 }
 .pretend-screen.is-asleep .plush-eye,
-.pretend-screen[data-activity=hug] .pretend-hugging .plush-eye { width: 13%; height: 12%; background: transparent; border-bottom: .021em solid #553b54; }
+.pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .plush-eye { width: 11%; height: 12%; background: transparent; border-top: .016em solid #634656; box-shadow: none; }
 .pretend-screen[data-activity=bath] .pretend-face { top: 11%; font-size: min(37cqw, 37cqh); }
 .pretend-screen[data-activity=bath] .plush-body { background: #b7dedf; }
 .pretend-screen[data-activity=sleep] .pretend-face { display: block; left: 3%; top: 9%; width: 45%; height: 81%; background: none; font-size: 35cqw; }

@@ -162,6 +162,17 @@ for(const action of ['cancel','lostcapture','blur','hidden']){
  assert.equal(h.spoken.filter(s=>s.startsWith('抱緊緊')).length,1,action+' new hug responds once');assert(!h.baby.hasPointerCapture(3));
 }
 console.log('Hug interruption: cancelled late clicks ignored; deliberate new hugs recover once.');
+const hugged=fixture();
+hugged.modes[2].click();
+hugged.baby.onpointerdown(hugged.event(150,150));
+hugged.baby.onpointerup(hugged.event(260,250));
+hugged.baby.click();
+assert(!hugged.spoken.some(s=>s.startsWith('抱緊緊')),'a release past the bunny does not complete a hug');
+hugged.baby.onpointerdown(hugged.event(150,150));
+hugged.baby.onpointerup(hugged.event(150,150));
+assert(hugged.baby.classList.contains('pretend-hugged'),'releasing over the bunny completes the hug before click');
+hugged.baby.click();
+assert.equal(hugged.spoken.filter(s=>s.startsWith('抱緊緊')).length,1);
 for(const mode of [0,1,2]){
  const t=fixture();t.modes[mode].click();
  if(mode===0)t.begin();else {t.baby.onpointerdown(t.event(110,150));if(mode===1)t.baby.onpointermove(t.event(140,150));}
@@ -294,14 +305,14 @@ const guided=fixture();
 const beforeGuide=JSON.stringify(guided.window.YanClassicShared.state.pretendSession);
 let returned=false;
 guided.window.YanPretendPlay.start(()=>{returned=true});
-assert.equal(guided.spoken.at(-1),'點點抱抱的圖。');
+assert.equal(guided.spoken.at(-1),'點點小碗。');
 guided.baby.click();
-assert(guided.modes[2].classList.contains('care-next'),'tapping the doll before choosing an activity does not advance');
+assert(guided.modes[0].classList.contains('care-next'),'tapping the doll before choosing an activity does not advance');
 guided.modes[3].click();
 assert.equal(guided.spoken.at(-1),'把被子拉向小兔。');
 guided.baby.click();
 assert(guided.modes[3].classList.contains('care-done'),'putting the doll to bed first is supported');
-assert.equal(guided.spoken.at(-1),'點點抱抱的圖。');
+assert.equal(guided.spoken.at(-1),'點點小碗。');
 guided.baby.click();
 assert(guided.screen.classList.contains('is-asleep'),'extra tap during the next prompt does not undo the completed step');
 assert.equal(JSON.stringify(guided.window.YanClassicShared.state.pretendSession),beforeGuide,'guided play leaves free play progress intact');
@@ -327,6 +338,6 @@ assert(!guided.modes.some(mode=>mode.classList.contains('care-done')),'Replay de
 const guideState=guided.window.YanClassicShared.state;
 guideState.pretendGuideSession={...guideState.pretendGuideSession,done:['bogus']};
 reopenGuide();
-assert.equal(guided.spoken.at(-1),'點點抱抱的圖。','an invalid checkpoint starts a fresh guide');
+assert.equal(guided.spoken.at(-1),'點點小碗。','an invalid checkpoint starts a fresh guide');
 assert.equal(JSON.stringify(guideState.pretendSession),beforeGuide);
 console.log('Care guide: save, current action restore, completion restore, replay, and free mode isolation passed.');

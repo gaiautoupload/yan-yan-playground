@@ -32,7 +32,7 @@ for(const group of ['', 'play']){
  if(group===''){
   const quickCards=Array.from(library.innerHTML.matchAll(/data-p="([^"]+)"/g), match=>match[1]);
   assert.deepEqual(quickCards,['action:0','play:0','play:1'],'all three preschool games launch directly from the library landing page');
-  assert.deepEqual(Array.from(library.innerHTML.matchAll(/data-guided="([^"]+)"/g),match=>match[1]),['seek','care','band','puzzle','ordering','maze'],'step-by-step games are directly reachable from the library');
+  assert.deepEqual(Array.from(library.innerHTML.matchAll(/data-guided="([^"]+)"/g),match=>match[1]),['seek','care','band','garden','picnic','lantern','puzzle','ordering','maze'],'step-by-step games are directly reachable from the library');
   assert(library.innerHTML.indexOf('hub-quick')<library.innerHTML.indexOf('hub-cats'),'the picture shortcuts appear before the category list');
   const categories=Array.from(library.innerHTML.matchAll(/data-g="([^"]+)"/g), match=>match[1]);
   assert.deepEqual(categories.slice(0,2),['play','action'],'preschool categories appear first');
