@@ -140,13 +140,16 @@ for (const [endY, shouldPop] of [[130, true], [170, false]]) {
 }
 const cancelledBubbleBath = fixture();
 cancelledBubbleBath.modes[1].click();
-const foam = [130, 175].map(left => {
- const classes = new Set();
- return {
-  classList: {add: name => classes.add(name), remove: name => classes.delete(name), contains: name => classes.has(name)},
-  getBoundingClientRect: () => ({left, right: left + 5, top: 145, bottom: 155})
- };
-});
+function mockFoam(positions) {
+ return positions.map(left => {
+  const classes = new Set();
+  return {
+   classList: {add: name => classes.add(name), remove: name => classes.delete(name), contains: name => classes.has(name)},
+   getBoundingClientRect: () => ({left, right: left + 5, top: 145, bottom: 155})
+  };
+ });
+}
+const foam = mockFoam([130, 175]);
 cancelledBubbleBath.baby.querySelectorAll = () => foam;
 cancelledBubbleBath.baby.onpointerdown(cancelledBubbleBath.event(110, 150));
 cancelledBubbleBath.baby.onpointermove(cancelledBubbleBath.event(140, 150));
@@ -158,6 +161,30 @@ assert(foam[1].classList.contains('popped'), 'bubble pops before the child relea
 cancelledBubbleBath.baby.onpointercancel(cancelledBubbleBath.event(180, 150));
 assert(!foam[1].classList.contains('popped'), 'cancelled stroke restores its own bubble');
 assert(foam[0].classList.contains('popped'), 'cancelled stroke preserves the earlier completed stroke');
+
+const bubbleBath = fixture();
+bubbleBath.modes[1].click();
+const shortFoam = mockFoam([112, 150, 164]);
+bubbleBath.baby.querySelectorAll = () => shortFoam;
+bubbleBath.baby.onpointerdown(bubbleBath.event(110, 150));
+bubbleBath.baby.onpointermove(bubbleBath.event(128, 150));
+assert(!shortFoam[0].classList.contains('popped'), 'tap jitter does not visibly pop foam');
+bubbleBath.baby.onpointermove(bubbleBath.event(140, 150));
+assert(shortFoam[0].classList.contains('popped'), 'a deliberate stroke includes bubbles crossed in its first samples');
+bubbleBath.baby.onpointerup(bubbleBath.event(140, 150));
+bubbleBath.baby.click();
+for (const action of ['cancel', 'up']) {
+ bubbleBath.baby.onpointerdown(bubbleBath.event(143, 150));
+ bubbleBath.baby.onpointermove(bubbleBath.event(171, 150));
+ assert(shortFoam.every(bubble => bubble.classList.contains('popped')));
+ assert(!bubbleBath.baby.classList.contains('bath-clean'), 'the final short stroke is still in progress');
+ bubbleBath.baby['onpointer'+action](bubbleBath.event(171, 150));
+ bubbleBath.baby.click();
+ assert.equal(bubbleBath.baby.classList.contains('bath-clean'), action==='up');
+}
+assert.equal(bubbleBath.spoken.filter(text => text.startsWith('搓搓洗洗')).length, 1,
+ 'clearing all bubbles finishes once after just 58 pixels across two completed strokes');
+console.log('Bath bubbles: short strokes include their first samples, finish on release, and roll back on cancellation.');
 
 const gradualBath = fixture();
 gradualBath.modes[1].click();

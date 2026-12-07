@@ -41,6 +41,11 @@ function start(){
   if (!keepBubbles) stroke.poppedBubbles.forEach(bubble => bubble.classList.remove('popped'));
   if (baby.hasPointerCapture(stroke.id)) baby.releasePointerCapture(stroke.id);
  }
+ function finishWashing(){
+  completedStrokeDistance=0;
+  washed=true;
+  paint();save();audio.play('hit');tell('搓搓洗洗，娃娃洗乾淨了！');
+ }
  function cancelDrag(){
   baby.classList.remove('pretend-hugging');
   if(hugging!==null){suppressWashClick=true;const id=hugging;hugging=null;if(baby.hasPointerCapture(id))baby.releasePointerCapture(id)}
@@ -78,20 +83,23 @@ function start(){
  window.addEventListener('blur',cancelDrag,{signal:listeners.signal});
  window.addEventListener('resize',cancelDrag,{signal:listeners.signal});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()},{signal:listeners.signal});
- baby.onpointerdown=e=>{if(wash||drag||hugging!==null)return;suppressWashClick=false;if(!live()||e.button!==0)return;if(activity==='hug'){hugging=e.pointerId;baby.classList.add('pretend-hugging');baby.setPointerCapture(e.pointerId);return}if(activity!=='bath')return;wash={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0,poppedBubbles:[]};baby.setPointerCapture(e.pointerId)};
+ baby.onpointerdown=e=>{if(wash||drag||hugging!==null)return;suppressWashClick=false;if(!live()||e.button!==0)return;if(activity==='hug'){hugging=e.pointerId;baby.classList.add('pretend-hugging');baby.setPointerCapture(e.pointerId);return}if(activity!=='bath')return;wash={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0,travel:0,poppedBubbles:[]};baby.setPointerCapture(e.pointerId)};
  baby.onpointermove=e=>{
   if(!wash||wash.id!==e.pointerId||!live()||activity!=='bath')return;
   const r=baby.getBoundingClientRect(),inside=(x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
   const startX=wash.x, startY=wash.y;
   const distance=Math.hypot(e.clientX-startX,e.clientY-startY);
-  wash.travel=(wash.travel||0)+distance;
-  if(inside(wash.x,wash.y)&&inside(e.clientX,e.clientY))wash.distance+=distance;
+  const endsInside=inside(e.clientX,e.clientY);
+  const inTub=inside(startX,startY)&&endsInside;
+  wash.travel+=distance;
+  if(inTub)wash.distance+=distance;
   wash.x=e.clientX;wash.y=e.clientY;
-  if(wash.travel<24)return;e.preventDefault();suppressWashClick=true;
+  if(wash.travel>=24){e.preventDefault();suppressWashClick=true}
   if(washed)return;
-  baby.classList.toggle('pretend-scrubbing',wash.distance>=24&&inside(e.clientX,e.clientY));
+  baby.classList.toggle('pretend-scrubbing',wash.distance>=24&&endsInside);
+  if(!inTub||!distance)return;
   baby.querySelectorAll('.bath-foam i').forEach(bubble=>{
-   if (bubble.classList.contains('popped')) return;
+   if (bubble.classList.contains('popped')||wash.poppedBubbles.includes(bubble)) return;
    const bounds=bubble.getBoundingClientRect();
    // Clip the stroke to the bubble's padded rectangle on both axes.
    let enter = 0, leave = 1;
@@ -107,18 +115,20 @@ function start(){
      leave = Math.min(leave, Math.max(a, b));
     }
    }
-   if (enter <= leave) {
-    bubble.classList.add('popped');
-    wash.poppedBubbles.push(bubble);
-   }
+   if (enter <= leave) wash.poppedBubbles.push(bubble);
   });
-  if(!inside(e.clientX,e.clientY))return;
-  if(completedStrokeDistance+wash.distance>=80){completedStrokeDistance=0;washed=true;paint();save();audio.play('hit');tell('搓搓洗洗，娃娃洗乾淨了！')}
+  if(wash.distance<24)return;
+  wash.poppedBubbles.forEach(bubble=>bubble.classList.add('popped'));
+  if(completedStrokeDistance+wash.distance>=80)finishWashing();
  };
  baby.onpointerup=e=>{if(hugging===e.pointerId){hugging=null;baby.classList.remove('pretend-hugging');if(baby.hasPointerCapture(e.pointerId))baby.releasePointerCapture(e.pointerId);return}if(!wash||wash.id!==e.pointerId)return;
   const countsTowardBath = !washed && wash.distance >= 24;
   if (countsTowardBath) completedStrokeDistance += wash.distance;
   endWash(countsTowardBath);
+  if(countsTowardBath){
+   const bubbles=[...baby.querySelectorAll('.bath-foam i')];
+   if(bubbles.length&&bubbles.every(bubble=>bubble.classList.contains('popped')))finishWashing();
+  }
  };
  baby.onpointercancel=baby.onlostpointercapture=e=>{if(hugging===e.pointerId||wash&&wash.id===e.pointerId)cancelDrag()};
  baby.onclick=()=>{
