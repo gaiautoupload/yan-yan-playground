@@ -116,7 +116,7 @@ function start(onBack,restart=false){
  function endBlanketDrag(){
   const {id}=blanketDrag;
   blanketDrag=null;
-  baby.classList.remove('pretend-tucking');
+  baby.classList.remove('pretend-tucking','pretend-tuck-ready');
   blanket.style.scale='';
   if(baby.hasPointerCapture(id))baby.releasePointerCapture(id);
  }
@@ -186,7 +186,9 @@ function start(onBack,restart=false){
   if(Math.hypot(dx,event.clientY-blanketDrag.y)>=8)suppressBabyClick=true;
   const covered=Math.max(0,Math.min(1,dx/blanketDrag.distance));
   blanket.style.scale=(1+.24*covered)+' 1';
-  return covered===1&&reachesBaby(event);
+  const canTuck=covered===1&&reachesBaby(event);
+  baby.classList.toggle('pretend-tuck-ready',canTuck);
+  return canTuck;
  }
  baby.onpointerdown=e=>{
   if(wash||drag||hugging!==null||blanketDrag)return;

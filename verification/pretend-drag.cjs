@@ -74,6 +74,11 @@ for (const end of ['tuck','short','wrong-way','outside','cancel','capture-loss',
  assert(bed.baby.classList.contains('pretend-tucking'));
  bed.baby.onpointermove(bed.event(155,150));
  assert.equal(blanket.style.scale,'1.15 1','blanket follows a partial pull');
+ assert(!bed.baby.classList.contains('pretend-tuck-ready'),'a short pull keeps the arrow');
+ bed.baby.onpointermove(bed.event(140,150));
+ assert(bed.baby.classList.contains('pretend-tuck-ready'),'a full pull signals release while the doll is awake');
+ bed.baby.onpointermove(bed.event(155,150));
+ assert(!bed.baby.classList.contains('pretend-tuck-ready'),'retracting a pull restores the arrow');
  bed.baby.onpointerup(bed.event(140,150,2));
  assert(bed.baby.hasPointerCapture(1),'another finger cannot end the blanket pull');
  assert.equal(inBed(),false);
@@ -88,6 +93,7 @@ for (const end of ['tuck','short','wrong-way','outside','cancel','capture-loss',
  assert.equal(blanket.style.scale,'',end+' clears live blanket styling');
  assert(!bed.baby.hasPointerCapture(1));
  assert(!bed.baby.classList.contains('pretend-tucking'));
+ assert(!bed.baby.classList.contains('pretend-tuck-ready'));
  assert.equal(bed.spoken.filter(text=>text.includes('被子蓋好了')).length,end==='tuck'?1:0);
  if(end==='tuck'){
   bed.baby.onpointerdown(bed.event(150,150));

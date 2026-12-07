@@ -186,6 +186,23 @@
 .pretend-screen.is-asleep .pretend-blanket { scale: 1.24 1; }
 .pretend-screen:not(.is-asleep) .pretend-blanket { cursor: grab; }
 .pretend-screen .pretend-tucking .pretend-blanket { cursor: grabbing; transition: none; }
+:where(.pretend-screen:not(.is-asleep, .pretend-guided:not(.pretend-doing))) .pretend-blanket::after {
+  content: '←' / '';
+  position: absolute;
+  top: 50%; left: 3px;
+  translate: 0 -50%;
+  width: clamp(32px, 18cqw, 46px); aspect-ratio: 1;
+  display: grid; place-items: center;
+  border: 2px solid white; border-radius: 50%;
+  background: #ffe7a8; color: #563575;
+  box-shadow: 0 2px 0 #735e9b;
+  font: 800 clamp(20px, 12cqw, 35px)/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+.pretend-screen .pretend-tuck-ready .pretend-blanket::after {
+  content: '✓' / '';
+  background: #d8f4cb; color: #28573e;
+}
 .pretend-screen[data-activity=sleep] .pretend-effect {
   z-index: 1; bottom: 36%; right: 16%; font-size: 13cqw;
   pointer-events: none;
@@ -204,7 +221,7 @@
   line-height: 1;
   pointer-events: none;
 }
-.pretend-tucking .pretend-hand { visibility: hidden; }
+.pretend-screen[data-activity=sleep]:not(.is-asleep) .pretend-hand { visibility: hidden; }
 .pretend-screen.is-asleep .pretend-face { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .pretend-screen[data-activity=sleep] .pretend-blanket { transition: none; }
