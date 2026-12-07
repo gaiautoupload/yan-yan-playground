@@ -44,6 +44,27 @@
   background: repeating-linear-gradient(90deg, transparent 0 26px, #ffffff38 26px 52px), linear-gradient(#ffe7ac 70%, #efa983 70%);
 }
 .pretend-screen[data-activity=feed] .pretend-hand { visibility: hidden; }
+.pretend-bite { display: none; }
+.pretend-screen[data-activity=feed] .pretend-bite {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  top: calc(50% + .35em);
+  left: 50%;
+  font-size: clamp(24px, 9vmin, 48px);
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+.pretend-bite.pretend-eating { animation: pretend-bite .45s ease-in-out; }
+@keyframes pretend-bite {
+  0% { opacity: 1; transform: translate(-50%, 30%) scale(1.15); }
+  60% { opacity: 1; transform: translate(-50%, -35%) scale(.7); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pretend-bite.pretend-eating { animation: none; }
+}
 .pretend-food button { position: relative; }
 .pretend-screen:not(.pretend-fed, :has(.pretend-drag-food)) .pretend-food [aria-pressed=true]::after {
   content: '⬆' / '';

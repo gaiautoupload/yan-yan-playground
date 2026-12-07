@@ -9,7 +9,7 @@ function fixture(){
  const baby=node(),effect=node(),status=node();
  const food=['🍌','🍓','🥣'].map(x=>Object.assign(node(),{dataset:{food:x}}));
  const modes=['feed','bath','hug','sleep'].map(x=>Object.assign(node(),{dataset:{activity:x}}));
- const map={'.pretend-bed':node(),'#pretend-baby':baby,'.pretend-effect':effect,'.pretend-status':status,'.pretend-window':node(),'.pretend-hand':node(),'.pretend-face':node(),'.pretend-food':node(),'.pretend-blanket':node(),'#pretend-home':node(),'#pretend-voice':node()};
+ const map={'.pretend-bed':node(),'#pretend-baby':baby,'.pretend-effect':effect,'.pretend-status':status,'.pretend-window':node(),'.pretend-hand':node(),'.pretend-face':node(),'.pretend-food':node(),'.pretend-blanket':node(),'.pretend-bite':node(),'#pretend-home':node(),'#pretend-voice':node()};
  screen=Object.assign(node(),{querySelector:q=>q==='.pretend-drag-food'?ghost:map[q],querySelectorAll:q=>q==='[data-food]'?food:modes,appendChild:g=>{ghost=g}});
  const listeners={};const document={hidden:false,createElement:node,addEventListener:(name,fn)=>listeners[name]=fn};
  const window={addEventListener:(name,fn)=>listeners[name]=fn,YanSpeech:{cancel(){}},YanClassicAudio:{unlock(){},play(){}},YanClassicShared:{state:{},persist(){},app:{querySelector:()=>screen},say:t=>spoken.push(t),renderHome(){screen.isConnected=false}}};
@@ -29,11 +29,23 @@ for(const cancel of ['pointercancel','lostpointercapture','blur','visibilitychan
 }
 const f=fixture();f.begin();f.food[1].onpointerup(f.event(140,140));f.food[1].click();
 assert.equal(f.effect.textContent,'😋');assert.equal(f.spoken.filter(s=>s.startsWith('啊嗚')).length,1,'drop feeds once');assert.equal(f.ghost(),null);
+assert.equal(f.map['.pretend-bite'].textContent,'🍓','the bite uses the food that was dropped');
+assert(f.map['.pretend-bite'].classList.contains('pretend-eating'));
 assert(f.screen.classList.contains('pretend-fed'),'successful feeding clears the food direction cue');
 f.food[0].click();
 assert(!f.screen.classList.contains('pretend-fed'),'choosing another food restores the direction cue');
+assert(!f.map['.pretend-bite'].classList.contains('pretend-eating'),'choosing another food clears the old bite');
 const missed=fixture();missed.begin();missed.food[1].onpointerup(missed.event(500,500));assert(!missed.spoken.some(s=>s.startsWith('啊嗚')));assert.equal(missed.ghost(),null);
 const tap=fixture();tap.food[2].onpointerdown(tap.event(10,10));tap.food[2].onpointerup(tap.event(10,10));tap.food[2].click();tap.baby.click();assert.equal(tap.effect.textContent,'😋');
+assert.equal(tap.map['.pretend-bite'].textContent,'🥣','tapping uses the same bite feedback');
+for(const [releaseX,feeds] of [[140,true],[290,false]]){
+ const fast=fixture();
+ fast.food[1].onpointerdown(fast.event(10,10));
+ fast.food[1].onpointerup(fast.event(releaseX,140));
+ fast.food[1].click();
+ assert.equal(fast.spoken.filter(s=>s.startsWith('啊嗚')).length,feeds?1:0,'a release is recognized without a move event');
+ assert.equal(fast.window.YanClassicShared.state.pretendSession.food,feeds?'🍓':'🍌','a synthetic click cannot select food after a fast release');
+}
 console.log('Pretend drag: successful drop once, miss, tap fallback, pointer cancellation, capture loss, blur, hidden page, mode change and late release passed.');
 
 const resume=fixture();resume.modes[3].click();resume.baby.click();
