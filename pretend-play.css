@@ -124,7 +124,8 @@
   .pretend-screen[data-activity=bath] .pretend-hand::after { content: '↔'; }
 }
 
-/* Keep the pillow, child and blanket inside one tappable bed. */
+/* Keep the pullable blanket inside the tappable bed. */
+.pretend-blanket { display: none; }
 .pretend-screen[data-activity=sleep] .pretend-bed { display: none; }
 .pretend-screen[data-activity=sleep] .pretend-baby {
   flex: none;
@@ -132,6 +133,7 @@
   min-height: 0;
   aspect-ratio: 1.6;
   isolation: isolate;
+  touch-action: none;
   container-type: inline-size;
   border: 7px solid #ae785b;
   border-radius: 26px;
@@ -148,19 +150,26 @@
   font-size: 27cqw;
   line-height: 1;
 }
-.pretend-screen[data-activity=sleep] .pretend-baby::after {
-  content: '';
+.pretend-screen[data-activity=sleep] .pretend-baby:active { transform: none; }
+.pretend-screen[data-activity=sleep] .pretend-blanket {
+  display: block;
   position: absolute;
   inset: 6% 2% 6% 48%;
   border-radius: 12px;
   border-left: 7px solid #c8c0ef;
   background: repeating-linear-gradient(45deg, #aca2dc 0 14px, #bfb5e9 14px 28px);
+  transform-origin: right center;
+  transition: scale .18s ease-out;
 }
+.pretend-screen.is-asleep .pretend-blanket { scale: 1.24 1; }
+.pretend-screen:not(.is-asleep) .pretend-blanket { cursor: grab; }
+.pretend-screen .pretend-tucking .pretend-blanket { cursor: grabbing; transition: none; }
 .pretend-screen[data-activity=sleep] .pretend-effect {
   z-index: 1; bottom: 36%; right: 16%; font-size: 13cqw;
+  pointer-events: none;
 }
-.pretend-screen[data-activity=sleep] .pretend-hand { z-index: 1; bottom: 0; }
-.pretend-screen.is-asleep .pretend-hand {
+.pretend-screen[data-activity=sleep] .pretend-hand {
+  z-index: 1;
   left: auto;
   right: 8%;
   bottom: 8%;
@@ -173,7 +182,11 @@
   line-height: 1;
   pointer-events: none;
 }
+.pretend-tucking .pretend-hand { visibility: hidden; }
 .pretend-screen.is-asleep .pretend-face { animation: none; rotate: -12deg; }
+@media (prefers-reduced-motion: reduce) {
+  .pretend-screen[data-activity=sleep] .pretend-blanket { transition: none; }
+}
 
 /* Give the child a visible way to start another bubble bath. */
 .pretend-screen[data-activity=bath] .bath-clean .pretend-effect {

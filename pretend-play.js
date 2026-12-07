@@ -10,10 +10,11 @@ function start(){
  stop();audio.unlock();const saved=checkpoint(sh.state.pretendSession);
  let {activity,food,sleeping,washed,fed}=saved||{activity:'hug',food:'🍌',sleeping:false,washed:false,fed:false};
  const save=()=>{sh.state.pretendSession={version:1,activity,food,sleeping,washed,fed};sh.persist()};
- sh.app.innerHTML='<section class="screen pretend-screen"><header class="bar"><button class="iconbtn" id="pretend-home" aria-label="回首頁">⌂</button><span class="chip">🧸 照顧娃娃</span><button class="iconbtn" id="pretend-voice" aria-label="再聽一次">🔊</button></header><main class="pretend-room"><div class="pretend-window" aria-hidden="true">☀️ ☁️</div><div class="pretend-hearts" aria-hidden="true">💛 💛 💛</div><button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃"><span class="bath-tub" aria-hidden="true">🛁</span><span class="bath-foam" aria-hidden="true"><i>🫧</i><i>🫧</i><i>🫧</i></span><span class="pretend-face" aria-hidden="true">👶</span><span class="pretend-effect" aria-hidden="true">🧸</span><span class="pretend-hand" aria-hidden="true">👆</span></button><div class="pretend-bed" aria-hidden="true">🛏️</div><div class="pretend-food" aria-label="選擇食物" hidden><button data-food="🍌" aria-label="選香蕉">🍌</button><button data-food="🍓" aria-label="選草莓">🍓</button><button data-food="🥣" aria-label="選粥">🥣</button></div></main><footer class="pretend-tools" aria-label="自由選擇照顧方式"><button data-activity="feed" aria-label="餵飯" aria-pressed="false">🥣</button><button data-activity="bath" aria-label="洗澡" aria-pressed="false">🛁</button><button data-activity="hug" aria-label="抱抱" aria-pressed="true">🧸</button><button data-activity="sleep" aria-label="睡覺" aria-pressed="false">🌙</button></footer><div class="pretend-status" role="status" aria-live="polite"></div></section>';
+ sh.app.innerHTML='<section class="screen pretend-screen"><header class="bar"><button class="iconbtn" id="pretend-home" aria-label="回首頁">⌂</button><span class="chip">🧸 照顧娃娃</span><button class="iconbtn" id="pretend-voice" aria-label="再聽一次">🔊</button></header><main class="pretend-room"><div class="pretend-window" aria-hidden="true">☀️ ☁️</div><div class="pretend-hearts" aria-hidden="true">💛 💛 💛</div><button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃"><span class="bath-tub" aria-hidden="true">🛁</span><span class="bath-foam" aria-hidden="true"><i>🫧</i><i>🫧</i><i>🫧</i></span><span class="pretend-face" aria-hidden="true">👶</span><span class="pretend-blanket" aria-hidden="true"></span><span class="pretend-effect" aria-hidden="true">🧸</span><span class="pretend-hand" aria-hidden="true">👆</span></button><div class="pretend-bed" aria-hidden="true">🛏️</div><div class="pretend-food" aria-label="選擇食物" hidden><button data-food="🍌" aria-label="選香蕉">🍌</button><button data-food="🍓" aria-label="選草莓">🍓</button><button data-food="🥣" aria-label="選粥">🥣</button></div></main><footer class="pretend-tools" aria-label="自由選擇照顧方式"><button data-activity="feed" aria-label="餵飯" aria-pressed="false">🥣</button><button data-activity="bath" aria-label="洗澡" aria-pressed="false">🛁</button><button data-activity="hug" aria-label="抱抱" aria-pressed="true">🧸</button><button data-activity="sleep" aria-label="睡覺" aria-pressed="false">🌙</button></footer><div class="pretend-status" role="status" aria-live="polite"></div></section>';
  const screen=sh.app.querySelector('.pretend-screen');owner=screen;
  const live=()=>owner===screen&&screen.isConnected;
  const baby=screen.querySelector('#pretend-baby'),effect=screen.querySelector('.pretend-effect');
+ const blanket=screen.querySelector('.pretend-blanket');
  const tell=text=>{if(live()){screen.querySelector('.pretend-status').textContent=text;sh.say(text)}};
  function paint(){
   baby.classList.remove('pretend-scrubbing');
@@ -23,17 +24,17 @@ function start(){
   screen.classList.toggle('pretend-fed', activity==='feed' && fed);
   baby.querySelectorAll('.bath-foam i').forEach(bubble=>bubble.classList.remove('popped'));
   screen.dataset.activity=activity;screen.classList.toggle('is-asleep',sleeping);
-  screen.querySelector('.pretend-hand').textContent=activity==='bath'?'🖐️':sleeping?'👆 ☀️':'👆';
+  screen.querySelector('.pretend-hand').textContent=activity==='bath'?'🖐️':activity==='sleep'?(sleeping?'👆 ☀️':'⬅️ 👆'):'👆';
   screen.querySelector('.pretend-window').textContent=sleeping?'🌙 ⭐':'☀️ ☁️';
   screen.querySelector('.pretend-face').textContent=sleeping?'😴':activity==='bath'&&washed?'😊':'👶';
   screen.querySelector('.pretend-food').hidden=activity!=='feed';
   screen.querySelectorAll('[data-activity]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.activity===activity)));
   screen.querySelectorAll('[data-food]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.food===food)));
   effect.textContent=activity==='feed'?(fed?'😋':food):activity==='bath'?'🫧':activity==='sleep'?(sleeping?'💤':'🌙'):'💛';
-  baby.setAttribute('aria-label',activity==='feed'?'餵娃娃吃東西':activity==='bath'?(washed?'再玩一次泡泡':'幫娃娃洗泡泡'):activity==='sleep'?(sleeping?'叫醒娃娃':'哄娃娃睡覺'):'抱抱娃娃');
+  baby.setAttribute('aria-label',activity==='feed'?'餵娃娃吃東西':activity==='bath'?(washed?'再玩一次泡泡':'幫娃娃洗泡泡'):activity==='sleep'?(sleeping?'叫醒娃娃':'拉被子或點一下，哄娃娃睡覺'):'抱抱娃娃');
  }
  let completedStrokeDistance=0;
- let drag=null,wash=null,hugging=null,suppressWashClick=false;const listeners=new AbortController();
+ let drag=null,wash=null,hugging=null,blanketDrag=null,suppressBabyClick=false;const listeners=new AbortController();
  function endWash(keepBubbles) {
   const stroke = wash;
   wash = null;
@@ -46,19 +47,32 @@ function start(){
   washed=true;
   paint();save();audio.play('hit');tell('搓搓洗洗，娃娃洗乾淨了！');
  }
+ function endBlanketDrag(){
+  const {id}=blanketDrag;
+  blanketDrag=null;
+  baby.classList.remove('pretend-tucking');
+  blanket.style.scale='';
+  if(baby.hasPointerCapture(id))baby.releasePointerCapture(id);
+ }
+ function setSleeping(next){
+  sleeping=next;
+  paint();save();audio.play('tap');
+  tell(sleeping?'被子蓋好了，晚安。':'早安！我們再一起玩。');
+ }
  function cancelDrag(){
   baby.classList.remove('pretend-hugging');
-  if(hugging!==null){suppressWashClick=true;const id=hugging;hugging=null;if(baby.hasPointerCapture(id))baby.releasePointerCapture(id)}
+  if(hugging!==null){suppressBabyClick=true;const id=hugging;hugging=null;if(baby.hasPointerCapture(id))baby.releasePointerCapture(id)}
   if (wash) {
-   suppressWashClick = true;
+   suppressBabyClick = true;
    endWash(false);
   }
+  if(blanketDrag){suppressBabyClick=true;endBlanketDrag()}
   const old=drag;drag=null;screen.querySelector('.pretend-drag-food')?.remove();baby.classList.remove('pretend-drop-ready');if(old&&old.button.hasPointerCapture(old.id))old.button.releasePointerCapture(old.id)
  }
  cleanup=()=>{cancelDrag();listeners.abort()};
- const prompts={feed:'把食物拖給娃娃。也可以選食物，再點娃娃。',bath:'洗澡囉！在泡泡上搓搓，也可以點一下。',hug:'按住娃娃，抱緊緊！放開再抱一次。',sleep:'晚安。點點娃娃，陪他睡覺。'};
+ const prompts={feed:'把食物拖給娃娃。也可以選食物，再點娃娃。',bath:'洗澡囉！在泡泡上搓搓，也可以點一下。',hug:'按住娃娃，抱緊緊！放開再抱一次。',sleep:'把被子拉向娃娃，或點一下，陪他睡覺。'};
  screen.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>{if(!live())return;cancelDrag();if(activity===b.dataset.activity){tell(prompt());return}completedStrokeDistance=0;activity=b.dataset.activity;if(activity!=='sleep')sleeping=false;washed=false;fed=false;paint();save();audio.play('tap');tell(prompt())});
- function foodReachesBaby(event){
+ function reachesBaby(event){
   const bounds=baby.getBoundingClientRect();
   const margin=14;
   return event.clientX>=bounds.left-margin && event.clientX<=bounds.right+margin
@@ -67,7 +81,7 @@ function start(){
  screen.querySelectorAll('[data-food]').forEach(b=>{
   let suppressClick=false;
   b.onclick=()=>{if(suppressClick){suppressClick=false;return}if(!live())return;food=b.dataset.food;fed=false;paint();save();tell(({ '🍌':'香蕉','🍓':'草莓','🥣':'粥'})[food]+'，拖給娃娃，或點娃娃餵一口。')};
-  b.onpointerdown=e=>{if(!live()||activity!=='feed'||drag||e.button!==0)return;suppressClick=false;suppressWashClick=false;drag={id:e.pointerId,button:b,x:e.clientX,y:e.clientY,moved:false};b.setPointerCapture(e.pointerId)};
+  b.onpointerdown=e=>{if(!live()||activity!=='feed'||drag||e.button!==0)return;suppressClick=false;suppressBabyClick=false;drag={id:e.pointerId,button:b,x:e.clientX,y:e.clientY,moved:false};b.setPointerCapture(e.pointerId)};
   b.onpointermove=e=>{
    if(!drag||drag.id!==e.pointerId||drag.button!==b)return;
    if(!live()||activity!=='feed'){cancelDrag();return}
@@ -75,16 +89,36 @@ function start(){
    drag.moved=true;suppressClick=true;e.preventDefault();
    let ghost=screen.querySelector('.pretend-drag-food');if(!ghost){ghost=document.createElement('span');ghost.className='pretend-drag-food';ghost.setAttribute('aria-hidden','true');ghost.textContent=b.dataset.food;screen.appendChild(ghost)}
    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
-   baby.classList.toggle('pretend-drop-ready',foodReachesBaby(e));
+   baby.classList.toggle('pretend-drop-ready',reachesBaby(e));
   };
-  b.onpointerup=e=>{if(!drag||drag.id!==e.pointerId||drag.button!==b)return;const moved=drag.moved,hit=moved&&live()&&activity==='feed'&&foodReachesBaby(e);cancelDrag();if(hit){food=b.dataset.food;baby.click()}else if(moved)tell('沒關係，再拖給娃娃。')};
+  b.onpointerup=e=>{if(!drag||drag.id!==e.pointerId||drag.button!==b)return;const moved=drag.moved,hit=moved&&live()&&activity==='feed'&&reachesBaby(e);cancelDrag();if(hit){food=b.dataset.food;baby.click()}else if(moved)tell('沒關係，再拖給娃娃。')};
   b.onpointercancel=b.onlostpointercapture=e=>{if(drag&&drag.id===e.pointerId){suppressClick=true;cancelDrag()}};
  });
  window.addEventListener('blur',cancelDrag,{signal:listeners.signal});
  window.addEventListener('resize',cancelDrag,{signal:listeners.signal});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()},{signal:listeners.signal});
- baby.onpointerdown=e=>{if(wash||drag||hugging!==null)return;suppressWashClick=false;if(!live()||e.button!==0)return;if(activity==='hug'){hugging=e.pointerId;baby.classList.add('pretend-hugging');baby.setPointerCapture(e.pointerId);return}if(activity!=='bath')return;wash={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0,travel:0,poppedBubbles:[]};baby.setPointerCapture(e.pointerId)};
+ function pullBlanket(event){
+  const dx=blanketDrag.x-event.clientX;
+  if(Math.hypot(dx,event.clientY-blanketDrag.y)>=8)suppressBabyClick=true;
+  const covered=Math.max(0,Math.min(1,dx/blanketDrag.distance));
+  blanket.style.scale=(1+.24*covered)+' 1';
+  return covered===1&&reachesBaby(event);
+ }
+ baby.onpointerdown=e=>{
+  if(wash||drag||hugging!==null||blanketDrag)return;
+  suppressBabyClick=false;
+  if(!live()||e.button!==0)return;
+  if(activity==='hug'){hugging=e.pointerId;baby.classList.add('pretend-hugging')}
+  else if(activity==='bath')wash={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0,travel:0,poppedBubbles:[]};
+  else if(activity==='sleep'&&!sleeping&&e.target===blanket){
+   const bounds=baby.getBoundingClientRect();
+   blanketDrag={id:e.pointerId,x:e.clientX,y:e.clientY,distance:Math.max(24,(bounds.right-bounds.left)*.16)};
+   baby.classList.add('pretend-tucking');
+  }else return;
+  baby.setPointerCapture(e.pointerId);
+ };
  baby.onpointermove=e=>{
+  if(blanketDrag?.id===e.pointerId&&live()){pullBlanket(e);return}
   if(!wash||wash.id!==e.pointerId||!live()||activity!=='bath')return;
   const r=baby.getBoundingClientRect(),inside=(x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
   const startX=wash.x, startY=wash.y;
@@ -94,7 +128,7 @@ function start(){
   wash.travel+=distance;
   if(inTub)wash.distance+=distance;
   wash.x=e.clientX;wash.y=e.clientY;
-  if(wash.travel>=24){e.preventDefault();suppressWashClick=true}
+  if(wash.travel>=24){e.preventDefault();suppressBabyClick=true}
   if(washed)return;
   baby.classList.toggle('pretend-scrubbing',wash.distance>=24&&endsInside);
   if(!inTub||!distance)return;
@@ -121,7 +155,14 @@ function start(){
   wash.poppedBubbles.forEach(bubble=>bubble.classList.add('popped'));
   if(completedStrokeDistance+wash.distance>=80)finishWashing();
  };
- baby.onpointerup=e=>{if(hugging===e.pointerId){hugging=null;baby.classList.remove('pretend-hugging');if(baby.hasPointerCapture(e.pointerId))baby.releasePointerCapture(e.pointerId);return}if(!wash||wash.id!==e.pointerId)return;
+ baby.onpointerup=e=>{
+  if(blanketDrag?.id===e.pointerId){
+   const tucked=live()&&pullBlanket(e);
+   endBlanketDrag();
+   if(tucked)setSleeping(true);
+   return;
+  }
+  if(hugging===e.pointerId){hugging=null;baby.classList.remove('pretend-hugging');if(baby.hasPointerCapture(e.pointerId))baby.releasePointerCapture(e.pointerId);return}if(!wash||wash.id!==e.pointerId)return;
   const countsTowardBath = !washed && wash.distance >= 24;
   if (countsTowardBath) completedStrokeDistance += wash.distance;
   endWash(countsTowardBath);
@@ -130,17 +171,17 @@ function start(){
    if(bubbles.length&&bubbles.every(bubble=>bubble.classList.contains('popped')))finishWashing();
   }
  };
- baby.onpointercancel=baby.onlostpointercapture=e=>{if(hugging===e.pointerId||wash&&wash.id===e.pointerId)cancelDrag()};
+ baby.onpointercancel=baby.onlostpointercapture=e=>{if(hugging===e.pointerId||wash?.id===e.pointerId||blanketDrag?.id===e.pointerId)cancelDrag()};
  baby.onclick=()=>{
-  if(wash||drag||hugging!==null)return;
-  if(suppressWashClick){suppressWashClick=false;return}
+  if(wash||drag||hugging!==null||blanketDrag)return;
+  if(suppressBabyClick){suppressBabyClick=false;return}
   if(!live())return;
   baby.classList.remove('pretend-bounce');void baby.offsetWidth;baby.classList.add('pretend-bounce');
   if(activity==='feed'){fed=true;tell('啊嗚！好好吃，謝謝你！')}
   else if(activity==='bath'){completedStrokeDistance=0;washed=!washed;tell(washed?'泡泡沖乾淨了，香香的！':'搓搓泡泡，洗洗小手！')}
-  else if(activity==='sleep'){sleeping=!sleeping;tell(sleeping?'呼，娃娃睡著了。晚安。':'早安！我們再一起玩。')}
+  else if(activity==='sleep'){setSleeping(!sleeping);return}
   else tell('抱緊緊！娃娃好開心，謝謝你照顧我。');
-  paint();save();audio.play(activity==='sleep'?'tap':'hit');
+  paint();save();audio.play('hit');
  };
  const back=screen.querySelector('#pretend-home');
  const hub=window.YanGameHub;
