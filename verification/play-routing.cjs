@@ -30,6 +30,9 @@ for(const group of ['', 'play']){
  assert.equal(calls.at(-1),'library','a library launch returns to the library');
  assert.equal(library.dataset.group,group,'the same category or library landing page is restored');
  if(group===''){
+  const quickCards=Array.from(library.innerHTML.matchAll(/data-p="([^"]+)"/g), match=>match[1]);
+  assert.deepEqual(quickCards,['action:0','play:0','play:1'],'all three preschool games launch directly from the library landing page');
+  assert(library.innerHTML.indexOf('hub-quick')<library.innerHTML.indexOf('hub-cats'),'the picture shortcuts appear before the category list');
   const categories=Array.from(library.innerHTML.matchAll(/data-g="([^"]+)"/g), match=>match[1]);
   assert.deepEqual(categories.slice(0,2),['play','action'],'preschool categories appear first');
   assert.equal(new Set(categories).size,hub.groups.length,'the library still shows every category once');

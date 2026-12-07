@@ -37,3 +37,27 @@
 /* v387: independent surprise practice, not automatic relay. */
 .hub-practice{width:100%;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:3px solid white;border-radius:18px;background:linear-gradient(120deg,#d9ffe7,#c8edff);color:#245e59;font-size:clamp(18px,4.8vw,23px);font-weight:1000;touch-action:manipulation;box-shadow:0 4px 0 #7ca9a488}
 .hub-practice small{font-size:clamp(11px,3.2vw,15px);font-weight:800}.hub-practice:active{transform:scale(.98)}.hub-practice:focus-visible{outline:4px solid #ffb644}.hub-practice-group{min-height:58px;background:linear-gradient(120deg,#d6f6ff,#e2f7c7)}
+
+.hub-quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.hub-quick-card {
+  min-height: clamp(86px, 17dvh, 132px);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  padding: 8px 2px;
+  border: 3px solid white;
+  border-radius: 24px;
+  background: linear-gradient(#edffe8, #c5edca);
+  color: #574375;
+  box-shadow: 0 4px 0 #9871ad50;
+  font-size: clamp(13px, 3.8vw, 19px);
+  line-height: 1.2;
+}
+.hub-quick-card:nth-child(2) { background: linear-gradient(#fff8df, #ffe0a6); }
+.hub-quick-card:nth-child(3) { background: linear-gradient(#fff3ff, #f9cee5); }
+.hub-quick-card span { font-size: clamp(33px, 8dvh, 56px); line-height: 1.12; }

@@ -437,10 +437,22 @@ function renderDifferences(board,q){
 }
 function renderMaze(board,q){
  const n=q.size;
- board.innerHTML=`<div class="maze-shell"><div class="maze-status"><span>🚜 ${q.level} 關</span><span id="maze-gems" aria-live="polite">💎 0/${q.treasures.length}</span><span id="maze-steps">👣 0</span></div><div class="maze-grid" id="maze-grid" style="--maze-size:${n}" role="group" aria-label="${n}乘${n}格挖土機尋寶迷宮"></div><div class="maze-controls" aria-label="方向控制"><button data-dir="up" aria-label="向上">⬆️</button><button data-dir="left" aria-label="向左">⬅️</button><button data-dir="down" aria-label="向下">⬇️</button><button data-dir="right" aria-label="向右">➡️</button></div><details class="maze-assist"><summary aria-label="迷宮小幫手">🧭 小幫手</summary><div class="maze-guide-tools" role="group" aria-label="迷宮媽媽帶路"><button type="button" id="maze-guide-toggle" aria-pressed="${state.mazeGuide}">${state.mazeGuide?"🧭 指路開啟":"🧭 指路關閉"}</button><button type="button" id="maze-guide-step">👣 媽媽牽手一步</button><button type="button" id="maze-undo" aria-label="退回上一步">↶ 退一步</button></div><p class="maze-help" id="maze-help">👆 按住🚜沿路拖，收齊💎再回家</p></details></div>`;
+ board.closest('.play').classList.add('maze-play');
+ board.innerHTML=`<div class="maze-shell">
+  <div class="maze-status"><span>🚜 ${q.level} 關</span><span id="maze-gems" aria-live="polite">💎 0/${q.treasures.length}</span><span id="maze-steps">👣 0</span></div>
+  <div class="maze-board-frame"><div class="maze-grid" id="maze-grid" style="--maze-size:${n}" role="group" aria-label="${n}乘${n}格挖土機尋寶迷宮"></div></div>
+  <div class="maze-controls" aria-label="方向控制"><button data-dir="up" aria-label="向上">⬆️</button><button data-dir="left" aria-label="向左">⬅️</button><button data-dir="down" aria-label="向下">⬇️</button><button data-dir="right" aria-label="向右">➡️</button></div>
+  <details class="maze-assist"><summary aria-label="迷宮小幫手">🧭 小幫手</summary>
+   <div class="maze-assist-panel allow-scroll">
+    <div class="maze-guide-tools" role="group" aria-label="迷宮媽媽帶路"><button type="button" id="maze-guide-toggle" aria-pressed="${state.mazeGuide}">${state.mazeGuide?"🧭 指路開啟":"🧭 指路關閉"}</button><button type="button" id="maze-guide-step">👣 媽媽牽手一步</button><button type="button" id="maze-undo" aria-label="退回上一步">↶ 退一步</button></div>
+    <p class="maze-help" id="maze-help">👆 按住🚜沿路拖，收齊💎再回家</p>
+   </div>
+  </details>
+ </div>`;
  const grid=board.querySelector('#maze-grid'),steps=board.querySelector('#maze-steps'),gems=board.querySelector('#maze-gems'),help=board.querySelector('#maze-help'),guideToggle=board.querySelector('#maze-guide-toggle'),undoBtn=board.querySelector('#maze-undo');
  function paint(){
-  const next=state.mazeGuide?mazeGuideRoute(q)[0]:undefined;
+  const showFirstStep=q.level===1&&q.steps===0;
+  const next=state.mazeGuide||showFirstStep?mazeGuideRoute(q)[0]:undefined;
   grid.innerHTML=q.walls.map((w,i)=>{
    const here=i===q.position,goal=i===q.goal,visited=q.visited.includes(i),treasure=q.treasures.includes(i)&&!q.collected.includes(i),locked=goal&&q.collected.length<q.treasures.length;
    return `<button class="maze-cell ${here?'maze-player':''} ${goal?'maze-goal':''} ${locked?'maze-locked':''} ${treasure?'maze-treasure':''} ${visited?'maze-trail':''} ${i===next?'maze-guide-next':''}" data-cell="${i}" aria-label="第${Math.floor(i/n)+1}排第${i%n+1}格${here?'，挖土機':''}${treasure?'，寶石':''}${goal?(locked?'，終點還鎖著，先收集寶石':'，終點小房子'):''}" style="border-top-width:${w&1?4:0}px;border-right-width:${w&2?4:0}px;border-bottom-width:${w&4?4:0}px;border-left-width:${w&8?4:0}px">${here?'<img src="./assets/excavator.webp" alt="挖土機">':treasure?'<span class="maze-gem" aria-hidden="true">💎</span>':goal?'<span class="maze-house">🏠</span>':visited?'<span class="maze-footprint">•</span>':''}</button>`;
