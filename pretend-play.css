@@ -109,8 +109,9 @@
   filter: drop-shadow(0 2px 0 #fff7df);
 }
 .pretend-hug-hearts i+i { left: auto; right: 10%; top: 26%; rotate: 12deg; }
-.pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .pretend-effect,
+.pretend-screen[data-activity=hug] .pretend-effect,
 .pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .pretend-hand { visibility: hidden; }
+.pretend-screen[data-activity=hug] .pretend-hand { bottom: 18%; left: 22%; }
 .pretend-hugged .pretend-hug-hearts i { animation: hug-heart .42s ease-out both; }
 @keyframes hug-heart { from { opacity: .5; scale: .85; } 60% { scale: 1.15; } }
 @media (prefers-reduced-motion: reduce) {
@@ -273,6 +274,29 @@
 .plush-body, .plush-head, .plush-ear, .plush-paw { position: absolute; background: #ffecd9; border: .017em solid #c18d83; }
 .plush-paw { inset: 82% auto 2% 19%; width: 25%; border-radius: 48%; background: #ffe5ce; rotate: -14deg; }
 .plush-paw-right { left: auto; right: 19%; rotate: 14deg; }
+.plush-arm, .plush-hug-mark { display: none; }
+.pretend-screen[data-activity=hug] .plush-arm {
+  display: block;
+  position: absolute;
+  top: 68%; left: 9%; width: 27%; height: 14%;
+  border: .017em solid #c18d83;
+  border-radius: 52%;
+  background: #ffecd9;
+  transform: rotate(21deg);
+  transition: transform .16s ease-out;
+}
+.pretend-screen[data-activity=hug] .plush-arm-right { left: auto; right: 9%; transform: rotate(-21deg); }
+.pretend-screen[data-activity=hug] .pretend-hugging .plush-arm { transform: translateX(.16em) rotate(8deg); }
+.pretend-screen[data-activity=hug] .pretend-hugging .plush-arm-right { transform: translateX(-.16em) rotate(-8deg); }
+.pretend-screen[data-activity=hug] .pretend-hugged .plush-hug-mark {
+  display: block;
+  position: absolute;
+  left: 50%; top: 70%; translate: -50% 0;
+  font: .23em/1 system-ui, sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pretend-screen[data-activity=hug] .plush-arm { transition: none; }
+}
 .plush-body { inset: 58% 19% 2%; border-radius: 46% 46% 38% 38%; background: #efb6c6; }
 .plush-body::after { content: ''; position: absolute; inset: 22% 36%; border-radius: 50%; background: #ffeadf; }
 .plush-ear { top: 1%; left: 19%; width: 23%; height: 44%; border-radius: 54% 54% 43% 43%; rotate: -13deg; }
@@ -318,6 +342,7 @@
 .pretend-guided.pretend-doing:not([data-activity=feed]) .pretend-baby::after {
   content: ''; position: absolute; inset: 3%; border: 3px dashed #9d516d; border-radius: 22px; pointer-events: none;
 }
+.pretend-guided.pretend-doing[data-activity=hug] .pretend-hugging::after { border-style: solid; border-color: #a75370; }
 @media (orientation: landscape) and (max-height: 500px) {
   .pretend-face { font-size: min(24dvh, 105px); }
   .pretend-guided .pretend-food { padding-block: 0; }

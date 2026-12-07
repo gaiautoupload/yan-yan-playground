@@ -9,7 +9,7 @@ function checkpoint(s){
 const activities={
  feed:{icon:'🥣',label:'餵飯',choose:'點點小碗。',do:'把食物送到小兔嘴邊。'},
  bath:{icon:'🛁',label:'洗澡',choose:'點點浴缸。',do:'用手幫小兔搓泡泡。'},
- hug:{icon:'🤗',label:'抱抱',choose:'點點抱抱的圖。',do:'按住小兔，抱一下。'},
+ hug:{icon:'🤗',label:'抱抱',choose:'點點抱抱的圖。',do:'按住小兔，再放開。'},
  sleep:{icon:'🌙',label:'睡覺',choose:'點點月亮。',do:'把被子拉向小兔。'}
 };
 function guideCheckpoint(saved){
@@ -39,7 +39,7 @@ function start(onBack,restart=false){
  <div class="pretend-window" aria-hidden="true">☀️ ☁️</div><div class="pretend-hearts" aria-hidden="true">♡</div>
  <button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃">
  <span class="bath-tub" aria-hidden="true">🛁</span><span class="bath-foam" aria-hidden="true"><i></i><i></i><i></i></span>
- <span class="pretend-face" aria-hidden="true"><span class="plush-body"></span><span class="plush-ear"></span><span class="plush-ear plush-ear-right"></span><span class="plush-paw"></span><span class="plush-paw plush-paw-right"></span><span class="plush-head"><i class="plush-eye"></i><i class="plush-eye plush-eye-right"></i><i class="plush-nose"></i><i class="plush-smile"></i><span class="pretend-bite"></span></span></span>
+ <span class="pretend-face" aria-hidden="true"><span class="plush-body"></span><span class="plush-ear"></span><span class="plush-ear plush-ear-right"></span><span class="plush-paw"></span><span class="plush-paw plush-paw-right"></span><span class="plush-head"><i class="plush-eye"></i><i class="plush-eye plush-eye-right"></i><i class="plush-nose"></i><i class="plush-smile"></i><span class="pretend-bite"></span></span><span class="plush-arm"></span><span class="plush-arm plush-arm-right"></span><span class="plush-hug-mark">💗</span></span>
  <span class="pretend-blanket" aria-hidden="true"></span><span class="pretend-effect" aria-hidden="true">💛</span><span class="pretend-hug-hearts" aria-hidden="true"><i>💗</i><i>💛</i></span><span class="pretend-hand" aria-hidden="true">👆</span>
  </button>
  <div class="pretend-bed" aria-hidden="true">🛏️</div><div class="pretend-food" aria-label="選擇食物" hidden><button data-food="🍌" aria-label="選香蕉">🍌</button><button data-food="🍓" aria-label="選草莓">🍓</button><button data-food="🥣" aria-label="選粥">🥣</button></div>
@@ -213,6 +213,7 @@ function start(onBack,restart=false){
   baby.setPointerCapture(e.pointerId);
  };
  baby.onpointermove=e=>{
+  if(hugging===e.pointerId){baby.classList.toggle('pretend-hugging',live()&&reachesBaby(e));return}
   if(blanketDrag?.id===e.pointerId&&live()){pullBlanket(e);return}
   if(!wash||wash.id!==e.pointerId||!live()||activity!=='bath')return;
   const r=baby.getBoundingClientRect(),inside=(x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
