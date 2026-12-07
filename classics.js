@@ -79,8 +79,9 @@ function wood(){
   mom.classList.toggle('turned',phase==='red');
   words.textContent=paused?'⏸':ready?'⏳':phase==='green'?'👟 ➜ 🏠':'✋ 🧊';
   button.disabled=ready||paused;
-  button.textContent=paused?'⏸ 暫停中':ready?(voiceAvailable?'🎧 聽完就開始':'⏳ 等一下'):phase==='green'?'按住前進':'放開小手';
+  if(phase!=='green')button.textContent=paused?'⏸ 暫停中':ready?(voiceAvailable?'🎧 聽完就開始':'⏳ 等一下'):'放開小手';
   button.classList.toggle('stop',phase==='red');
+  paintMovement();
   const cueInProgress=ready||phase==='green';
   speaker.disabled=state.voice&&cueInProgress;
   speaker.textContent=state.voice?'🔊':'🔇';
@@ -90,6 +91,12 @@ function wood(){
   pause.textContent=paused?'▶️ 繼續':'⏸ 暫停';pause.setAttribute('aria-label',paused?'繼續遊戲':'暫停遊戲');
   paintProgress();
  }
+ function paintMovement(){
+  const walking=phase==='green'&&heldInput!==null;
+  kid.classList.toggle('walking',walking);
+  button.classList.toggle('walking',walking);
+  if(phase==='green')button.textContent=walking?'正在走':'按住前進';
+ }
  function paintProgress(){
   kid.style.left=Math.min(86,progress*.86)+'%';meter.style.width=progress+'%';
   status.textContent='🏁 '+Math.floor(progress)+'%　'+(practice()?'🐢 練習':'🚦 挑戰')+'　'+(misses?'💛 再試 '+misses:'⭐ 加油');
@@ -98,7 +105,7 @@ function wood(){
   if(!live()||phase!=='green')return;
   progress=Math.min(100,progress+n);paintProgress();saveCheckpoint();
   if(progress>=100){
-   done=true;heldInput=null;clean();audio.play('win');fx('win');vib([20,30,20]);
+   done=true;heldInput=null;paintMovement();clean();audio.play('win');fx('win');vib([20,30,20]);
    state.woodCheckpoint=null;
    const first=level<60||state.woodMaxAwarded!==true;
    state.woodLevel=Math.min(60,level+1);
@@ -135,12 +142,14 @@ function wood(){
  function beginHold(input){
   if(!live()||phase!=='green'||heldInput!==null)return false;
   heldInput=input;
+  paintMovement();
   audio.play('step');forward(2.5);fx('tap');
   return live();
  }
  function releaseHold(input){
   if(heldInput!==input)return;
   heldInput=null;
+  paintMovement();
   saveCheckpoint(true);
  }
  button.addEventListener('pointerdown',event=>{

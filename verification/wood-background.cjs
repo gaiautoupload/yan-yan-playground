@@ -1,7 +1,15 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 function fixture({voice=true,canSpeak=true}={}){
  let next=0;const jobs=new Map(),nodes=new Map(),events={},spoken=[];let cue,cancelled=0;
- const node=id=>{if(!nodes.has(id))nodes.set(id,{style:{},classList:{toggle(){}},textContent:'',setAttribute(k,v){this[k]=v},addEventListener(k,fn){this[k]=fn},setPointerCapture(){}});return nodes.get(id)};
+ const node=id=>{
+  if(!nodes.has(id)){
+   const classes=new Set();
+   nodes.set(id,{style:{},classList:{
+    toggle:(name,on)=>on?classes.add(name):classes.delete(name),contains:name=>classes.has(name)
+   },textContent:'',setAttribute(k,v){this[k]=v},addEventListener(k,fn){this[k]=fn},setPointerCapture(){}});
+  }
+  return nodes.get(id);
+ };
  const app={querySelector:node};
  const state={woodLevel:1,voice};
  const audio={unlock(){},play(){},canSpeak:()=>canSpeak,voice:text=>spoken.push(text),cancelTimed(){cancelled++},speakTimed(text,finish,ms,start){cue={finish,start}}};
@@ -18,6 +26,7 @@ for(const action of ['hidden','blur','resize']){
  const progress=parseFloat(t.node('#wood-progress').style.width),old=t.cue;
  if(action==='hidden'){t.document.hidden=true;t.emit('document','visibilitychange')}else t.emit('window',action);
  assert.equal(t.node('#wood-pause')['aria-label'],'繼續遊戲',action+' pauses automatically');
+ assert(!t.node('#wood-kid').classList.contains('walking'),action+' stops the walking animation');
  old.finish();t.run();assert.equal(t.state.woodCheckpoint.progress,progress,action+' preserves progress');
  assert(!t.node('#wood-status').textContent.includes('再試'),action+' does not penalize');
  t.document.hidden=false;t.emit('document','visibilitychange');assert.equal(t.node('#wood-pause')['aria-label'],'繼續遊戲','return does not auto-resume');
@@ -42,23 +51,33 @@ game.cue.finish();
 game.run();
 game.cue.start();
 const button = game.node('#wood-hold');
+const walking = () => {
+ const on = button.classList.contains('walking');
+ assert.equal(game.node('#wood-kid').classList.contains('walking'), on, 'the hold cue and walking animation agree');
+ return on;
+};
 const progress = () => parseFloat(game.node('#wood-progress').style.width);
 const pointer = (pointerId, button = 0) => ({ pointerId, button, preventDefault() {} });
 button.pointerdown(pointer(1, 2));
 assert.equal(progress(), 0, 'secondary mouse button does not move');
+assert.equal(walking(), false);
 button.pointerdown(pointer(1));
 const firstStep = progress();
 assert(firstStep > 0, 'primary pointer takes the first step');
+assert.equal(walking(), true);
 button.pointerdown(pointer(2));
 assert.equal(progress(), firstStep, 'a second finger does not add a step');
 button.pointerup(pointer(2));
 game.run();
 assert(progress() > firstStep, 'releasing the second finger keeps the first finger moving');
+assert.equal(walking(), true);
 button.pointerup(pointer(1));
 const stopped = progress();
 game.run();
 assert.equal(progress(), stopped, 'releasing the controlling finger stops the child');
+assert.equal(walking(), false);
 button.keydown({ key: ' ', preventDefault() {} });
+assert.equal(walking(), true, 'keyboard holds use the same walking feedback');
 const keyStep = progress();
 button.keyup({ key: 'Enter' });
 game.run();
@@ -67,6 +86,7 @@ button.blur();
 const blurred = progress();
 game.run();
 assert.equal(progress(), blurred, 'leaving the button releases a keyboard hold');
+assert.equal(walking(), false);
 console.log('Woodman input: only the controlling finger or key can continue and stop a hold.');
 
 for (const releasedPointer of [1, 2]) {
@@ -79,6 +99,8 @@ for (const releasedPointer of [1, 2]) {
  game.cue.finish();
  game.run();
  assert.equal(game.node('#wood-signal').className, 'wood-signal red');
+ assert(!button.classList.contains('walking'),'red stops the walking cue even while the controlling pointer is held');
+ assert(!game.node('#wood-kid').classList.contains('walking'),'red freezes the character immediately');
  button.pointerup(pointer(releasedPointer));
  game.run();
  assert.equal(game.node('#wood-status').textContent.includes('再試'), releasedPointer === 2,

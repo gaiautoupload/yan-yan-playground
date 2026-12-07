@@ -101,17 +101,26 @@
   border-bottom: .1em solid currentColor;
   animation: wood-press 1.3s ease-in-out infinite;
 }
-.wood-hold:enabled:active::before { animation: none; transform: translateY(.08em); }
+.wood-hold.walking:enabled::before {
+  content: '👣';
+  animation: none;
+  border-color: transparent;
+}
+.wood-hold.walking { background: linear-gradient(#e5ffb9, #a8e4a3); }
+.wood-kid.walking { animation: wood-step .38s ease-in-out infinite alternate; }
 .wood-hold.stop:enabled::before {
   content: '✋';
   animation: none;
   border-color: transparent;
   transform: translateY(-.12em);
 }
+@keyframes wood-step {
+  to { transform: translateY(-3px) rotate(-4deg); }
+}
 @keyframes wood-press {
   0%, 100% { transform: translateY(-.12em); border-color: transparent; }
   35%, 75% { transform: translateY(.08em); border-color: currentColor; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wood-hold:enabled::before { animation: none; }
+  .wood-hold:enabled::before, .wood-kid.walking { animation: none; }
 }
