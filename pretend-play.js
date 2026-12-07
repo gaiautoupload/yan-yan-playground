@@ -38,7 +38,7 @@ function start(onBack,restart=false){
  <main class="pretend-room">
  <div class="pretend-window" aria-hidden="true">☀️ ☁️</div><div class="pretend-hearts" aria-hidden="true">♡</div>
  <button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃">
- <span class="bath-tub" aria-hidden="true">🛁</span><span class="bath-foam" aria-hidden="true"><i>🫧</i><i>🫧</i><i>🫧</i></span>
+ <span class="bath-tub" aria-hidden="true">🛁</span><span class="bath-foam" aria-hidden="true"><i></i><i></i><i></i></span>
  <span class="pretend-face" aria-hidden="true"><span class="plush-body"></span><span class="plush-ear"></span><span class="plush-ear plush-ear-right"></span><span class="plush-head"><i class="plush-eye"></i><i class="plush-eye plush-eye-right"></i><i class="plush-nose"></i><i class="plush-smile"></i><span class="pretend-bite"></span></span></span>
  <span class="pretend-blanket" aria-hidden="true"></span><span class="pretend-effect" aria-hidden="true">💛</span><span class="pretend-hand" aria-hidden="true">👆</span>
  </button>
@@ -236,8 +236,9 @@ function start(onBack,restart=false){
    if (enter <= leave) wash.poppedBubbles.push(bubble);
   });
   if(wash.distance<24)return;
-  wash.poppedBubbles.forEach(bubble=>bubble.classList.add('popped'));
-  if(completedStrokeDistance+wash.distance>=80)finishWashing();
+  const freshBubbles=wash.poppedBubbles.filter(bubble=>!bubble.classList.contains('popped'));
+  freshBubbles.forEach(bubble=>bubble.classList.add('popped'));
+  if(freshBubbles.length)audio.play('pop');
  };
  baby.onpointerup=e=>{
   if(blanketDrag?.id===e.pointerId){
@@ -252,7 +253,7 @@ function start(onBack,restart=false){
   endWash(countsTowardBath);
   if(countsTowardBath){
    const bubbles=[...baby.querySelectorAll('.bath-foam i')];
-   if(bubbles.length&&bubbles.every(bubble=>bubble.classList.contains('popped')))finishWashing();
+   if(completedStrokeDistance>=80||(bubbles.length&&bubbles.every(bubble=>bubble.classList.contains('popped'))))finishWashing();
   }
  };
  baby.onpointercancel=baby.onlostpointercapture=e=>{if(hugging===e.pointerId||wash?.id===e.pointerId||blanketDrag?.id===e.pointerId)cancelDrag()};

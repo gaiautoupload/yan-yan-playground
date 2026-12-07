@@ -124,18 +124,24 @@
   font-size: min(78cqw, 72cqh); line-height: 1; pointer-events: none;
 }
 .pretend-screen[data-activity=bath] .bath-foam {
-  display: flex; justify-content: center; position: absolute; top: 51%;
+  display: flex; gap: 5px; justify-content: center; position: absolute; top: 51%;
   inset-inline: 12%; z-index: 2; pointer-events: none;
 }
-.bath-foam i { font-size: min(16cqw, 18cqh); font-style: normal; transition: opacity .18s; }
-.bath-foam .popped, .bath-clean .bath-foam i { opacity: 0; }
+.bath-foam i {
+  width: clamp(26px, min(16cqw, 19cqh), 52px); aspect-ratio: 1; border-radius: 50%;
+  border: 2px solid #fff; box-shadow: 0 2px 0 #4099ab55, inset 0 -4px 7px #74c7e68a;
+  background: radial-gradient(circle at 31% 27%, #fff 0 11%, transparent 13%), linear-gradient(145deg, #d9fbff, #d4e3f9 62%, #fcdded);
+  transition: opacity .2s ease-out, scale .2s ease-out;
+}
+.bath-foam .popped, .bath-clean .bath-foam i { opacity: 0; scale: .65; }
 .pretend-screen[data-activity=bath] .pretend-hand {
-  top: 55%; left: 30%; bottom: auto; z-index: 3; pointer-events: none;
+  top: 68%; left: 30%; bottom: auto; z-index: 3; pointer-events: none;
   animation: bath-demo 1.6s ease-in-out infinite alternate;
 }
 @keyframes bath-demo { to { left: 60%; } }
 .pretend-screen[data-activity=bath] :is(.bath-clean,.pretend-scrubbing) .pretend-hand { visibility: hidden; }
 @media(prefers-reduced-motion:reduce) {
+  .bath-foam i { transition: none; }
   .pretend-screen[data-activity=bath] .pretend-hand { animation: none; }
   .pretend-screen[data-activity=bath] .pretend-hand::after { content: '↔'; }
 }
