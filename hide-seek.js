@@ -2,6 +2,7 @@
 const sh=window.YanClassicShared,audio=window.YanClassicAudio;if(!sh||!audio)return;
 const friends=[['🐰','小兔子'],['🐱','小貓咪'],['🐶','小狗狗']];
 const places=[['🌳','大樹'],['🏕️','帳篷'],['🌻','花叢'],['📦','箱子']];
+const earPicture=(friend,style)=>'<span class="'+style+' seek-ears ears-'+friend+'" aria-hidden="true"><i></i><i></i></span>';
 let owner=null;
 function stop(){owner=null;window.YanSpeech?.cancel()}
 function checkpoint(saved){
@@ -19,12 +20,25 @@ function start(reset=false){
  const current=()=>friends.findIndex((_,f)=>!opened.has(deck.indexOf(f)));
  const completedText='都找到了！按下面的猴子和轉圈圈，再玩一次！';
  const targetText=()=>current()<0?completedText:'找找'+friends[current()][1]+'，看看哪裡露出'+clue[current()]+'。';
- sh.app.innerHTML='<section class="screen seek-screen"><header class="bar"><button class="iconbtn" id="seek-home" aria-label="回首頁">⌂</button><span class="chip">🙈 躲貓貓</span><button class="iconbtn" id="seek-voice" aria-label="再聽一次">🔊</button></header><div class="seek-friends" aria-label="找小兔子、小貓咪、小狗狗">'+friends.map((f,i)=>'<span data-friend="'+i+'" aria-label="還沒找到'+f[1]+'">'+f[0]+'<small>？</small></span>').join('')+'</div><main class="seek-yard" aria-label="躲貓貓遊樂園"><div class="seek-sky" aria-hidden="true">☀️ ☁️ 🦋</div><div class="seek-spots">'+places.map((p,i)=>'<button class="seek-spot" data-spot="'+i+'" aria-label="找找'+p[1]+'後面"><span class="seek-clue ears-'+deck[i]+'" aria-hidden="true"><i></i><i></i></span><span class="seek-cover" aria-hidden="true">'+p[0]+'</span><span class="seek-hand" aria-hidden="true">👆</span></button>').join('')+'</div></main><footer class="seek-footer"><button id="seek-hint" aria-label="給我一個提示">👂 ✨</button><button id="seek-again" aria-label="再玩一次" hidden>🙈 🔄</button></footer><div class="seek-status" role="status" aria-live="polite"></div></section>';
+ sh.app.innerHTML='<section class="screen seek-screen">'
+  +'<header class="bar"><button class="iconbtn" id="seek-home" aria-label="回首頁">⌂</button><span class="chip">🙈 躲貓貓</span><button class="iconbtn" id="seek-voice" aria-label="再聽一次">🔊</button></header>'
+  +'<div class="seek-friends" aria-label="找小兔子、小貓咪、小狗狗">'+friends.map(([icon,name],i)=>
+   '<span data-friend="'+i+'" aria-label="還沒找到'+name+'"><span class="seek-face" aria-hidden="true">'+icon+'</span>'+earPicture(i,'seek-ear-example')+'<small aria-hidden="true">？</small></span>').join('')+'</div>'
+  +'<main class="seek-yard" aria-label="躲貓貓遊樂園"><div class="seek-sky" aria-hidden="true">☀️ ☁️ 🦋</div><div class="seek-spots">'+places.map(([icon,name],i)=>
+   '<button class="seek-spot" data-spot="'+i+'" aria-label="找找'+name+'後面">'+earPicture(deck[i],'seek-clue')+'<span class="seek-cover" aria-hidden="true">'+icon+'</span><span class="seek-hand" aria-hidden="true">👆</span></button>').join('')+'</div></main>'
+  +'<footer class="seek-footer"><button id="seek-hint" aria-label="給我一個提示">👂 ✨</button><button id="seek-again" aria-label="再玩一次" hidden>🙈 🔄</button></footer><div class="seek-status" role="status" aria-live="polite"></div></section>';
  owner=sh.app.querySelector('.seek-screen');const screen=owner;
  const live=()=>owner===screen&&screen.isConnected;
  const speak=text=>{if(live()&&!restoring)sh.say(text)};
  const announce=text=>{screen.querySelector('.seek-status').textContent=text;speak(text)};
- const markTarget=()=>screen.querySelectorAll('[data-friend]').forEach(b=>{const target=Number(b.dataset.friend)===current();b.classList.toggle('seek-target',target);if(target)b.setAttribute('aria-label','現在找'+friends[current()][1])});
+ const markTarget=()=>{
+  const target=current();
+  screen.querySelectorAll('[data-friend]').forEach(b=>{
+   const isTarget=Number(b.dataset.friend)===target;
+   b.classList.toggle('seek-target',isTarget);
+   if(isTarget)b.setAttribute('aria-label','現在找'+friends[target][1]+'，'+clue[target]);
+  });
+ };
  const clearHint=()=>screen.querySelector('.seek-peek')?.classList.remove('seek-peek');
  markTarget();
  const hint=()=>{

@@ -1,6 +1,7 @@
 .seek-screen{background:#e5f8ec!important;gap:6px;color:#325b47}
-.seek-friends{display:flex;justify-content:center;gap:20px;flex:none;padding:4px}
-.seek-friends>span{font-size:42px;position:relative;filter:saturate(.5)}
+.seek-friends{display:flex;justify-content:center;gap:clamp(8px,3vw,20px);flex:none;padding:4px}
+.seek-friends>span{width:clamp(78px,23vw,96px);font-size:42px;text-align:center;position:relative;filter:saturate(.5)}
+.seek-face{display:block}
 .seek-friends small{position:absolute;right:-8px;bottom:0;font:bold 20px sans-serif;background:#fff;border-radius:50%;width:25px;height:25px;text-align:center}
 .seek-friends .found{filter:none}.seek-friends .found small{background:#b9ebbd}
 .seek-yard{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:28px;background:linear-gradient(#bceaff 0 35%,#cdeca2 35% 100%);border:4px solid white;overflow:hidden}
@@ -23,16 +24,28 @@
 }
 @keyframes seek-wiggle{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 @media(max-height:600px){.seek-friends>span{font-size:32px}.seek-sky{font-size:22px;padding:0 14px}.seek-footer{min-height:50px}.seek-footer button{font-size:26px}.home .kid-favorites .game-launch{min-height:105px}}
-@media(orientation:landscape) and (max-height:500px){.seek-spots{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}.seek-cover,.seek-reveal{font-size:65px}.seek-friends{position:absolute;top:8px;left:30%;right:30%;pointer-events:none}.seek-screen>.bar .chip{visibility:hidden}.seek-sky{font-size:18px}.seek-footer{min-height:44px}.seek-footer button{font-size:24px;padding:2px 20px}}
+@media(orientation:landscape) and (max-height:500px){.seek-spots{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}.seek-cover,.seek-reveal{font-size:65px}.seek-friends{position:absolute;top:8px;left:50%;transform:translateX(-50%);pointer-events:none}.seek-screen>.bar .chip{visibility:hidden}.seek-sky{font-size:18px}.seek-footer{min-height:44px}.seek-footer button{font-size:24px;padding:2px 20px}}
 @media(prefers-reduced-motion:reduce){.seek-reveal,.seek-peek .seek-cover{animation:none}}
 
-/* Ear clues stay visible without a timer or written instructions. */
- .seek-spot{--cover-size:clamp(54px,15vw,100px)}.seek-clue{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:65px;height:var(--cover-size);pointer-events:none}.seek-clue i{position:absolute;bottom:75%;width:17px;height:35px;border-radius:60% 60% 30% 30%;background:#edb4c5;border:4px solid #fff4ef;transform:rotate(-12deg);left:10px}.seek-clue i+i{left:auto;right:10px;transform:rotate(12deg)}.ears-1 i{height:25px;width:24px;border-radius:2px;background:#f2bd69;clip-path:polygon(50% 0,100% 100%,0 100%);border:0}.ears-2 i{height:29px;width:19px;background:#895c45;border:0;border-radius:60% 60% 40% 40%;transform:rotate(-35deg)}.ears-2 i+i{transform:rotate(35deg)}.ears--1{display:none}.seek-cover{position:relative;z-index:1}.seek-friends>span{border:3px solid transparent;border-radius:18px;padding:0 4px}.seek-friends .seek-target{filter:none;border-color:#d28c24;background:#fff6be;box-shadow:0 0 0 3px #fff}
+/* Use the same silhouettes for the reference and the hidden animals. */
+.seek-spot{--cover-size:clamp(54px,15vw,100px)}
+.seek-ears{position:absolute;width:65px;pointer-events:none}
+.seek-clue{left:50%;top:50%;transform:translate(-50%,-50%);height:var(--cover-size);--ear-base:75%;--cat-base:95%}
+.seek-ear-example{right:1px;top:50%;height:36px;transform:translateY(-50%) scale(.54);transform-origin:right center;visibility:hidden;--ear-base:0px;--cat-base:0px}
+.seek-ears i{position:absolute;bottom:var(--ear-base);width:17px;height:35px;border-radius:60% 60% 30% 30%;background:#edb4c5;border:4px solid #fff4ef;transform:rotate(-12deg);left:10px}
+.seek-ears i+i{left:auto;right:10px;transform:rotate(12deg)}
+.seek-ears.ears-1 i{bottom:var(--cat-base);height:30px;width:25px;background:#98612f;border:0;border-radius:2px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.seek-ears.ears-1 i::after{content:"";position:absolute;inset:7px 6px 3px;background:#f4b2c6;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.seek-ears.ears-2 i{height:29px;width:19px;background:#895c45;border:0;border-radius:60% 60% 40% 40%;transform:rotate(-35deg)}
+.seek-ears.ears-2 i+i{transform:rotate(35deg)}
+.seek-ears.ears--1{display:none}
+.seek-cover{position:relative;z-index:1}
+.seek-friends>span{border:3px solid transparent;border-radius:18px;padding:0 4px}
+.seek-friends .seek-target{filter:none;border-color:#d28c24;background:#fff6be;box-shadow:0 0 0 3px #fff}
+.seek-target .seek-ear-example{visibility:visible}
+.seek-target .seek-face{transform:translateX(-14px)}
+.seek-target small{visibility:hidden}
 @media(orientation:landscape) and (max-height:500px){.seek-spot{--cover-size:65px}}
-
-/* Pointed ears must read as animal clues, including above cardboard flaps. */
-.seek-clue.ears-1 i{bottom:95%;height:30px;width:25px;background:#98612f}
-.seek-clue.ears-1 i:after{content:"";position:absolute;inset:7px 6px 3px;background:#f4b2c6;clip-path:polygon(50% 0,100% 100%,0 100%)}
 
 /* Leave the hiding place beside its newly revealed animal. */
 .seek-hideout {
