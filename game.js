@@ -263,9 +263,48 @@ ${MODES.map((m,i)=>`<button class="game-launch legacy-game legacy-${i} ${state.m
  [...homeGrid.children].forEach(b=>{if(!['wood-home-go','seek-home-go','pretend-home-go','classic-go'].includes(b.id))more.lastElementChild.appendChild(b)});
 }
 function renderSettings(){app.innerHTML=`<section class="screen home">${bg('alt')}<header class="bar"><button class="iconbtn" id="back">⌂</button><span class="chip">⚙️ 親子設定</span></header><div class="spotlight"></div><div class="glass" style="padding:18px;flex:none"><div style="display:flex;gap:8px;justify-content:center"><img style="height:85px;width:85px;border-radius:50%" src="./assets/mom.webp"><img style="height:85px;width:85px;border-radius:50%" src="./assets/kid.webp"></div><div class="setting-grid"><button data-toggle="voice">${state.voice?'🔊':'🔇'} 語音</button><button data-toggle="music">${state.music?'🎵':'🔕'} 音樂</button><button data-toggle="haptic">${state.haptic?'📳':'📴'} 震動</button><button id="replay">🔁 重玩當前關</button></div><p class="subtle">📱 固定手機畫面，不需上下滑動；用圖片與語音幫助學習。語音使用 Edge TTS 台灣中文，需要網路連線。</p></div><div class="spotlight"></div></section>`;app.querySelector('#back').onclick=renderHome;app.querySelector('#replay').onclick=()=>start();app.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{const k=b.dataset.toggle;state[k]=!state[k];persist();if(k==='music'){if(state.music)musicStart();else musicStop()}renderSettings()})}
-function start(){solved=false;errors=0;selected=null;matches=[];flipped=[];busy=false;const kind=getKind();game=createQuestion(state.level,kind);const q=game;if(kind==='differences')saveDifferences(q);const headLevel=kind==='ordering'?`🪄 ${state.orderLevel} / 120`:kind==='maze'?`🌀 ${state.mazeLevel} / 120`:kind==='puzzle'?`🧩 ${state.puzzleLevel} / 200`:kind==='differences'?`🔎 ${state.differenceLevel} / 120`:`${state.level} / 2000 ⭐`;
- app.innerHTML=`<section class="screen game play">${bg(state.level%2?'play':'home')}<header class="bar topbar"><button class="iconbtn" id="home" aria-label="回首頁">⌂</button><span class="chip">${q.title}</span><span class="chip">${headLevel}</span><button class="iconbtn fullscreen-toggle" id="fullscreen" aria-label="切換全螢幕" title="切換全螢幕">⛶</button></header><div class="buddy-strip"><img src="./assets/mom.webp" alt="媽媽"><div class="line"><span class="question-icon">${q.prompt}</span><span class="caption">${kind==='ordering'?q.story.name:kind==='maze'?'先尋寶，再開回家':kind==='puzzle'?'一起拼圖片':kind==='differences'?'找出小驚喜':kind==='quiz'||kind==='classify'?'看圖、聽一聽':'看圖連一連'}</span></div><img src="./assets/kid.webp" alt="彥彥"><button id="speak" aria-label="再聽一次">🔊</button></div><main class="stage"><div class="stage-title">${kind==='ordering'?q.story.icon+' '+q.story.name+'｜🔊 聽故事':q.voice.length>18?'🎧 按喇叭聽題目':q.voice}</div><div id="board" class="stage"></div></main><footer class="bottombar"><button class="footbtn blue" id="back">⌂ 首頁</button><button class="footbtn pink" id="hint">💡 提示</button><button class="footbtn yellow" id="again">🔄 重玩</button></footer></section>`;
- app.querySelector('#home').onclick=renderHome;app.querySelector('#back').onclick=renderHome;app.querySelector('#fullscreen').onclick=toggleFullscreen;app.querySelector('#again').onclick=()=>{if(kind==='differences')state.diffSession=null;if(kind==='puzzle')state.puzzleSession=null;if(kind==='ordering')state.orderSession=null;if(kind==='maze')state.mazeSession=null;if(q.left)delete state.pairSessions[state.mode];persist();start()};app.querySelector('#speak').onclick=()=>say(q.voice);app.querySelector('#hint').onclick=hint;const board=app.querySelector('#board');
+const guidedKinds=['puzzle','ordering','maze'];
+function swapCue(current, goal, picked){
+ if(picked!==null){
+  const target=goal.indexOf(current[picked]);
+  return {target, action:target===picked?'putBack':'place'};
+ }
+ const gap=current.findIndex((piece,i)=>piece!==goal[i]);
+ return gap<0?null:{target:current.indexOf(goal[gap]),action:'pick'};
+}
+function stepGuide(q){
+ const picture=app.querySelector('#step-picture'),label=app.querySelector('#step-words'),speaker=app.querySelector('#speak');
+ let timer, message='';
+ const live=()=>game===q&&!solved&&speaker.isConnected;
+ const stop=()=>clearTimeout(timer);
+ const replay=()=>{stop();if(live()&&message)say(message)};
+ return {
+  update(icon,text){
+   picture.textContent=icon;label.textContent=text;
+   if(text===message)return;
+   message=text;stop();
+   if(state.voice!==false)timer=setTimeout(replay,240);
+  },
+  replay,stop,
+  silence(){stop();window.YanSpeech?.cancel()}
+ };
+}
+function start(returnToLibrary){solved=false;errors=0;selected=null;matches=[];flipped=[];busy=false;const kind=getKind();game=createQuestion(state.level,kind);const q=game;if(kind==='differences')saveDifferences(q);const headLevel=kind==='ordering'?`🪄 ${state.orderLevel} / 120`:kind==='maze'?`🌀 ${state.mazeLevel} / 120`:kind==='puzzle'?`🧩 ${state.puzzleLevel} / 200`:kind==='differences'?`🔎 ${state.differenceLevel} / 120`:`${state.level} / 2000 ⭐`;
+ const guided=state.mode===kind&&guidedKinds.includes(kind);
+ q.returnToLibrary=returnToLibrary;
+ const leave=()=>{
+  q.guide?.silence();
+  if(returnToLibrary){game=null;returnToLibrary()}else renderHome();
+ };
+ app.innerHTML=`<section class="screen game play ${guided?'guided-play':''}">${bg(state.level%2?'play':'home')}<header class="bar topbar"><button class="iconbtn" id="home" aria-label="${returnToLibrary?'返回遊戲圖書館':'回首頁'}">${returnToLibrary?'‹':'⌂'}</button><span class="chip">${q.title}</span>${guided?'':'<span class="chip">'+headLevel+'</span>'}<button class="iconbtn fullscreen-toggle" id="fullscreen" aria-label="切換全螢幕" title="切換全螢幕">⛶</button></header>${guided?'<div class="step-strip"><img src="./assets/mom.webp" alt="媽媽"><div class="step-current"><span id="step-picture" aria-hidden="true">👆</span><span id="step-words" role="status"></span></div><button id="speak" aria-label="再聽這一步">🔊</button></div>':`<div class="buddy-strip"><img src="./assets/mom.webp" alt="媽媽"><div class="line"><span class="question-icon">${q.prompt}</span><span class="caption">${kind==='ordering'?q.story.name:kind==='maze'?'先尋寶，再開回家':kind==='puzzle'?'一起拼圖片':kind==='differences'?'找出小驚喜':kind==='quiz'||kind==='classify'?'看圖、聽一聽':'看圖連一連'}</span></div><img src="./assets/kid.webp" alt="彥彥"><button id="speak" aria-label="再聽一次">🔊</button></div>`}<main class="stage"><div class="stage-title">${kind==='ordering'?q.story.icon+' '+q.story.name+'｜🔊 聽故事':q.voice.length>18?'🎧 按喇叭聽題目':q.voice}</div><div id="board" class="stage"></div></main><footer class="bottombar"><button class="footbtn blue" id="back">⌂ 首頁</button><button class="footbtn pink" id="hint">💡 提示</button><button class="footbtn yellow" id="again">🔄 重玩</button></footer></section>`;
+ app.querySelector('#home').onclick=leave;app.querySelector('#back').onclick=leave;app.querySelector('#fullscreen').onclick=toggleFullscreen;app.querySelector('#again').onclick=()=>{if(kind==='differences')state.diffSession=null;if(kind==='puzzle')state.puzzleSession=null;if(kind==='ordering')state.orderSession=null;if(kind==='maze')state.mazeSession=null;if(q.left)delete state.pairSessions[state.mode];persist();q.guide?.silence();start(returnToLibrary)};app.querySelector('#speak').onclick=()=>say(q.voice);app.querySelector('#hint').onclick=hint;const board=app.querySelector('#board');
+ if(guided){
+  q.guide=stepGuide(q);
+  const speaker=app.querySelector('#speak');
+  const paintSpeaker=()=>{speaker.textContent=state.voice!==false?'🔊':'🔇';speaker.setAttribute('aria-label',state.voice!==false?'再聽這一步':'開啟語音並聽這一步')};
+  paintSpeaker();
+  speaker.onclick=()=>{if(state.voice===false){state.voice=true;persist();paintSpeaker()}q.guide.replay()};
+ }
  if(kind==='ordering'){renderOrdering(board,q)}
  else if(kind==='maze'){renderMaze(board,q)}
   else if(kind==='puzzle'){renderPuzzle(board,q)}
@@ -279,7 +318,7 @@ function start(){solved=false;errors=0;selected=null;matches=[];flipped=[];busy=
  else if(kind==='odd')head=`<div class="quiz-prompt stage-card"><span class="scene-emoji">🔍</span><span class="scene-emoji">❔</span></div>`;
  board.innerHTML=head+`<div class="choice-grid ${q.options.length>4?'six':''}">${q.options.map((o,i)=>`<button class="choice" data-choice="${i}" aria-label="選項 ${i+1}">${o.content}</button>`).join('')}</div>`;app.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>choose(el,+el.dataset.choice));
  }
- if(state.voice){if(kind==='ordering')say(q.voice);else setTimeout(()=>{if(game===q&&!solved)say(q.voice)},250);}
+ if(!guided&&state.voice){if(kind==='ordering')say(q.voice);else setTimeout(()=>{if(game===q&&!solved)say(q.voice)},250);}
 }
 
 
@@ -293,11 +332,13 @@ function renderOrdering(board,q){
   return `<img src="./assets/apple-growth-${stage}.svg" alt="" draggable="false" style="width:1.3em;height:1.3em;vertical-align:middle;pointer-events:none">`;
  }
  let picked=null,down=null;
+ const goal=q.correct.map(card=>card.key);
  board.innerHTML=`<div class="order-shell"><div class="order-scene"><img src="./assets/mom.webp" alt="媽媽"><span class="order-story-name">${q.story.icon} ${q.story.name}</span><button type="button" class="order-story-audio" id="story-replay" aria-label="再聽一次故事">🔊 故事</button><img src="./assets/kid.webp" alt="彥彥"></div><div class="order-track" id="order-track" style="--order-n:${q.cards.length}" role="group" aria-label="圖片排序"></div><div class="order-arrows" aria-hidden="true">${Array.from({length:q.cards.length},(_,i)=>i===q.cards.length-1?'🏁':'➜').map(x=>`<span>${x}</span>`).join('')}</div><div class="order-progress" id="order-progress">${'⭐'.repeat(q.cards.length)}　👩‍👦</div><div class="order-checkpoint"><button type="button" id="order-undo" aria-label="撤銷上一步交換">↶ 回上一步</button><span id="order-save-indicator" aria-live="polite">${q.resumed?'💾 接著上次排':'💾 自動存檔'}</span></div></div>`;
  const track=board.querySelector('#order-track'),status=board.querySelector('#order-progress'),undoBtn=board.querySelector('#order-undo'),saveIndicator=board.querySelector('#order-save-indicator');
  const saveOrder=()=>{state.orderSession={level:q.level,cards:q.cards.map(c=>c.key),history:q.history.map(keys=>[...keys])};persist()};
  function openStoryTheatre(){
   if(game!==q||board.querySelector('.order-theatre'))return;
+  q.guide?.silence();
   const cover=document.createElement('div');cover.className='order-theatre';
   cover.innerHTML=`<div class="theatre-panel"><div class="theatre-family"><img src="./assets/mom.webp" alt="媽媽"><div><div class="theatre-title">${q.story.icon} ${q.story.name}</div><div class="theatre-caption">👩‍👦 📖 ✨</div></div><img src="./assets/kid.webp" alt="彥彥"></div><button class="theatre-narrate" id="theatre-narrate" aria-label="聽媽媽說這一關的故事">🔊 👩 媽媽說故事</button><div class="theatre-steps" style="--story-count:${q.correct.length}">${q.correct.map((c,i)=>`<button class="theatre-step" data-story-step="${i}" aria-label="故事第${i+1}步：${q.stepVoices[c.key]}"><span class="theatre-number">${i+1}</span><span class="theatre-icon">${storyPicture(c)}</span><span class="theatre-arrow">${i===q.correct.length-1?'🏁':'➜'}</span></button>`).join('')}</div><button class="theatre-start" id="theatre-start" aria-label="開始圖片排序遊戲">▶️ 開始排排隊</button></div>`;
   board.appendChild(cover);
@@ -306,25 +347,34 @@ function renderOrdering(board,q){
    cover.querySelectorAll('.theatre-step').forEach(el=>el.classList.toggle('theatre-active',el===btn));
    const c=q.correct[Number(btn.dataset.storyStep)];say(q.stepVoices[c.key]);
   });
-  cover.querySelector('#theatre-start').onclick=()=>{cover.remove();say('輪到彥彥排排看囉！')};
+  cover.querySelector('#theatre-start').onclick=()=>{cover.remove();if(q.guide)q.guide.replay();else say('輪到彥彥排排看囉！')};
  }
  board.querySelector('#story-replay').onclick=()=>{openStoryTheatre();say(q.voice)};
- setTimeout(()=>{if(game===q&&!solved)openStoryTheatre()},30);
+ if(!q.guide)setTimeout(()=>{if(game===q&&!solved)openStoryTheatre()},30);
  function paint(){
   track.innerHTML=q.cards.map((c,i)=>`<button class="order-card ${picked===i?'picked':''} ${q.correct[i].key===c.key?'placed':''}" data-order="${i}" aria-label="第${i+1}張圖片：${q.stepVoices[c.key]}"><span class="order-num">${i+1}</span><span class="order-emoji">${storyPicture(c)}</span></button>`).join('');
   const count=q.cards.filter((c,i)=>c.key===q.correct[i].key).length;
   status.innerHTML=`<span>👩‍👦</span><span>${Array.from({length:q.cards.length},(_,i)=>i<count?'⭐':'☆').join('')}</span><span>🏁</span>`;
   undoBtn.disabled=q.history.length===0;
   saveIndicator.textContent=q.history.length?'💾 已保存 · 可返回':'💾 自動存檔';
+  if(q.guide){
+   const cue=swapCue(q.cards.map(card=>card.key),goal,picked);
+   if(!cue){q.guide.stop();return}
+   track.querySelector(`[data-order="${cue.target}"]`)?.classList.add('step-target');
+   const picture=q.stepVoices[q.cards[cue.target].key];
+   if(cue.action==='pick')q.guide.update('👆','先點「'+picture+'」這張圖。');
+   else if(cue.action==='place')q.guide.update('🎯','再點亮亮的位置，交換圖片。');
+   else q.guide.update('↩️','這張已經排好，再點一下放回去。');
+  }
  }
  function select(i){if(solved||game!==q)return;
-  if(picked===null){picked=i;fx('tap');vib(8);say(q.stepVoices[q.cards[i].key]);paint();return}
+  if(picked===null){picked=i;fx('tap');vib(8);if(!q.guide)say(q.stepVoices[q.cards[i].key]);paint();return}
   if(picked===i){picked=null;paint();return}
   q.history.push(q.cards.map(c=>c.key));if(q.history.length>12)q.history.shift();
-  [q.cards[picked],q.cards[i]]=[q.cards[i],q.cards[picked]];picked=null;saveOrder();fx('yay');vib([12,20,12]);say(q.stepVoices[q.cards[i].key]+'，再看看故事的順序。');paint();
+  [q.cards[picked],q.cards[i]]=[q.cards[i],q.cards[picked]];picked=null;saveOrder();fx('yay');vib([12,20,12]);if(!q.guide)say(q.stepVoices[q.cards[i].key]+'，再看看故事的順序。');paint();
   if(q.cards.every((c,j)=>c.key===q.correct[j].key)){setTimeout(()=>{if(game===q&&!solved)finish()},330)}
  }
- undoBtn.onclick=()=>{if(solved||game!==q||!q.history.length)return;const previous=q.history.pop();q.cards=previous.map(key=>q.correct.find(c=>c.key===key));picked=null;saveOrder();paint();fx('hint');vib(12);say('回到上一步，再排排看！')};
+ undoBtn.onclick=()=>{if(solved||game!==q||!q.history.length)return;const previous=q.history.pop();q.cards=previous.map(key=>q.correct.find(c=>c.key===key));picked=null;saveOrder();paint();fx('hint');vib(12);if(!q.guide)say('回到上一步，再排排看！')};
  track.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-order]');if(!b)return;down={index:+b.dataset.order,x:e.clientX,y:e.clientY};});
  track.addEventListener('pointerup',e=>{if(!down)return;const from=down.index;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-order]');const to=el&&track.contains(el)?+el.dataset.order:null;down=null;if(to===null)return;
   if(to!==from){if(picked===null||picked!==from)picked=from;select(to)}else select(from);
@@ -450,9 +500,11 @@ function renderMaze(board,q){
   </details>
  </div>`;
  const grid=board.querySelector('#maze-grid'),steps=board.querySelector('#maze-steps'),gems=board.querySelector('#maze-gems'),help=board.querySelector('#maze-help'),guideToggle=board.querySelector('#maze-guide-toggle'),undoBtn=board.querySelector('#maze-undo');
+ const arrows={up:[-1,0,'⬆️','上'],right:[0,1,'➡️','右'],down:[1,0,'⬇️','下'],left:[0,-1,'⬅️','左']};
+ const controls=[...board.querySelectorAll('[data-dir]')];
  function paint(){
   const showFirstStep=q.level===1&&q.steps===0;
-  const next=state.mazeGuide||showFirstStep?mazeGuideRoute(q)[0]:undefined;
+  const next=q.guide||state.mazeGuide||showFirstStep?mazeGuideRoute(q)[0]:undefined;
   grid.innerHTML=q.walls.map((w,i)=>{
    const here=i===q.position,goal=i===q.goal,visited=q.visited.includes(i),treasure=q.treasures.includes(i)&&!q.collected.includes(i),locked=goal&&q.collected.length<q.treasures.length;
    return `<button class="maze-cell ${here?'maze-player':''} ${goal?'maze-goal':''} ${locked?'maze-locked':''} ${treasure?'maze-treasure':''} ${visited?'maze-trail':''} ${i===next?'maze-guide-next':''}" data-cell="${i}" aria-label="第${Math.floor(i/n)+1}排第${i%n+1}格${here?'，挖土機':''}${treasure?'，寶石':''}${goal?(locked?'，終點還鎖著，先收集寶石':'，終點小房子'):''}" style="border-top-width:${w&1?4:0}px;border-right-width:${w&2?4:0}px;border-bottom-width:${w&4?4:0}px;border-left-width:${w&8?4:0}px">${here?'<img src="./assets/excavator.webp" alt="挖土機">':treasure?'<span class="maze-gem" aria-hidden="true">💎</span>':goal?'<span class="maze-house">🏠</span>':visited?'<span class="maze-footprint">•</span>':''}</button>`;
@@ -461,6 +513,15 @@ function renderMaze(board,q){
   help.textContent=q.resumed?'💾 已接續上次！繼續找寶石':q.collected.length===q.treasures.length?'🎉 寶石收齊！快回家 🏠':state.mazeGuide?'🧭 跟著發光的格子，先找寶石！':q.steps>0?'💾 已存檔 · 💎 找寶石再回家':'👆 按住🚜沿路拖，收齊💎再回家';
   undoBtn.disabled=q.steps===0;
   guideToggle.textContent=state.mazeGuide?'🧭 指路開啟':'🧭 指路關閉';guideToggle.setAttribute('aria-pressed',String(state.mazeGuide));
+  if(q.guide){
+   const dr=Math.floor(next/n)-Math.floor(q.position/n),dc=next%n-q.position%n;
+   const direction=Object.keys(arrows).find(key=>arrows[key][0]===dr&&arrows[key][1]===dc);
+   for(const button of controls)button.classList.toggle('step-target',button.dataset.dir===direction);
+   if(direction){
+    const [, , icon,name]=arrows[direction];
+    q.guide.update(icon,'點'+name+'方亮亮的格子。');
+   }else q.guide.stop();
+  }
  }
  function move(dr,dc){
   if(solved||game!==q)return false;
@@ -473,8 +534,8 @@ function renderMaze(board,q){
   if(q.treasures.includes(next)&&!q.collected.includes(next)){
    q.collected.push(next);fx('yay');vib([18,25,35]);
    const left=q.treasures.length-q.collected.length;
-   say(left?'找到寶石！還有'+left+'顆！':'太棒了！寶石都找到了，快回家！');
-  }else if(earlyExit){fx('error');vib(32);say('還有寶石沒找到！先找到所有寶石，再回家。')}
+   if(!q.guide)say(left?'找到寶石！還有'+left+'顆！':'太棒了！寶石都找到了，快回家！');
+  }else if(earlyExit){fx('error');vib(32);if(!q.guide)say('還有寶石沒找到！先找到所有寶石，再回家。')}
   else{fx('tap');vib(9)}
   q.resumed=false;saveMaze(q);paint();
   if(next===q.goal&&q.collected.length===q.treasures.length)setTimeout(()=>{if(game===q&&!solved&&q.position===q.goal&&q.collected.length===q.treasures.length)finish()},260);
@@ -486,10 +547,10 @@ function renderMaze(board,q){
   if(q.treasures.includes(last)&&!q.visited.includes(last))q.collected=q.collected.filter(v=>v!==last);
   q.resumed=false;saveMaze(q);fx('tap');vib(8);paint();
  };
- guideToggle.onclick=()=>{state.mazeGuide=!state.mazeGuide;persist();paint();say(state.mazeGuide?'媽媽會用亮亮的格子幫你指路！':'現在彥彥自己挑戰迷宮！')};
+ guideToggle.onclick=()=>{state.mazeGuide=!state.mazeGuide;persist();paint();if(!q.guide)say(state.mazeGuide?'媽媽會用亮亮的格子幫你指路！':'現在彥彥自己挑戰迷宮！')};
+ if(q.guide)guideToggle.hidden=true;
  board.querySelector('#maze-guide-step').onclick=()=>{if(solved||game!==q)return;const next=mazeGuideRoute(q)[0];if(next===undefined)return;const dr=Math.floor(next/n)-Math.floor(q.position/n),dc=next%n-q.position%n;move(dr,dc)};
- const moveByName={up:[-1,0],right:[0,1],down:[1,0],left:[0,-1]};
- board.querySelectorAll('[data-dir]').forEach(el=>el.onclick=()=>move(...moveByName[el.dataset.dir]));
+ controls.forEach(el=>el.onclick=()=>move(...arrows[el.dataset.dir]));
  let suppressMazeClick=false;
  grid.addEventListener('click',e=>{if(suppressMazeClick)return;const cell=e.target.closest('[data-cell]');if(!cell)return;const target=+cell.dataset.cell;const dr=Math.floor(target/n)-Math.floor(q.position/n),dc=target%n-q.position%n;if(Math.abs(dr)+Math.abs(dc)===1)move(dr,dc)});
  // v86: drag the excavator through a sequence of legal adjacent cells.
@@ -536,6 +597,7 @@ function renderPuzzle(board,q){
  const n=q.cols;game.pieces=[...q.pieces];selected=null;
  board.innerHTML=`<div class="puzzle-shell"><div class="puzzle-info"><div class="puzzle-preview" style="background-image:url('${q.sceneUrl}')" aria-label="完成拼圖參考圖"></div><div class="puzzle-tips"><strong>👆 交換兩塊拼圖</strong><span>🧩 ${n} × ${n} ・ ${q.sceneName}</span></div><button class="puzzle-peek" id="peekPuzzle" aria-label="放大查看完成圖片">👀</button></div><div class="puzzle-grid" id="puzzle-grid" style="--puzzle-n:${n}" aria-label="親子圖片拼圖"></div><div class="puzzle-tools"><span class="puzzle-below" id="puzzle-progress" aria-live="polite"></span><button class="puzzle-assist" id="puzzle-assist" aria-label="媽媽幫忙拼好一塊"></button></div></div>`;
  const grid=board.querySelector('#puzzle-grid'),status=board.querySelector('#puzzle-progress'),helpBtn=board.querySelector('#puzzle-assist');
+ const goal=Array.from({length:n*n},(_,i)=>i);
  let downIndex=null;
  const save=()=>{state.puzzleSession={level:q.level,scene:q.scene,cols:n,pieces:[...game.pieces],assistsLeft:q.assistsLeft};persist()};
  const draw=()=>{
@@ -550,6 +612,14 @@ function renderPuzzle(board,q){
   status.textContent=`🧩 ${game.pieces.filter((p,i)=>p===i).length} / ${n*n} 塊`;
   helpBtn.disabled=q.assistsLeft===0;
   helpBtn.textContent=q.assistsLeft?`👩 幫我一塊 ×${q.assistsLeft}`:'👩 已用完';
+  if(q.guide){
+   const cue=swapCue(game.pieces,goal,selected);
+   if(!cue){q.guide.stop();return}
+   grid.querySelector(`[data-pos="${cue.target}"]`)?.classList.add('step-target');
+   if(cue.action==='pick')q.guide.update('👆','先點亮亮的拼圖。');
+   else if(cue.action==='place')q.guide.update('🎯','再點亮亮的位置，交換拼圖。');
+   else q.guide.update('↩️','這塊已經放好，再點一下放回去。');
+  }
  };
  const checkWin=()=>{if(game.pieces.every((p,i)=>p===i))setTimeout(()=>{if(game===q&&!solved)finish()},240)};
  function chooseTile(pos){
@@ -568,7 +638,7 @@ function renderPuzzle(board,q){
   if(from<0||from===target)return;
   [game.pieces[target],game.pieces[from]]=[game.pieces[from],game.pieces[target]];
   q.assistsLeft--;selected=null;fx('yay');vib([14,20,14]);save();draw();
-  say('媽媽幫你拼好一塊，換彥彥繼續！');checkWin();
+  if(!q.guide)say('媽媽幫你拼好一塊，換彥彥繼續！');checkWin();
  };
  grid.addEventListener('pointerup',e=>{
   if(downIndex===null||solved)return;
@@ -678,13 +748,13 @@ function hint(){if(solved)return;fx('hint');say(game.voice);if(game.kind==='orde
  else if(game.left){let l=game.left.findIndex((_,i)=>!matches.some(m=>m.l===i));let r=game.right.findIndex(x=>x.key===game.left[l].key);[app.querySelector(`[data-side=l][data-i="${l}"]`),app.querySelector(`[data-side=r][data-i="${r}"]`)].forEach(x=>{x?.classList.add('hint');setTimeout(()=>x?.classList.remove('hint'),1250)})}
  else if(game.kind==='memory'){let todo=game.cards.map((x,i)=>({x,i})).filter(({i})=>!app.querySelector(`[data-card="${i}"]`)?.classList.contains('done'));let a=todo[0],b=todo.find(y=>y.i!==a.i&&y.x.id===a.x.id);[a,b].forEach(y=>{const el=app.querySelector(`[data-card="${y.i}"]`);el?.classList.add('hint');setTimeout(()=>el?.classList.remove('hint'),1250)})}
  else{const choice=app.querySelector(`[data-choice="${game.options.findIndex(x=>x.id===game.answer)}"]`);choice?.classList.add('hint');setTimeout(()=>choice?.classList.remove('hint'),1250)} }
-function finish(){if(solved)return;solved=true;fx('win');vib([25,50,25,40,70]);const stars=Math.max(1,3-Math.floor(errors/2));state.stars+=stars;state.complete++;if(game?.kind==='differences')state.diffSession=null;if(game?.kind==='puzzle')state.puzzleSession=null;if(game?.kind==='ordering')state.orderSession=null;if(game?.kind==='maze')state.mazeSession=null;if(game?.left)delete state.pairSessions[state.mode];state.unlocked=Math.max(state.unlocked,Math.min(2000,state.level+1));persist();const win=document.createElement('div');win.className='overlay';win.innerHTML=`<div class="popup"><div class="faces"><img src="./assets/mom.webp" alt="媽媽"><img src="./assets/kid.webp" alt="彥彥"></div><div class="stars">${'⭐'.repeat(stars)}</div><h2>${game?.kind==='ordering'?game.story.name+'完成！':'太棒了！🎉'}</h2><p>${game?.kind==='ordering'?game.successVoice:'媽媽和彥彥一起完成挑戰！'}</p><button class="primary" id="next">下一關 ▶</button></div>`;if(game?.kind==='ordering' && game.story.name==='蘋果樹長大'){
+function finish(){if(solved)return;solved=true;game?.guide?.stop();fx('win');vib([25,50,25,40,70]);const stars=Math.max(1,3-Math.floor(errors/2));state.stars+=stars;state.complete++;if(game?.kind==='differences')state.diffSession=null;if(game?.kind==='puzzle')state.puzzleSession=null;if(game?.kind==='ordering')state.orderSession=null;if(game?.kind==='maze')state.mazeSession=null;if(game?.left)delete state.pairSessions[state.mode];state.unlocked=Math.max(state.unlocked,Math.min(2000,state.level+1));persist();const win=document.createElement('div');win.className='overlay';win.innerHTML=`<div class="popup"><div class="faces"><img src="./assets/mom.webp" alt="媽媽"><img src="./assets/kid.webp" alt="彥彥"></div><div class="stars">${'⭐'.repeat(stars)}</div><h2>${game?.kind==='ordering'?game.story.name+'完成！':'太棒了！🎉'}</h2><p>${game?.kind==='ordering'?game.successVoice:'媽媽和彥彥一起完成挑戰！'}</p><button class="primary" id="next">下一關 ▶</button>${game?.guide?'<button class="footbtn blue guided-done-back" id="guided-done-back">↩ 其他遊戲</button>':''}</div>`;if(game?.kind==='ordering' && game.story.name==='蘋果樹長大'){
  const tree=document.createElement('img');
  tree.src='./assets/apple-harvest.svg';
  tree.alt='樹上長出了三顆紅蘋果';
  win.querySelector('.faces').replaceChildren(tree);
 }
-app.querySelector('.screen').appendChild(win);for(let i=0;i<13;i++){let c=document.createElement('span');c.className='flash-confetti';c.style.setProperty('--x',(Math.random()*94+3)+'%');c.style.animationDelay=Math.random()*.35+'s';c.textContent=['⭐','🎈','✨','🌼','💛'][i%5];win.appendChild(c)}say(game?.kind==='ordering'?game.successVoice:'彥彥太棒了！我們一起挑戰下一關吧');win.querySelector('#next').onclick=()=>{if(game?.kind==='ordering'){state.orderLevel=state.orderLevel<120?state.orderLevel+1:1;if(state.mode==='journey')state.level=state.level<2000?state.level+1:1;}else if(game?.kind==='differences'){state.differenceLevel=state.differenceLevel<120?state.differenceLevel+1:1;if(state.mode==='journey')state.level=state.level<2000?state.level+1:1;}else if(game?.kind==='maze'){state.mazeLevel=state.mazeLevel<120?state.mazeLevel+1:1;if(state.mode==='journey')state.level=state.level<2000?state.level+1:1;}else if(game?.kind==='puzzle'){state.puzzleLevel=state.puzzleLevel<200?state.puzzleLevel+1:1;if(state.mode==='journey')state.level=state.level<2000?state.level+1:1;}else{state.level=state.level<2000?state.level+1:1;}persist();start()}}
+app.querySelector('.screen').appendChild(win);const finishBack=win.querySelector('#guided-done-back');if(finishBack)finishBack.onclick=app.querySelector('#home').onclick;for(let i=0;i<13;i++){let c=document.createElement('span');c.className='flash-confetti';c.style.setProperty('--x',(Math.random()*94+3)+'%');c.style.animationDelay=Math.random()*.35+'s';c.textContent=['⭐','🎈','✨','🌼','💛'][i%5];win.appendChild(c)}say(game?.kind==='ordering'?game.successVoice:'彥彥太棒了！我們一起挑戰下一關吧');win.querySelector('#next').onclick=()=>{if(game?.kind==='ordering'){state.orderLevel=state.orderLevel<120?state.orderLevel+1:1;if(state.mode==='journey')state.level=state.level<2000?state.level+1:1;}else if(game?.kind==='differences'){state.differenceLevel=state.differenceLevel<120?state.differenceLevel+1:1;if(state.mode==='journey')state.level=state.level<2000?state.level+1:1;}else if(game?.kind==='maze'){state.mazeLevel=state.mazeLevel<120?state.mazeLevel+1:1;if(state.mode==='journey')state.level=state.level<2000?state.level+1:1;}else if(game?.kind==='puzzle'){state.puzzleLevel=state.puzzleLevel<200?state.puzzleLevel+1:1;if(state.mode==='journey')state.level=state.level<2000?state.level+1:1;}else{state.level=state.level<2000?state.level+1:1;}persist();start(game.returnToLibrary)}}
 window.YanClassicShared={app,state,persist,say,fx,vib,bg,musicStart,renderHome};
-window.YanFamilyGame={createQuestion,levelKind,types:TYPES,puzzle:()=>{state.mode='puzzle';persist();start()},maze:()=>{state.mode='maze';persist();start()},differences:()=>{state.mode='differences';persist();start()},ordering:()=>{state.mode='ordering';persist();start()},makeOrdering,makeDifferences,makeMaze,mazeRoute,mazeNeighbors,mazeGuideRoute,goTo:(level,mode)=>{state.level=Math.max(1,Math.min(2000,level));if(MODESETS[mode])state.mode=mode;persist();start()}};
+window.YanFamilyGame={startGuided(kind,onBack){if(guidedKinds.includes(kind)){state.mode=kind;persist();start(onBack)}},createQuestion,levelKind,types:TYPES,puzzle:()=>{state.mode='puzzle';persist();start()},maze:()=>{state.mode='maze';persist();start()},differences:()=>{state.mode='differences';persist();start()},ordering:()=>{state.mode='ordering';persist();start()},makeOrdering,makeDifferences,makeMaze,mazeRoute,mazeNeighbors,mazeGuideRoute,goTo:(level,mode)=>{state.level=Math.max(1,Math.min(2000,level));if(MODESETS[mode])state.mode=mode;persist();start()}};
 renderHome();})();

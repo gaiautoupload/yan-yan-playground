@@ -4,6 +4,7 @@ const groups=[["look","👀","觀察探索","看一看，找出目標",[["👂",
 groups.push(['play','🧸','一起玩','躲貓貓、照顧娃娃，自由玩', [['🙈','躲貓貓','看耳朵，找小動物','YanHideSeek'],['🧸','照顧娃娃','餵飯、洗澡、抱抱、睡覺','YanPretendPlay']]]);
 const featuredCategories=['play','action'];
 const quickGames=[['action',0],['play',0],['play',1]];
+const guidedGames=[['puzzle','🧩','親子拼圖'],['ordering','🪄','圖片排排隊'],['maze','🚜','挖土機迷宮']];
 const libraryCategories=[
  ...featuredCategories.map(id=>groups.find(group=>group[0]===id)),
  ...groups.filter(group=>!featuredCategories.includes(group[0]))
@@ -104,6 +105,9 @@ function show(id){
     const [icon,title]=entryFor(category,i).item;
     return '<button class="hub-quick-card" data-p="'+category+':'+i+'"><span aria-hidden="true">'+icon+'</span><b>'+title+'</b></button>';
    }).join('')+'</div>'
+   +'<section class="hub-guided" aria-label="跟著玩"><h2>🎧 跟著玩</h2><div class="hub-quick">'+guidedGames.map(([kind,icon,title])=>
+    '<button class="hub-quick-card" data-guided="'+kind+'"><span aria-hidden="true">'+icon+'</span><b>'+title+'</b></button>'
+   ).join('')+'</div></section>'
    +(saved?'<button class="hub-continue" data-continue="'+saved.id+':'+saved.i+'">▶ 繼續上次：'+saved.item[1]+'</button>':'')
    +'<div class="hub-cats">'+libraryCategories.map(([category,icon,title,description])=>
     '<button class="hub-cat" data-g="'+category+'"><span class="hub-category-icon" aria-hidden="true">'+icon+'</span><b>'+title+'</b><small>'+description+'</small></button>'
@@ -130,6 +134,10 @@ function enhance(){
  const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-g'))show(b.dataset.g);
  else if(b.hasAttribute('data-back'))show();
+ else if(b.hasAttribute('data-guided')){
+  window.YanSpeech?.cancel();
+  window.YanFamilyGame?.startGuided(b.dataset.guided,()=>{menuGroup=null;window.YanClassics.menu()});
+ }
  else if(b.hasAttribute('data-surprise'))pickSurprise();
  else if(b.hasAttribute('data-practice'))pickPractice(b.dataset.practice||undefined);
  else if(b.hasAttribute('data-fav-toggle')){const [g,i]=b.dataset.favToggle.split(':');toggleFavorite(g,Number(i));show(g)}
