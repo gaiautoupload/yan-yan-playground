@@ -12,7 +12,7 @@ function fixture({voice=true,canSpeak=true}={}){
  };
  const app={querySelector:node};
  const state={woodLevel:1,voice};
- const audio={unlock(){},play(){},canSpeak:()=>canSpeak,voice:text=>spoken.push(text),cancelTimed(){cancelled++},speakTimed(text,finish,ms,start){cue={finish,start}}};
+ const audio={unlock(){},play(){},canSpeak:()=>canSpeak,voice:text=>spoken.push(text),cancelTimed(){cancelled++},speakTimed(text,finish,ms,start){cue={text,finish,start}}};
  const register=(target)=>(name,fn,options={})=>{(events[target+name]??=[]).push({fn,signal:options.signal})};
  const document={hidden:false,addEventListener:register('document')};
  const window={addEventListener:register('window'),YanClassicShared:{app,state,persist(){},say(){},fx(){},vib(){},bg:()=>'',renderHome(){}},YanClassicAudio:audio,YanSpeech:{cancel(){}}};
@@ -47,8 +47,11 @@ for(const action of ['hidden','resize'])for(const phase of ['intro','loading','r
 console.log('Woodman background: intro/loading/green/red pause, repeated events, preserved progress, stale cue, explicit resume and listener cleanup passed.');
 
 const game = fixture();
+assert.equal(game.cue.text,'綠燈按住，紅燈放開。');
 game.cue.finish();
 game.run();
+assert.equal(game.cue.text,'一、二、三！','the green-light countdown contains only the count');
+assert.equal(game.node('#wood-signal').className,'wood-signal loading','green waits until countdown audio starts');
 game.cue.start();
 const button = game.node('#wood-hold');
 const walking = () => {
@@ -99,6 +102,7 @@ for (const releasedPointer of [1, 2]) {
  game.cue.finish();
  game.run();
  assert.equal(game.node('#wood-signal').className, 'wood-signal red');
+ assert.equal(game.spoken.at(-1),'木頭人！放開手！','the stop cue is requested at the red light');
  assert(!button.classList.contains('walking'),'red stops the walking cue even while the controlling pointer is held');
  assert(!game.node('#wood-kid').classList.contains('walking'),'red freezes the character immediately');
  button.pointerup(pointer(releasedPointer));
@@ -143,6 +147,6 @@ reenable.run();
 assert.equal(reenable.node('#wood-signal').className,'wood-signal red');
 assert.equal(speaker.disabled,false);
 speaker.onclick();
-assert.equal(reenable.spoken.at(-1),'木頭人！不可以動！');
+assert.equal(reenable.spoken.at(-1),'木頭人！放開手！');
 assert.equal(reenable.node('#wood-signal').className,'wood-signal red');
 console.log('Woodman speaker: enabling voice preserves the green cue and a red replay stays red.');

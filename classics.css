@@ -13,8 +13,8 @@
 .wood-tile{background:linear-gradient(#ebffd6,#a6e9ae)}.mole-tile{background:linear-gradient(#ffedd0,#ffc8d5)}
 .wood-game,.mole-game{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:clamp(5px,1.1dvh,12px)}
 .wood-signal{flex:none;border:4px solid #fff;border-radius:23px;background:#a9edab;box-shadow:0 5px 0 #50895144;text-align:center;padding:clamp(6px,1.8dvh,15px) 5px;font-weight:1000;font-size:clamp(24px,7.5vw,40px);color:#2b7443}
-.wood-signal.red{background:#ffbac1;color:#a03c4c;animation:woodFlash .5s infinite alternate}
-@keyframes woodFlash{to{filter:brightness(1.1)}}
+.wood-signal.ready,.wood-signal.loading{background:#fff0bc;color:#77501f;box-shadow:0 5px 0 #a7804244}
+.wood-signal.red{background:#ffbac1;color:#883349;box-shadow:0 5px 0 #a75d6e44}
 .wood-parent{display:flex;flex:.7;min-height:58px;align-items:center;justify-content:center;gap:18px}
 .wood-mom{width:min(18dvh,120px);height:min(18dvh,120px);min-width:55px;min-height:55px;border:5px solid white;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 6px 10px #1234}
 .wood-mom img{width:100%;height:100%;object-fit:cover;transform:rotateY(180deg);transition:transform .3s;filter:saturate(.7)}
@@ -28,6 +28,7 @@
 .wood-progress{height:13px;background:#fff;border:2px solid #8ba;border-radius:99px;overflow:hidden;flex:none}.wood-progress div{height:100%;width:0;background:linear-gradient(90deg,#6bd8e7,#9fe88b,#ffe07c)}
 .wood-hold{flex:none;min-height:clamp(80px,17dvh,130px);border:5px solid white;border-radius:25px;background:linear-gradient(#ffda8e,#ffb178);color:#76472e;font-size:clamp(25px,8vw,42px);font-weight:1000;box-shadow:0 7px 0 #ba8155;touch-action:none;user-select:none;-webkit-user-select:none}
 .wood-hold.stop{background:linear-gradient(#ffdadc,#ff9baa);color:#853e52}
+.wood-hold:disabled{background:#e2e9f7;color:#455e7a;box-shadow:0 5px 0 #7c8dad}
 .classic-instructions{font-size:clamp(19px,5.5vw,27px);font-weight:1000;text-align:center;color:#73537d;background:#fff9;border-radius:18px;padding:6px;flex:none}
 .mole-stats{display:flex;justify-content:space-between;align-items:center;background:#fff9;border:3px solid white;border-radius:20px;padding:6px 14px;font-size:clamp(23px,6vw,34px);font-weight:1000;color:#6e4c7b}
 .mole-grid{flex:1;min-height:0;width:min(94vw,53dvh,480px);height:min(94vw,53dvh,480px);max-height:53dvh;align-self:center;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:clamp(5px,1.5vw,12px)}

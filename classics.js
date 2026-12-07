@@ -36,6 +36,7 @@ function win(title,desc,next,back=menu){
  el.querySelector('#classic-next').onclick=next;
  el.querySelector('#classic-return').onclick=back;
 }
+const woodStopCue='木頭人！放開手！';
 function wood(){
  clean();audio.unlock();audio.play('welcome');const token=session,level=state.woodLevel;
  const checkpoint=state.woodCheckpoint?.level===level?state.woodCheckpoint:null;
@@ -121,7 +122,7 @@ function wood(){
  }
  function red(){
   if(!live()||phase!=='green')return;
-  phase='red';paint();audio.play('stop');audio.voice('木頭人！不可以動！');
+  phase='red';paint();audio.play('stop');audio.voice(woodStopCue);
   later(()=>{if(live()&&phase==='red'&&heldInput!==null)caught()},practice()?1200:650);
   later(green,practice()?3200:level>30?2050:2450);
  }
@@ -129,7 +130,7 @@ function wood(){
   if(!live()||phase==='paused')return;
   phase='loading';heldInput=null;penalized=false;round++;paint();
   const cue=round;let began=Date.now();
-  audio.speakTimed('一、二、三，木頭人！',()=>{
+  audio.speakTimed('一、二、三！',()=>{
    const wait=practice()?Math.max(0,4700-(Date.now()-began)):0;
    later(()=>{if(live()&&phase==='green'&&cue===round)red()},wait);
   },practice()?6200:level>25?3300:3900,()=>{if(live()&&phase==='loading'&&cue===round){began=Date.now();phase='green';paint();audio.play('go')}});
@@ -191,11 +192,11 @@ function wood(){
   audio.unlock();state.voice=true;persist();
   paint();
   if(phase==='paused')audio.voice('現在暫停了，按繼續再開始！');
-  else if(phase==='red')audio.voice('木頭人！不可以動！');
+  else if(phase==='red')audio.voice(woodStopCue);
  };
  paint();
  const introRound=round;
- audio.speakTimed('彥彥，聽好囉！一、二、三，木頭人！聽到木頭人，要放開手！',()=>{if(live()&&phase==='ready'&&round===introRound)green()},5600);
+ audio.speakTimed('綠燈按住，紅燈放開。',()=>{if(live()&&phase==='ready'&&round===introRound)green()},5600);
  later(tick,95);
 }
 function mole(){
