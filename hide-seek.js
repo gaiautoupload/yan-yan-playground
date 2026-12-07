@@ -49,12 +49,23 @@ function start(reset=false,onBack){
    if(isTarget)b.setAttribute('aria-label','現在找'+friends[target][1]+'，'+clue[target]);
   });
  };
- const clearHint=()=>screen.querySelector('.seek-peek')?.classList.remove('seek-peek');
+ const hintButton=screen.querySelector('#seek-hint');
+ const clearHint=()=>{
+  screen.querySelector('.seek-peek')?.classList.remove('seek-peek');
+  screen.classList.remove('seek-compare');
+  hintButton.setAttribute('aria-label','給我一個提示');
+ };
  markTarget();
  const hint=()=>{
   if(!live())return;
   const target=current(),i=target<0?-1:deck.indexOf(target);
   if(i<0){speak(completedText);return}
+  if(guided&&!screen.classList.contains('seek-compare')&&!screen.querySelector('.seek-peek')){
+   screen.classList.add('seek-compare');
+   hintButton.setAttribute('aria-label','告訴我藏在哪裡');
+   speak('看看上面這對耳朵。');
+   return;
+  }
   clearHint();
   screen.querySelector('[data-spot="'+i+'"]').classList.add('seek-peek');
   speak(guided?'點點'+places[i][1]+'。':'聽！'+friends[deck[i]][1]+'躲在'+places[i][1]+'後面。點點看！');
@@ -69,7 +80,7 @@ function start(reset=false,onBack){
   if(f>=0){const badge=screen.querySelector('[data-friend="'+f+'"]');badge.classList.add('found');badge.querySelector('small').textContent='✓';badge.setAttribute('aria-label','找到'+friends[f][1])}
   markTarget();
   const done=deck.every((f,i)=>f<0||opened.has(i));
-  if(done&&!celebrated){celebrated=true;screen.classList.add('seek-complete');screen.querySelector('#seek-again').hidden=false;screen.querySelector('#seek-hint').hidden=true;if(!restoring)audio.play('win');announce(completedText)}
+  if(done&&!celebrated){celebrated=true;screen.classList.add('seek-complete');screen.querySelector('#seek-again').hidden=false;hintButton.hidden=true;if(!restoring)audio.play('win');announce(completedText)}
   else announce(guided?targetText():(f<0?'哇，是小蝴蝶！':'找到'+friends[f][1]+'了！')+targetText());
   if(!restoring)save();
  });
@@ -81,7 +92,7 @@ function start(reset=false,onBack){
  }
  back.onclick=()=>{stop();if(guided)onBack();else if(hub)hub.returnFromPlay();else sh.renderHome()};
  screen.querySelector('#seek-again').onclick=()=>start(true,onBack);
- screen.querySelector('#seek-hint').onclick=hint;
+ hintButton.onclick=hint;
  screen.querySelector('#seek-voice').onclick=()=>speak(targetText());
  restoring=true;for(const i of saved?.opened||[])screen.querySelector('[data-spot="'+i+'"]').onclick();restoring=false;save();
  speak(guided||celebrated?targetText():(saved?'我們繼續找！':'我們玩躲貓貓！')+targetText());

@@ -36,8 +36,9 @@
 .seek-ears i+i{left:auto;right:10px;transform:rotate(12deg)}
 .seek-ears.ears-1 i{bottom:var(--cat-base);height:30px;width:25px;background:#98612f;border:0;border-radius:2px;clip-path:polygon(50% 0,100% 100%,0 100%)}
 .seek-ears.ears-1 i::after{content:"";position:absolute;inset:7px 6px 3px;background:#f4b2c6;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.seek-ears.ears-2 i{height:29px;width:19px;background:#895c45;border:0;border-radius:60% 60% 40% 40%;transform:rotate(-35deg)}
-.seek-ears.ears-2 i+i{transform:rotate(35deg)}
+.seek-ears.ears-2 i{height:29px;width:20px;left:4px;background:#895c45;border:2px solid #fff0d8;border-radius:55% 45% 60% 60%;transform:rotate(20deg);box-shadow:inset 4px 1px #a97452}
+.seek-ears.ears-2 i+i{left:auto;right:4px;transform:rotate(-20deg);box-shadow:inset -4px 1px #a97452}
+.seek-clue.ears-2{--ear-base:36%;width:calc(var(--cover-size) * 1.18);z-index:2}
 .seek-ears.ears--1{display:none}
 .seek-cover{position:relative;z-index:1}
 .seek-friends>span{border:3px solid transparent;border-radius:18px;padding:0 4px}
@@ -45,6 +46,8 @@
 .seek-target .seek-ear-example{visibility:visible}
 .seek-target .seek-face{transform:translateX(-14px)}
 .seek-target small{visibility:hidden}
+.seek-compare .seek-target .seek-ear-example{transform:translateY(-50%) scale(.68);filter:drop-shadow(0 0 4px #af6519)}
+.seek-compare .seek-clue{filter:drop-shadow(0 0 4px #875322)}
 @media(orientation:landscape) and (max-height:500px){.seek-spot{--cover-size:65px}}
 
 /* Leave the hiding place beside its newly revealed animal. */
