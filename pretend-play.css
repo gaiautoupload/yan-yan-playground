@@ -16,7 +16,7 @@
 .pretend-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}.pretend-tools button{min-width:0;min-height:70px;border:3px solid white;border-radius:20px;background:#ffe5b3;font-size:38px;touch-action:manipulation}
 .pretend-tools [aria-pressed=true],.pretend-food [aria-pressed=true]{border-color:#bc7838;background:#fff9dc;box-shadow:inset 0 0 0 2px white}
 .pretend-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.pretend-screen.is-asleep .pretend-room{background:linear-gradient(#566583 0 72%,#797394 72%)}.pretend-screen.is-asleep .pretend-window{background:#303d69}
+.pretend-screen.is-asleep .pretend-room{background:linear-gradient(#e9ddf9 0 72%,#cebbe7 72%)}.pretend-screen.is-asleep .pretend-window{background:#dfdcfa}
 .pretend-bounce .pretend-face{animation:pretend-happy .4s ease-in-out}.home .kid-favorites{grid-template-columns:repeat(2,minmax(0,1fr))}.home .kid-favorites .game-launch{min-height:98px}.home .kid-favorites .game-launch-icon{font-size:42px}
 @keyframes pretend-happy{50%{transform:translateY(-10px) rotate(-5deg)}}
 @media(max-height:600px){.pretend-tools button{min-height:58px;font-size:32px}.pretend-window{font-size:20px;padding:3px}.pretend-food button{min-height:50px}.home .kid-favorites .game-launch{min-height:80px}.home .kid-favorites .game-launch-icon{font-size:34px}}
@@ -204,7 +204,7 @@
   pointer-events: none;
 }
 .pretend-tucking .pretend-hand { visibility: hidden; }
-.pretend-screen.is-asleep .pretend-face { animation: none; rotate: -12deg; }
+.pretend-screen.is-asleep .pretend-face { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .pretend-screen[data-activity=sleep] .pretend-blanket { transition: none; }
 }
@@ -222,4 +222,57 @@
   font-size: min(15cqw, 20cqh);
   z-index: 3;
   pointer-events: none;
+}
+
+.pretend-room { background: linear-gradient(#ffe9e3 72%, #edd0b3 72%); }
+.pretend-window { box-shadow: 0 3px 0 #624c6c19; pointer-events: none; }
+.pretend-hearts { color: #bd6e89; font: 32px/1 system-ui, sans-serif; pointer-events: none; }
+.pretend-face {
+  position: relative;
+  display: block;
+  width: 1em;
+  height: 1.24em;
+  font-size: clamp(78px, 30vmin, 148px);
+  filter: drop-shadow(0 6px 0 #98665d20);
+  pointer-events: none;
+}
+.plush-body, .plush-head, .plush-ear { position: absolute; background: #ffecd9; border: .025em solid #b87572; }
+.plush-body { inset: 58% 19% 2%; border-radius: 46% 46% 38% 38%; background: #efb6c6; }
+.plush-body::after { content: ''; position: absolute; inset: 22% 36%; border-radius: 50%; background: #ffeadf; }
+.plush-ear { top: 1%; left: 19%; width: 23%; height: 44%; border-radius: 54% 54% 43% 43%; rotate: -13deg; }
+.plush-ear-right { left: auto; right: 19%; rotate: 13deg; }
+.plush-ear::after { content: ''; position: absolute; inset: 14% 25%; border-radius: 50%; background: #f7bbca; }
+.plush-head { inset: 28% 4% 22%; border-radius: 48% 48% 46% 46%; background: #fff2df; }
+.plush-head::before, .plush-head::after { content: ''; position: absolute; top: 57%; left: 13%; width: 15%; height: 16%; border-radius: 50%; background: #f6bbbd; }
+.plush-head::after { left: auto; right: 13%; }
+.plush-eye, .plush-nose, .plush-smile { position: absolute; display: block; }
+.plush-eye { top: 39%; left: 27%; width: 9%; height: 15%; border-radius: 50%; background: #553b54; }
+.plush-eye-right { left: auto; right: 27%; }
+.plush-nose { top: 55%; left: 44%; width: 12%; height: 11%; border-radius: 50% 50% 65% 65%; background: #b66b80; }
+.plush-smile { top: 62%; left: 41%; width: 18%; height: 16%; border-bottom: .018em solid #855063; border-radius: 0 0 50% 50%; }
+.pretend-screen.is-asleep .plush-eye,
+.pretend-screen[data-activity=hug] .pretend-hugging .plush-eye { width: 13%; height: 12%; background: transparent; border-bottom: .021em solid #553b54; }
+.pretend-screen[data-activity=bath] .pretend-face { top: 11%; font-size: min(37cqw, 37cqh); }
+.pretend-screen[data-activity=bath] .plush-body { background: #b7dedf; }
+.pretend-screen[data-activity=sleep] .pretend-face { display: block; left: 3%; top: 9%; width: 45%; height: 81%; background: none; font-size: 35cqw; }
+.pretend-screen[data-activity=sleep] .pretend-baby { background: #fff4f3; border-color: #c68a91; box-shadow: 0 6px 0 #ae758c; }
+.pretend-screen[data-activity=sleep] .pretend-blanket { border-left-color: #eee0fc; background: repeating-linear-gradient(45deg, #d5bbed 0 14px, #e7d4f6 14px 28px); }
+.pretend-tools button { position: relative; }
+.pretend-tools [data-activity=bath] { background: #d6f1f2; }
+.pretend-tools [data-activity=hug] { background: #ffe1e7; }
+.pretend-tools [data-activity=sleep] { background: #eadcf9; }
+.pretend-tools .care-done::after {
+  content: '✓' / ''; position: absolute; inset: 2px 2px auto auto; display: grid; place-items: center;
+  width: 20px; height: 20px; border-radius: 50%; background: #d5f3dc; color: #265946; font-size: 14px;
+}
+.pretend-tools .care-next { outline: 3px solid #9d516d; outline-offset: -5px; }
+.pretend-guided:not(.pretend-doing) .pretend-hand,
+.pretend-guided:not(.pretend-doing) .pretend-food button::after { visibility: hidden; }
+.pretend-guided.pretend-doing .pretend-baby::after {
+  content: ''; position: absolute; inset: 3%; border: 3px dashed #9d516d; border-radius: 22px; pointer-events: none;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .pretend-face { font-size: min(24dvh, 105px); }
+  .pretend-guided .pretend-food { padding-block: 0; }
+  .pretend-guided[data-activity=sleep] .pretend-baby { width: min(55dvh, 230px); }
 }

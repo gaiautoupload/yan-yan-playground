@@ -56,3 +56,19 @@
   line-height: 1;
   pointer-events: none;
 }
+.seek-yard {
+  background: radial-gradient(ellipse at 14% 66%, #c5e5b7 0 28%, transparent 29%),
+    radial-gradient(ellipse at 90% 67%, #bcdfab 0 26%, transparent 27%),
+    linear-gradient(#d6f3ff 0 43%, #d8efba 43%);
+}
+.seek-spots { gap: 9px; }
+.seek-spot { background: #eff9dfad; border-color: #fffff0; box-shadow: 0 4px 0 #87ae78; }
+.seek-cover, .seek-reveal { font-size: var(--cover-size); }
+.seek-open { background: #fff5cb; box-shadow: 0 4px 0 #d8b66c; }
+.seek-screen .seek-cue { background: #fff5d3; }
+@media (orientation: portrait) {
+  .seek-spot { --cover-size: clamp(62px, 20vw, 110px); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .seek-guided .seek-cue { min-height: 36px; }
+}

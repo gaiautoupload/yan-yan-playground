@@ -9,7 +9,7 @@ function fixture(){
  const baby=node(),effect=node(),status=node();
  const food=['🍌','🍓','🥣'].map(x=>Object.assign(node(),{dataset:{food:x}}));
  const modes=['feed','bath','hug','sleep'].map(x=>Object.assign(node(),{dataset:{activity:x}}));
- const map={'.pretend-bed':node(),'#pretend-baby':baby,'.pretend-effect':effect,'.pretend-status':status,'.pretend-window':node(),'.pretend-hand':node(),'.pretend-face':node(),'.pretend-food':node(),'.pretend-blanket':node(),'.pretend-bite':node(),'#pretend-home':node(),'#pretend-voice':node()};
+ const map={'.pretend-bed':node(),'#pretend-baby':baby,'.pretend-effect':effect,'.pretend-status':status,'.pretend-window':node(),'.pretend-hand':node(),'.pretend-face':node(),'.pretend-food':node(),'.pretend-blanket':node(),'.pretend-bite':node(),'#pretend-home':node(),'#pretend-voice':node(),'.follow-picture':node(),'.follow-cue strong':node(),'#pretend-again':node()};
  screen=Object.assign(node(),{querySelector:q=>q==='.pretend-drag-food'?ghost:map[q],querySelectorAll:q=>q==='[data-food]'?food:modes,appendChild:g=>{ghost=g}});
  const listeners={};const document={hidden:false,createElement:node,addEventListener:(name,fn)=>listeners[name]=fn};
  const window={addEventListener:(name,fn)=>listeners[name]=fn,YanSpeech:{cancel(){}},YanClassicAudio:{unlock(){},play(){}},YanClassicShared:{state:{},persist(){},app:{querySelector:()=>screen},say:t=>spoken.push(t),renderHome(){screen.isConnected=false}}};
@@ -272,3 +272,21 @@ for(const action of ['mode','blur','visibilitychange','stop']){
  f.baby.onpointermove(f.event(195,150));f.baby.onpointerup(f.event(195,150));f.baby.click();
  assert(!f.spoken.some(s=>s.startsWith('搓搓洗洗')||s.startsWith('啊嗚')),action+' blocks late washing/click');
 }
+
+const guided=fixture();
+const beforeGuide=JSON.stringify(guided.window.YanClassicShared.state.pretendSession);
+let returned=false;
+guided.window.YanPretendPlay.start(()=>{returned=true});
+assert.equal(guided.spoken.at(-1),'點點抱抱的圖。');
+guided.baby.click();
+assert(guided.modes[2].classList.contains('care-next'),'tapping the doll before choosing an activity does not advance');
+guided.modes[3].click();
+assert.equal(guided.spoken.at(-1),'把被子拉向小兔。');
+guided.baby.click();
+assert(guided.modes[3].classList.contains('care-done'),'putting the doll to bed first is supported');
+assert.equal(guided.spoken.at(-1),'點點抱抱的圖。');
+guided.baby.click();
+assert(guided.screen.classList.contains('is-asleep'),'extra tap during the next prompt does not undo the completed step');
+assert.equal(JSON.stringify(guided.window.YanClassicShared.state.pretendSession),beforeGuide,'guided play leaves free play progress intact');
+guided.map['#pretend-home'].click();
+assert(returned);

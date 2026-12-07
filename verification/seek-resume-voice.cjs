@@ -58,3 +58,18 @@ assert.deepEqual(targets(free),[false,false,false]);
 free.spots[1].onclick();assert(free.said.at(-1).includes('猴子和轉圈圈'),'optional butterfly preserves picture replay guidance');
 const wins=free.effects.filter(x=>x==='win').length;free.spots[0].onclick();assert.equal(free.effects.filter(x=>x==='win').length,wins,'repeated discoveries do not celebrate twice');
 console.log('Hide-and-seek free order: early cat counts, hints follow remaining friends, optional butterfly preserves completion.');
+
+const guided=restore([]);
+const {state}=guided.window.YanClassicShared;
+state.hideSeekGuideSession={version:1,deck:[2,-1,0,1],opened:[]};
+let returned=false;
+guided.window.YanHideSeek.start(false,()=>{returned=true});
+assert.equal(guided.said.at(-1),'找露出長耳朵的小兔子。');
+guided.spots[1].onclick();
+assert.equal(guided.said.at(-1),'找露出長耳朵的小兔子。');
+guided.spots[2].onclick();
+assert.equal(guided.said.at(-1),'找露出尖耳朵的小貓咪。');
+assert.deepEqual(Array.from(state.hideSeekGuideSession.opened),[1,2]);
+assert.deepEqual(Array.from(state.hideSeekSession.opened),[]);
+guided.node('#seek-home').onclick();
+assert(returned);
