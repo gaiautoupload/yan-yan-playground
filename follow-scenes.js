@@ -28,6 +28,7 @@ function start(kind,onBack){
  window.YanSpeech?.cancel();audio.unlock();
  let step=0,heldFood='',servedFood=[];
  const picnic=kind==='picnic';
+ const lantern=kind==='lantern';
  sh.app.innerHTML=`<section class="screen follow-scene" data-scene="${kind}">
   <header class="bar"><button id="scene-back" class="iconbtn" aria-label="返回遊戲圖書館">‹</button><span class="chip">${scene.icon} ${scene.title}</span><button id="scene-speak" class="iconbtn" aria-label="再聽這一步">🔊</button></header>
   <div class="follow-cue" role="status"><span class="follow-picture" aria-hidden="true"></span><strong></strong></div>
@@ -44,7 +45,7 @@ function start(kind,onBack){
     <span class="garden-seed" aria-hidden="true">🌰</span>
     <span class="garden-rain" aria-hidden="true"><i>💧</i><i>💧</i><i>💧</i></span>
    </div>`:''}
-   <div class="scene-actions">${scene.objects.filter(([key])=>!picnic||key!=='plate').map(([key,icon,label])=>`<button data-object="${key}" aria-label="${label}"><span aria-hidden="true">${icon}</span></button>`).join('')}</div>
+   <div class="scene-actions">${scene.objects.filter(([key])=>!picnic||key!=='plate').map(([key,icon,label])=>`<button data-object="${key}" aria-label="${label}"><span class="scene-object-icon" aria-hidden="true">${icon}</span></button>`).join('')}</div>
   </div>
   <footer class="scene-footer"><div class="scene-progress" aria-label="遊戲進度"></div><button id="scene-again" aria-label="再玩一次" hidden>↻</button></footer>
  </section>`;
@@ -112,10 +113,18 @@ function start(kind,onBack){
   cue.textContent=line||scene.finish;
   screen.querySelector('.follow-picture').textContent=objects[target]||'✨';
   screen.classList.toggle('scene-complete',done);
+  if(lantern){
+   screen.dataset.lit=step;
+   screen.classList.remove('lantern-compare');
+  }
   buttons.forEach(button=>{
    const key=button.dataset.object;
-   button.classList.toggle('scene-next',kind!=='lantern'&&key===target);
-   button.classList.toggle('scene-lit',kind==='lantern'&&scene.steps.slice(0,step).some(([id])=>id===key));
+   button.classList.toggle('scene-next',!lantern&&key===target);
+   if(lantern){
+    const lit=scene.steps.slice(0,step).some(([id])=>id===key);
+    button.classList.toggle('scene-lit',lit);
+    button.setAttribute('aria-pressed',String(lit));
+   }
    button.classList.toggle('scene-picked',key===heldFood);
    button.disabled=done;
   });
@@ -136,7 +145,10 @@ function start(kind,onBack){
   const target=scene.steps[step]?.[0];
   if(!screen.isConnected||!target||dragPointer!==null)return;
   if(key!==target){
-   if(kind==='lantern')buttons.find(item=>item.dataset.object===target).classList.add('scene-next');
+   if(lantern){
+    if(screen.classList.contains('lantern-compare'))buttons.find(item=>item.dataset.object===target).classList.add('scene-next');
+    screen.classList.add('lantern-compare');
+   }
    return;
   }
   if(picnic){

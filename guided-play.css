@@ -139,7 +139,7 @@
 .follow-scene .bar .iconbtn { min-width: 44px; min-height: 44px; }
 .follow-scene .chip { color: #544268; background: white; font-size: clamp(16px, 4.5vw, 23px); }
 .follow-scene[data-scene=picnic] { --scene-sky: #fff1c9; --scene-floor: #f3c3bd; --scene-card: #fffbf0; }
-.follow-scene[data-scene=lantern] { --scene-sky: #e7ddfd; --scene-floor: #cabced; --scene-card: #f8efff; }
+.follow-scene[data-scene=lantern] { background: #f1e8fa; }
 .scene-yard {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
@@ -327,8 +327,6 @@
 }
 .picnic-mat [hidden] { display: none; }
 [data-scene=picnic] .scene-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-[data-scene=lantern] :is(.scene-yard,.scene-actions) { align-items: center; }
-[data-scene=lantern] .scene-yard { grid-template-rows: 1fr; }
 .scene-actions {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));
@@ -353,8 +351,93 @@
 }
 .scene-actions .scene-next { outline: 4px solid #89532a; outline-offset: -7px; }
 .scene-actions .scene-picked { background: #ffe8b4; }
-.scene-actions .scene-lit { background: #ffe49b; color: #643d1d; box-shadow: 0 0 24px #fff3ac; }
 .scene-actions button:disabled { opacity: 1; }
+[data-scene=lantern] .scene-yard {
+  --lantern-sky: #d8c7f2;
+  --lantern-lawn: #c3d9c3;
+  position: relative;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 12% 100%, #abc9ad 0 23%, transparent 24%),
+    radial-gradient(ellipse at 89% 100%, #b5cfb2 0 26%, transparent 27%),
+    linear-gradient(var(--lantern-sky) 0 74%, var(--lantern-lawn) 74%);
+}
+[data-scene=lantern] .scene-yard::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 37%;
+  border-radius: 0 0 50% 50%;
+  border-bottom: 2px solid #9978ac;
+  background-image: radial-gradient(circle at 12% 60%, #fff7cf 0 3px, transparent 4px),
+    radial-gradient(circle at 31% 35%, #fff7cf 0 4px, transparent 5px),
+    radial-gradient(circle at 66% 49%, #fff7cf 0 3px, transparent 4px),
+    radial-gradient(circle at 86% 27%, #fff7cf 0 4px, transparent 5px);
+  pointer-events: none;
+}
+[data-scene=lantern][data-lit='1'] .scene-yard { --lantern-sky: #e2cdec; }
+[data-scene=lantern][data-lit='2'] .scene-yard { --lantern-sky: #efd9e7; }
+[data-scene=lantern].scene-complete .scene-yard { --lantern-sky: #ffe3cb; --lantern-lawn: #d7e5b7; }
+[data-scene=lantern] .scene-actions { width: min(100%, 600px); }
+[data-scene=lantern] .scene-actions button {
+  position: relative;
+  height: clamp(114px, 27dvh, 202px);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: #533567;
+  font-size: clamp(31px, 12vmin, 68px);
+}
+[data-scene=lantern] .scene-actions button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 26%;
+  background: #9978ac;
+}
+[data-scene=lantern] .scene-object-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(90%, 136px);
+  aspect-ratio: .88;
+  border-radius: 37% 37% 32% 32%;
+  border: 3px solid #fff4fb;
+  background: repeating-linear-gradient(0deg, transparent 0 14px, #9978ac25 14px 16px), #f5e4f5;
+  box-shadow: 0 5px 0 #80659049;
+}
+[data-scene=lantern] .scene-object-icon::before,
+[data-scene=lantern] .scene-object-icon::after {
+  content: '';
+  position: absolute;
+  inset: -5px 31% auto;
+  height: 5px;
+  border-radius: 4px;
+  background: #967493;
+}
+[data-scene=lantern] .scene-object-icon::after { inset: auto 31% -5px; }
+[data-scene=lantern] .scene-lit .scene-object-icon {
+  color: #683d25;
+  border-color: #fffae9;
+  background: radial-gradient(ellipse, #fff8bd 0 24%, #ffdf8b 66%, #ffbf75);
+  box-shadow: 0 0 24px #fff5ab, 0 5px 0 #d9926280;
+}
+[data-scene=lantern] .scene-next { outline-color: #715286; outline-offset: -5px; }
+[data-scene=lantern] .follow-picture {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  color: #533567;
+  background: #f3e1f4;
+  font-size: 28px;
+}
+.lantern-compare .follow-picture { outline: 3px solid #9970af; outline-offset: -2px; }
+.lantern-compare .follow-cue { background: #fff0cd; }
 .scene-footer { position: relative; display: flex; justify-content: center; align-items: center; min-height: 44px; flex: none; }
 .scene-progress { display: flex; gap: 8px; color: #7c4d28; font-size: 25px; }
 .scene-footer button {
