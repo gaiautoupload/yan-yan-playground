@@ -12,14 +12,26 @@ const activities={
  hug:{icon:'🤗',label:'抱抱',choose:'點點抱抱的圖。',do:'按住小兔，抱一下。'},
  sleep:{icon:'🌙',label:'睡覺',choose:'點點月亮。',do:'把被子拉向小兔。'}
 };
-function start(onBack){
+function guideCheckpoint(saved){
+ const care=checkpoint(saved);
+ if(!care||typeof saved.doing!=='boolean'||!Array.isArray(saved.done)||saved.done.length>4||new Set(saved.done).size!==saved.done.length||saved.done.some(key=>!Object.hasOwn(activities,key)))return null;
+ if(saved.doing&&(care.sleeping||care.washed||care.fed))return null;
+ return {...care,doing:saved.doing,done:[...saved.done]};
+}
+function start(onBack,restart=false){
  stop();audio.unlock();
- const guided=typeof onBack==='function',done=new Set();
- const saved=guided?null:checkpoint(sh.state.pretendSession);
+ const guided=typeof onBack==='function';
+ const saved=guided?(restart?null:guideCheckpoint(sh.state.pretendGuideSession)):checkpoint(sh.state.pretendSession);
  let {activity,food,sleeping,washed,fed}=saved||{activity:'hug',food:'🍌',sleeping:false,washed:false,fed:false};
- let doing=false;
+ const done=new Set(saved?.done);
+ let doing=saved?.doing??false;
  const suggested=()=>['hug','feed','bath','sleep'].find(key=>!done.has(key));
- const save=()=>{if(!guided){sh.state.pretendSession={version:1,activity,food,sleeping,washed,fed};sh.persist()}};
+ const save=()=>{
+  const care={version:1,activity,food,sleeping,washed,fed};
+  if(guided)sh.state.pretendGuideSession={...care,doing,done:[...done]};
+  else sh.state.pretendSession=care;
+  sh.persist();
+ };
  sh.app.innerHTML=`<section class="screen pretend-screen${guided?' pretend-guided':''}">
  <header class="bar"><button class="iconbtn" id="pretend-home" aria-label="回首頁">⌂</button><span class="chip">🐰 照顧娃娃</span><button class="iconbtn" id="pretend-voice" aria-label="再聽一次">🔊</button></header>
  ${guided?'<div class="follow-cue"><span class="follow-picture" aria-hidden="true"></span><strong></strong><button id="pretend-again" aria-label="再照顧小兔一次" hidden>↻</button></div>':''}
@@ -74,9 +86,10 @@ function start(onBack){
   tell(line);
  }
  function feedback(text,complete=true){
-  if(!guided){tell(text);return}
-  if(!complete)return;
-  done.add(activity);doing=false;guideCue();
+  if(guided&&complete){done.add(activity);doing=false}
+  save();
+  if(!guided)tell(text);
+  else if(complete)guideCue();
  }
  let completedStrokeDistance=0;
  let drag=null,wash=null,hugging=null,blanketDrag=null,suppressBabyClick=false;const listeners=new AbortController();
@@ -90,11 +103,11 @@ function start(onBack){
  function finishWashing(){
   completedStrokeDistance=0;
   washed=true;
-  paint();save();audio.play('hit');feedback('搓搓洗洗，娃娃洗乾淨了！');
+  paint();audio.play('hit');feedback('搓搓洗洗，娃娃洗乾淨了！');
  }
  function feedDoll(){
   fed=true;
-  paint();save();
+  paint();
   bite.textContent=food;
   void bite.offsetWidth;
   bite.classList.add('pretend-eating');
@@ -109,7 +122,7 @@ function start(onBack){
  }
  function setSleeping(next){
   sleeping=next;
-  paint();save();audio.play('tap');
+  paint();audio.play('tap');
   feedback(sleeping?'被子蓋好了，晚安。':'早安！我們再一起玩。',sleeping);
  }
  function cancelDrag(){
@@ -251,7 +264,7 @@ function start(onBack){
   baby.classList.remove('pretend-bounce');void baby.offsetWidth;baby.classList.add('pretend-bounce');
   if(activity==='bath'){completedStrokeDistance=0;washed=!washed}
   else if(activity==='sleep'){setSleeping(!sleeping);return}
-  paint();save();audio.play('hit');
+  paint();audio.play('hit');
   if(activity==='bath')feedback(washed?'泡泡沖乾淨了，香香的！':'搓搓泡泡，洗洗小手！',washed);
   else feedback('抱緊緊！娃娃好開心，謝謝你照顧我。');
  };
@@ -265,7 +278,7 @@ function start(onBack){
  const prompt=()=>activity==='sleep'&&sleeping?'娃娃睡著了。點點娃娃，就可以叫他起床。':activity==='bath'&&washed?'娃娃洗乾淨了！再點娃娃，可以玩泡泡。':activity==='feed'&&fed?'好好吃！可以換一種食物，再餵一口。':prompts[activity];
  screen.querySelector('#pretend-voice').onclick=()=>{if(guided)guideCue();else tell(prompt())};
  paint();save();
- if(guided){screen.querySelector('#pretend-again').onclick=()=>start(onBack);guideCue()}
+ if(guided){screen.querySelector('#pretend-again').onclick=()=>start(onBack,true);guideCue()}
  else tell(saved?prompt():'我們來照顧小兔娃娃！想玩哪一個都可以。');
 }
 window.YanPretendPlay={start,stop,checkpoint};
