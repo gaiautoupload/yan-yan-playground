@@ -31,7 +31,9 @@ function start(reset=false,onBack){
    '<span data-friend="'+i+'" aria-label="還沒找到'+name+'"><span class="seek-face" aria-hidden="true">'+icon+'</span>'+earPicture(i,'seek-ear-example')+'<small aria-hidden="true">？</small></span>').join('')+'</div>'
   +(guided?'<div class="follow-cue seek-cue"><span class="follow-picture" aria-hidden="true">👂</span><strong></strong></div>':'')
   +'<main class="seek-yard" aria-label="躲貓貓遊樂園"><div class="seek-sky" aria-hidden="true">☀️ ☁️ 🦋</div><div class="seek-spots">'+places.map(([icon,name],i)=>
-   '<button class="seek-spot" data-spot="'+i+'" aria-label="找找'+name+'後面">'+earPicture(deck[i],'seek-clue')+'<span class="seek-cover" aria-hidden="true">'+icon+'</span><span class="seek-hand" aria-hidden="true">👆</span></button>').join('')+'</div></main>'
+   '<button class="seek-spot" data-spot="'+i+'" aria-label="找找'+name+'後面">'+earPicture(deck[i],'seek-clue')+
+   '<span class="seek-cover" aria-hidden="true">'+icon+'</span><span class="seek-reveal" aria-hidden="true">'+(friends[deck[i]]?.[0]||'🦋')+'</span>'+
+   '<span class="seek-found" aria-hidden="true">'+(deck[i]<0?'✨':'💛')+'</span><span class="seek-hand" aria-hidden="true">👆</span></button>').join('')+'</div></main>'
   +'<footer class="seek-footer"><button id="seek-hint" aria-label="給我一個提示">👂 ✨</button><button id="seek-again" aria-label="再玩一次" hidden>🙈 🔄</button></footer><div class="seek-status" role="status" aria-live="polite"></div></section>';
  owner=sh.app.querySelector('.seek-screen');const screen=owner;
  const live=()=>owner===screen&&screen.isConnected;
@@ -82,8 +84,8 @@ function start(reset=false,onBack){
   }
   clearHint();
   opened.add(i);b.classList.add('seek-open');
-  b.innerHTML='<span class="seek-hideout" aria-hidden="true">'+places[i][0]+'</span><span class="seek-reveal" aria-hidden="true">'+(f<0?'🦋':friends[f][0])+'</span><span class="seek-found" aria-hidden="true">'+(f<0?'✨':'💛')+'</span>';
-  b.setAttribute('aria-label',f<0?'發現小蝴蝶':'找到'+friends[f][1]);if(!restoring)audio.play(f<0?'tap':'hit');
+  b.setAttribute('aria-label',f<0?'發現小蝴蝶':'找到'+friends[f][1]);
+  if(!restoring){b.classList.add('seek-new');audio.play(f<0?'tap':'hit')}
   if(f>=0){const badge=screen.querySelector('[data-friend="'+f+'"]');badge.classList.add('found');badge.querySelector('small').textContent='✓';badge.setAttribute('aria-label','找到'+friends[f][1])}
   markTarget();
   const done=deck.every((f,i)=>f<0||opened.has(i));

@@ -7,30 +7,33 @@
 .seek-yard{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:28px;background:linear-gradient(#bceaff 0 35%,#cdeca2 35% 100%);border:4px solid white;overflow:hidden}
 .seek-sky{font-size:28px;padding:6px 20px;display:flex;justify-content:space-between;letter-spacing:25px;flex:none}
 .seek-spots{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;padding:4px 12px 12px;flex:1;min-height:0}
-.seek-spot{position:relative;display:flex;align-items:center;justify-content:center;border:3px solid #ffffffaa;border-radius:24px;background:#ffffff40;min-width:0;min-height:0;touch-action:manipulation;box-shadow:0 5px 0 #629a5733}
-.seek-cover,.seek-reveal{font-size:clamp(54px,15vw,100px);line-height:1.15;pointer-events:none}
+.seek-spot{position:relative;isolation:isolate;overflow:hidden;border:3px solid #ffffffaa;border-radius:24px;background:#ffffff40;min-width:0;min-height:0;touch-action:manipulation;box-shadow:0 5px 0 #629a5733}
+.seek-cover,.seek-reveal{position:absolute;left:50%;translate:-50% 0;line-height:1;pointer-events:none}
+.seek-reveal,.seek-found{visibility:hidden}
+.seek-open :is(.seek-reveal,.seek-found){visibility:visible}
+.seek-open .seek-clue{visibility:hidden}
 .seek-hand,.seek-found{position:absolute;font-size:24px;right:5px;bottom:4px;pointer-events:none}
 .seek-hand{visibility:hidden}
 .seek-peek .seek-hand{visibility:visible}
-.seek-open{background:#fff8cf}.seek-reveal{animation:seek-pop .35s ease-out}.seek-peek{outline:5px solid #ffbd44;outline-offset:-5px}.seek-peek .seek-cover{animation:seek-wiggle .7s ease-in-out 3}
+.seek-new .seek-reveal{animation:seek-pop .42s ease-out both}.seek-peek{outline:5px solid #ffbd44;outline-offset:-5px}.seek-peek .seek-cover{animation:seek-wiggle .7s ease-in-out 3}
 .seek-footer{display:flex;justify-content:center;flex:none;min-height:60px}.seek-footer button{font-size:30px;min-width:130px;border:3px solid white;border-radius:24px;background:#ffe6a1;padding:6px 20px;touch-action:manipulation}.seek-footer button[hidden]{display:none}
 .seek-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .seek-complete .seek-friends{background:#fff7d6;border-radius:20px}
 .home .kid-favorites{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.home .kid-favorites .game-launch{min-height:125px;display:flex;flex-direction:column;justify-content:center}.home .kid-favorites .game-launch-icon{font-size:52px}.home .kid-favorites .game-launch-label{font-size:16px}
 .kid-more{background:#ffffffbf;border-radius:16px;padding:0 10px;margin-top:8px}.kid-more summary{padding:12px;font-size:14px;min-height:44px}.kid-more[open]{max-height:45vh;overflow:auto;touch-action:pan-y}.kid-more .game-launch-grid{padding-bottom:10px}
 @keyframes seek-pop{
-  from{opacity:0;transform:translateY(22%) scale(.84)}
-  to{opacity:1;transform:translateY(0) scale(1)}
+  from{opacity:.2;transform:translateY(72%) scale(.82)}
+  70%{transform:translateY(-6%)}
 }
 @keyframes seek-wiggle{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 @media(max-height:600px){.seek-friends>span{font-size:32px}.seek-sky{font-size:22px;padding:0 14px}.seek-footer{min-height:50px}.seek-footer button{font-size:26px}.home .kid-favorites .game-launch{min-height:105px}}
-@media(orientation:landscape) and (max-height:500px){.seek-spots{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}.seek-cover,.seek-reveal{font-size:65px}.seek-friends{position:absolute;top:8px;left:50%;transform:translateX(-50%);pointer-events:none}.seek-screen>.bar .chip{visibility:hidden}.seek-sky{font-size:18px}.seek-footer{min-height:44px}.seek-footer button{font-size:24px;padding:2px 20px}}
-@media(prefers-reduced-motion:reduce){.seek-reveal,.seek-peek .seek-cover{animation:none}}
+@media(orientation:landscape) and (max-height:500px){.seek-spots{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}.seek-friends{position:absolute;top:8px;left:50%;transform:translateX(-50%);pointer-events:none}.seek-screen>.bar .chip{visibility:hidden}.seek-sky{font-size:18px}.seek-footer{min-height:44px}.seek-footer button{font-size:24px;padding:2px 20px}}
+@media(prefers-reduced-motion:reduce){.seek-new .seek-reveal,.seek-peek .seek-cover{animation:none}}
 
 /* Use the same silhouettes for the reference and the hidden animals. */
-.seek-spot{--cover-size:clamp(54px,15vw,100px)}
+.seek-spot{--cover-size:clamp(54px,15vw,100px);--seek-floor:10%}
 .seek-ears{position:absolute;width:65px;pointer-events:none}
-.seek-clue{left:50%;top:50%;transform:translate(-50%,-50%);height:var(--cover-size);--ear-base:75%;--cat-base:95%}
+.seek-clue{left:50%;bottom:var(--seek-floor);translate:-50% 0;height:var(--cover-size);--ear-base:75%;--cat-base:95%}
 .seek-ear-example{right:1px;top:50%;height:36px;transform:translateY(-50%) scale(.54);transform-origin:right center;visibility:hidden;--ear-base:0px;--cat-base:0px}
 .seek-ears i{position:absolute;bottom:var(--ear-base);width:17px;height:35px;border-radius:60% 60% 30% 30%;background:#edb4c5;border:4px solid #fff4ef;transform:rotate(-12deg);left:10px}
 .seek-ears i+i{left:auto;right:10px;transform:rotate(12deg)}
@@ -40,7 +43,9 @@
 .seek-ears.ears-2 i+i{left:auto;right:4px;transform:rotate(-20deg);box-shadow:inset -4px 1px #a97452}
 .seek-clue.ears-2{--ear-base:36%;width:calc(var(--cover-size) * 1.18);z-index:2}
 .seek-ears.ears--1{display:none}
-.seek-cover{position:relative;z-index:1}
+.seek-cover{bottom:var(--seek-floor);z-index:1;font-size:var(--cover-size)}
+.seek-reveal{bottom:calc(var(--seek-floor) + var(--cover-size)*.7);z-index:0;font-size:calc(var(--cover-size)*.9)}
+.seek-found,.seek-hand{z-index:3}
 .seek-friends>span{border:3px solid transparent;border-radius:18px;padding:0 4px}
 .seek-friends .seek-target{filter:none;border-color:#d28c24;background:#fff6be;box-shadow:0 0 0 3px #fff}
 .seek-target .seek-ear-example{visibility:visible}
@@ -48,17 +53,7 @@
 .seek-target small{visibility:hidden}
 .seek-compare .seek-target .seek-ear-example{transform:translateY(-50%) scale(.68);filter:drop-shadow(0 0 4px #af6519)}
 .seek-compare .seek-clue{filter:drop-shadow(0 0 4px #875322)}
-@media(orientation:landscape) and (max-height:500px){.seek-spot{--cover-size:65px}}
-
-/* Leave the hiding place beside its newly revealed animal. */
-.seek-hideout {
-  position: absolute;
-  left: 8%;
-  bottom: 8%;
-  font-size: calc(var(--cover-size) * .44);
-  line-height: 1;
-  pointer-events: none;
-}
+@media(orientation:landscape) and (max-height:500px){.seek-spot{--cover-size:clamp(48px,20dvh,65px)}}
 .seek-yard {
   background: radial-gradient(ellipse at 14% 66%, #c5e5b7 0 28%, transparent 29%),
     radial-gradient(ellipse at 90% 67%, #bcdfab 0 26%, transparent 27%),
@@ -66,7 +61,6 @@
 }
 .seek-spots { gap: 9px; }
 .seek-spot { background: #eff9dfad; border-color: #fffff0; box-shadow: 0 4px 0 #87ae78; }
-.seek-cover, .seek-reveal { font-size: var(--cover-size); }
 .seek-open { background: #fff5cb; box-shadow: 0 4px 0 #d8b66c; }
 .seek-screen .seek-cue { background: #fff5d3; }
 @media (orientation: portrait) {

@@ -29,6 +29,7 @@ const complete=restore([0,2,3]);
 assert.equal(complete.said.length,1,'restoration speaks once, not every old discovery');
 assert(complete.said[0].includes('猴子和轉圈圈'),'completed resume identifies the picture replay control');
 assert.deepEqual(complete.effects,[],'restoring completion does not replay celebration sounds');
+assert(complete.spots.every(spot=>!spot.classList.contains('seek-new')),'restored friends are already visible without replaying the reveal animation');
 assert.equal(complete.node('#seek-again').hidden,false);
 assert.deepEqual(targets(complete),[false,false,false],'completed rounds have no active ear reference');
 const partial=restore([2]);assert.equal(partial.said.length,1);assert(partial.said[0].includes('小貓咪')&&partial.said[0].includes('尖耳朵'),'partial resume points to the next animal and matching ears');
@@ -45,6 +46,7 @@ assert.deepEqual(targets(free),[true,false,false]);
 free.node('#seek-hint').onclick();
 assert.deepEqual(free.spots.map(spot=>spot.classList.contains('seek-peek')),[false,false,true,false],'help highlights only the rabbit hiding place');
 free.spots[3].onclick(); // Cat before the requested rabbit still counts.
+assert(free.spots[3].classList.contains('seek-new'),'the newly found friend starts the reveal animation');
 assert(!free.spots.some(spot=>spot.classList.contains('seek-peek')),'finding a different friend clears the previous pointing hand');
 assert(free.said.at(-1).includes('小兔子')&&free.said.at(-1).includes('長耳朵'));
 assert.deepEqual(targets(free),[true,false,false],'an early cat discovery leaves the rabbit reference visible');
