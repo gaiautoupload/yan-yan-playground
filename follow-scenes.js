@@ -12,7 +12,7 @@ const scenes={
  picnic:{
   title:'一起去野餐',icon:'🧺',finish:'野餐準備好了！',
   objects:[['berry','🍓','草莓'],['sandwich','🥪','三明治'],['plate','🍽️','野餐盤']],
-  steps:[['berry','拿一顆草莓。'],['plate','點盤子，把草莓放下。'],['sandwich','拿一塊三明治。'],['plate','把三明治也放進盤子。']]
+  steps:[['berry','拿一顆草莓。'],['plate','把草莓拖到盤子上。'],['sandwich','拿一塊三明治。'],['plate','把三明治拖到盤子上。']]
  },
  lantern:{
   title:'點亮小燈籠',icon:'🏮',finish:'小花園都亮起來了！',
@@ -26,12 +26,17 @@ function start(kind,onBack){
  if(!scene)return;
  window.YanSpeech?.cancel();audio.unlock();
  let step=0,heldFood='',servedFood=[];
+ const picnic=kind==='picnic';
  sh.app.innerHTML=`<section class="screen follow-scene" data-scene="${kind}">
   <header class="bar"><button id="scene-back" class="iconbtn" aria-label="返回遊戲圖書館">‹</button><span class="chip">${scene.icon} ${scene.title}</span><button id="scene-speak" class="iconbtn" aria-label="再聽這一步">🔊</button></header>
   <div class="follow-cue" role="status"><span class="follow-picture" aria-hidden="true"></span><strong></strong></div>
   <div class="scene-yard" aria-label="${scene.title}遊戲區">
-   <div class="scene-picture" aria-hidden="true"></div>
-   <div class="scene-actions">${scene.objects.map(([key,icon,label])=>`<button data-object="${key}" aria-label="${label}"><span aria-hidden="true">${icon}</span></button>`).join('')}</div>
+   ${picnic?`<div class="picnic-mat">
+    <div class="picnic-basket" aria-hidden="true"><span>🧺</span><span class="picnic-held" hidden></span></div>
+    <button data-object="plate" aria-label="野餐盤"><span class="picnic-dish" aria-hidden="true"><span class="picnic-served"></span></span></button>
+    <span class="picnic-arrow" aria-hidden="true" hidden>➜</span><span class="picnic-drag" aria-hidden="true" hidden></span>
+   </div>`:'<div class="scene-picture" aria-hidden="true"></div>'}
+   <div class="scene-actions">${scene.objects.filter(([key])=>!picnic||key!=='plate').map(([key,icon,label])=>`<button data-object="${key}" aria-label="${label}"><span aria-hidden="true">${icon}</span></button>`).join('')}</div>
   </div>
   <footer class="scene-footer"><div class="scene-progress" aria-label="遊戲進度"></div><button id="scene-again" aria-label="再玩一次" hidden>↻</button></footer>
  </section>`;
@@ -43,6 +48,55 @@ function start(kind,onBack){
  const buttons=[...screen.querySelectorAll('[data-object]')];
  const objects=Object.fromEntries(scene.objects.map(([key,icon])=>[key,icon]));
  const speak=()=>{if(screen.isConnected)sh.say(cue.textContent)};
+ const plate=screen.querySelector('[data-object=plate]');
+ const carried=screen.querySelector('.picnic-held');
+ const arrow=screen.querySelector('.picnic-arrow');
+ const dragFood=screen.querySelector('.picnic-drag');
+ const listeners=new AbortController();
+ let dragPointer=null;
+
+ function cancelDrag(){
+  if(dragPointer===null)return;
+  const pointer=dragPointer;
+  dragPointer=null;
+  if(carried.hasPointerCapture(pointer))carried.releasePointerCapture(pointer);
+  dragFood.hidden=true;
+  carried.classList.remove('picnic-lifted');
+  plate.classList.remove('picnic-ready');
+ }
+
+ function atPlate(event){
+  const {left,right,top,bottom}=plate.getBoundingClientRect();
+  const margin=8;
+  return event.clientX>=left-margin&&event.clientX<=right+margin&&event.clientY>=top-margin&&event.clientY<=bottom+margin;
+ }
+
+ if(picnic){
+  const followPointer=event=>{
+   dragFood.style.left=`${event.clientX}px`;
+   dragFood.style.top=`${event.clientY}px`;
+   plate.classList.toggle('picnic-ready',atPlate(event));
+  };
+  carried.onpointerdown=event=>{
+   if(dragPointer!==null||!heldFood||event.button!==0)return;
+   carried.setPointerCapture(event.pointerId);
+   dragPointer=event.pointerId;
+   dragFood.textContent=objects[heldFood];dragFood.hidden=false;
+   carried.classList.add('picnic-lifted');
+   followPointer(event);
+  };
+  carried.onpointermove=event=>{if(event.pointerId===dragPointer)followPointer(event)};
+  carried.onpointerup=event=>{
+   if(event.pointerId!==dragPointer)return;
+   const reachedPlate=atPlate(event);
+   cancelDrag();
+   if(reachedPlate)advance('plate');
+  };
+  carried.onpointercancel=carried.onlostpointercapture=event=>{if(event.pointerId===dragPointer)cancelDrag()};
+  window.addEventListener('resize',cancelDrag,{signal:listeners.signal});
+  window.addEventListener('blur',cancelDrag,{signal:listeners.signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()},{signal:listeners.signal});
+ }
 
  function paint(){
   const [target,line]=scene.steps[step]||[];
@@ -58,23 +112,23 @@ function start(kind,onBack){
    button.disabled=done;
   });
   if(kind==='garden')picture.textContent=scene.steps[step-1]?.[2]||'';
-  if(kind==='picnic'){
-   picture.textContent=heldFood?`🤲 ${objects[heldFood]}`:'🧺';
-   screen.querySelector('[data-object=plate] span').textContent=servedFood.join(' ')||objects.plate;
+  if(picnic){
+   carried.hidden=arrow.hidden=!heldFood;
+   carried.textContent=objects[heldFood]||'';
+   plate.querySelector('.picnic-served').textContent=servedFood.join(' ');
   }
   progress.setAttribute('aria-label',`完成 ${step} 個動作，共 ${scene.steps.length} 個`);
   progress.innerHTML=scene.steps.map((_,i)=>`<span aria-hidden="true">${i<step?'★':'○'}</span>`).join('');
   again.hidden=!done;
  }
- buttons.forEach(button=>button.onclick=()=>{
-  const key=button.dataset.object;
+ function advance(key){
   const target=scene.steps[step]?.[0];
-  if(!screen.isConnected||!target)return;
+  if(!screen.isConnected||!target||dragPointer!==null)return;
   if(key!==target){
    if(kind==='lantern')buttons.find(item=>item.dataset.object===target).classList.add('scene-next');
    return;
   }
-  if(kind==='picnic'){
+  if(picnic){
    if(key==='plate'){servedFood.push(objects[heldFood]);heldFood=''}
    else heldFood=key;
   }
@@ -82,10 +136,12 @@ function start(kind,onBack){
   paint();
   audio.play('pop');
   speak();
- });
- screen.querySelector('#scene-back').onclick=()=>{window.YanSpeech?.cancel();onBack()};
+ }
+ buttons.forEach(button=>button.onclick=()=>advance(button.dataset.object));
+ const leave=()=>{cancelDrag();listeners.abort();window.YanSpeech?.cancel()};
+ screen.querySelector('#scene-back').onclick=()=>{leave();onBack()};
  screen.querySelector('#scene-speak').onclick=speak;
- again.onclick=()=>start(kind,onBack);
+ again.onclick=()=>{leave();start(kind,onBack)};
  paint();speak();
 }
 
