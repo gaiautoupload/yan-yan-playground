@@ -33,6 +33,7 @@ function start(onBack,restart=false){
  const done=new Set(saved?.done);
  let doing=saved?.doing??false;
  let foodChosen=saved?.foodChosen??false;
+ let reactionText='',reactionTimer=null;
  const choosingFood=()=>guided&&doing&&activity==='feed'&&!foodChosen;
  const suggested=()=>Object.keys(activities).find(key=>!done.has(key));
  const save=()=>{
@@ -91,12 +92,13 @@ function start(onBack,restart=false){
  function guideCue(speak=true){
   const next=suggested();
   const item=activities[doing?activity:next];
+  screen.classList.toggle('pretend-reaction',!!reactionText);
   screen.classList.toggle('pretend-doing',doing);
   screen.classList.toggle('pretend-choose-food',choosingFood());
   baby.setAttribute('aria-disabled',String(!doing||choosingFood()));
   screen.querySelectorAll('[data-activity]').forEach(b=>{
    const complete=done.has(b.dataset.activity);
-   b.classList.toggle('care-next',!doing&&b.dataset.activity===next);
+   b.classList.toggle('care-next',!reactionText&&!doing&&b.dataset.activity===next);
    b.classList.toggle('care-done',complete);
    b.setAttribute('aria-label',activities[b.dataset.activity].label+(complete?'，已完成':''));
    b.setAttribute('aria-pressed',String(doing&&b.dataset.activity===activity));
@@ -109,16 +111,33 @@ function start(onBack,restart=false){
    line=choosingFood()?'挑一樣食物。':`把${foodNames[food]}送到小兔嘴邊。`;
    if(choosingFood())pictures.feed='🍌 🍓 🥣';
   }
-  screen.querySelector('.follow-picture').textContent=release?'🖐️ ↑ ✓':doing?pictures[activity]:item?.icon||'💛';
-  screen.querySelector('.follow-cue strong').textContent=line;
-  screen.querySelector('#pretend-again').hidden=doing||!!next;
-  return tell(line,speak);
+  const picture=release?'🖐️ ↑ ✓':doing?pictures[activity]:item?.icon||'💛';
+  screen.querySelector('.follow-picture').textContent=reactionText?activities[activity].icon+' ✓':picture;
+  const message=reactionText||line;
+  screen.querySelector('.follow-cue strong').textContent=message;
+  screen.querySelector('#pretend-again').hidden=!!reactionText||doing||!!next;
+  return tell(message,speak);
+ }
+ function cancelReaction(){
+  clearTimeout(reactionTimer);
+  reactionTimer=null;
+  reactionText='';
+ }
+ function finishReaction(){
+  cancelReaction();
+  if(live())guideCue(!document.hidden);
  }
  function feedback(text,complete=true){
   if(guided&&complete){done.add(activity);doing=false}
   save();
   if(!guided)tell(text);
-  else if(complete)guideCue();
+  else if(complete){
+   window.YanSpeech?.cancel();
+   cancelReaction();
+   reactionText=text;
+   guideCue(false);
+   reactionTimer=setTimeout(finishReaction,850);
+  }
  }
  let completedStrokeDistance=0;
  let drag=null,wash=null,hugging=null,blanketDrag=null,suppressBabyClick=false;const listeners=new AbortController();
@@ -186,10 +205,11 @@ function start(onBack,restart=false){
   if(blanketDrag){suppressBabyClick=true;endBlanketDrag()}
   const old=drag;drag=null;screen.querySelector('.pretend-drag-food')?.remove();baby.classList.remove('pretend-drop-ready');if(old&&old.button.hasPointerCapture(old.id))old.button.releasePointerCapture(old.id)
  }
- cleanup=()=>{cancelDrag();listeners.abort()};
+ cleanup=()=>{cancelReaction();cancelDrag();listeners.abort()};
  const prompts={feed:'把食物送到小兔嘴邊。也可以點小兔餵一口。',bath:'洗澡囉！在泡泡上搓搓，也可以點一下。',hug:'按住娃娃，抱緊緊！放開再抱一次。',sleep:'把被子拉向娃娃，或點一下，陪他睡覺。'};
  screen.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>{
   if(!live())return;
+  cancelReaction();
   cancelDrag();
   const previouslyDoing=doing;
   doing=guided;
@@ -362,6 +382,7 @@ function start(onBack,restart=false){
  back.onclick=()=>{stop();if(guided)onBack();else if(hub)hub.returnFromPlay();else sh.renderHome()};
  const prompt=()=>activity==='sleep'&&sleeping?'娃娃睡著了。點點娃娃，就可以叫他起床。':activity==='bath'&&washed?'娃娃洗乾淨了！再點娃娃，可以玩泡泡。':activity==='feed'&&fed?'好好吃！可以換一種食物，再餵一口。':prompts[activity];
  screen.querySelector('#pretend-voice').onclick=()=>{
+  if(reactionText){finishReaction();return}
   const release=releaseCue();
   const spoken=guided?guideCue():tell(release||prompt());
   if(release&&spoken)releaseSpeechId=window.YanSpeech?.id??null;

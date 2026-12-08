@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function fixture(){
- let screen,ghost=null;const spoken=[],cancelled=[];
+ let screen,ghost=null,nextTimer=0;const spoken=[],cancelled=[],timers=new Map();
  function node(){const attrs={},classes=new Set(),captured=new Set();return {querySelectorAll:()=>[],contains(target){return target===this},dataset:{},style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},isConnected:true,textContent:'',hidden:false,offsetWidth:10,
   classList:{add:(...a)=>a.forEach(x=>classes.add(x)),remove:(...a)=>a.forEach(x=>classes.delete(x)),contains:c=>classes.has(c),toggle:(c,v)=>v?classes.add(c):classes.delete(c)},
   setAttribute:(k,v)=>attrs[k]=v,getAttribute:k=>attrs[k],click(){this.onclick?.()},
@@ -14,11 +14,14 @@ function fixture(){
  const listeners={};const document={hidden:false,createElement:node,addEventListener:(name,fn)=>listeners[name]=fn};
  const voice={id:0,cancel(){},cancelIf(id){if(id===this.id)cancelled.push(id)}};
  const window={addEventListener:(name,fn)=>listeners[name]=fn,YanSpeech:voice,YanClassicAudio:{unlock(){},play(){}},YanClassicShared:{state:{},persist(){},app:{querySelector:()=>screen},say(t){voice.id++;return spoken.push(t)},renderHome(){screen.isConnected=false}}};
- vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../pretend-play.js'),'utf8'),{window,document,AbortController});
+ vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../pretend-play.js'),'utf8'),{
+  window,document,AbortController,setTimeout(fn){timers.set(++nextTimer,fn);return nextTimer},clearTimeout(id){timers.delete(id)}
+ });
  window.YanPretendPlay.start();modes[0].click();
  const event=(x,y,id=1)=>({clientX:x,clientY:y,pointerId:id,button:0,preventDefault(){}});
  const begin=()=>{food[1].onpointerdown(event(10,10));food[1].onpointermove(event(140,140))};
- return {food,modes,baby,effect,status,screen,window,document,listeners,event,begin,ghost:()=>ghost,spoken,cancelled,map};
+ const runTimers=()=>{for(const [id,fn] of timers){timers.delete(id);fn()}};
+ return {food,modes,baby,effect,status,screen,window,document,listeners,event,begin,ghost:()=>ghost,spoken,cancelled,map,runTimers};
 }
 for(const cancel of ['pointercancel','lostpointercapture','blur','visibilitychange','mode','stop']){
  const f=fixture();f.begin();assert(f.ghost(),'drag image appears');
@@ -360,6 +363,9 @@ assert(!guided.modes[3].classList.contains('care-done'));
 beginTuck();
 guided.baby.onpointerup(guided.event(140,150));
 assert(guided.modes[3].classList.contains('care-done'),'putting the doll to bed first is supported');
+assert.equal(guided.map['.follow-cue strong'].textContent,'被子蓋好了，晚安。');
+assert(!guided.modes[0].classList.contains('care-next'),'the next activity waits while the bunny reacts');
+guided.runTimers();
 assert.equal(guided.spoken.at(-1),'點點小碗。');
 guided.baby.click();
 assert(guided.screen.classList.contains('is-asleep'),'extra tap during the next prompt does not undo the completed step');
@@ -411,6 +417,7 @@ beginGuidedScrub();
 guided.baby.onpointerup(guided.event(194,150));
 assert(guided.modes[1].classList.contains('care-done'),'release finishes the bath');
 guided.modes[2].click();
+guided.runTimers();
 const hugCue=()=>guided.map['.follow-cue strong'].textContent;
 guided.baby.getBoundingClientRect=()=>({left:80,right:220,top:80,bottom:220});
 guided.baby.onpointerdown(guided.event(82,150));
@@ -429,6 +436,11 @@ assert.equal(hugCue(),'按住小兔抱抱。');
 guided.baby.onpointermove(guided.event(150,150));
 assert.equal(hugCue(),'小兔抱住了，放開手。','the same hug can resume on reentry');
 guided.baby.onpointerup(guided.event(150,150));
+assert.equal(hugCue(),'抱緊緊！小兔好開心。');
+const beforeExit=guided.spoken.length;
+guided.map['#pretend-home'].click();
+guided.runTimers();
+assert.equal(guided.spoken.length,beforeExit,'leaving during the bunny reaction cancels the next hint');
 reopenGuide();
 assert.equal(guided.spoken.at(-1),'小兔好開心，謝謝你！','completed guides resume on their completion cue');
 guided.map['#pretend-again'].click();
