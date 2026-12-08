@@ -299,6 +299,7 @@
 }
 .picnic-basket { font-size: clamp(56px, 20vmin, 112px); }
 .picnic-dish {
+  position: relative;
   display: grid;
   place-items: center;
   width: min(93%, 175px);
@@ -309,23 +310,27 @@
   box-shadow: inset 0 0 0 2px white, 0 5px 0 #a66a7145;
 }
 .picnic-served { font-size: clamp(18px, 7vmin, 38px); }
-.picnic-mat [data-object=plate].scene-next { outline: 3px dashed #98592d; outline-offset: -5px; }
-.picnic-mat [data-object=plate].picnic-ready { outline: 4px solid #276749; }
+.picnic-mat .scene-next .picnic-dish {
+  outline: 3px dashed #98592d;
+  outline-offset: 2px;
+}
+.picnic-mat .picnic-ready .picnic-dish { outline: 4px solid #276749; }
 .picnic-ready .picnic-dish { border-color: #a4dfb7; box-shadow: 0 0 0 4px #fff8cf; }
-.picnic-ready::after {
-  content: '✓' / '';
+.picnic-check {
+  display: none;
   position: absolute;
-  top: 3px;
-  right: 3px;
+  top: -6px;
+  right: -5px;
   width: 30px;
   height: 30px;
-  display: grid;
   place-items: center;
   color: white;
   border-radius: 50%;
   background: #276749;
   font-weight: 900;
+  pointer-events: none;
 }
+.picnic-ready .picnic-check { display: grid; }
 .picnic-held, .picnic-drag {
   line-height: 1;
   font-size: clamp(34px, 14vmin, 72px);
@@ -338,14 +343,15 @@
   height: 1.35em;
   display: grid;
   place-items: center;
-  border: 2px solid white;
+  border: 3px solid white;
+  outline: 2px solid #a56842;
   border-radius: 24px;
   background: #fffae5;
   box-shadow: 0 4px 0 #bb875765;
   cursor: grab;
   touch-action: none;
 }
-.picnic-lifted { opacity: .35; }
+.picnic-lifted { opacity: .35; cursor: grabbing; }
 .picnic-drag { position: fixed; z-index: 2; transform: translate(-50%,-50%); pointer-events: none; }
 .picnic-arrow {
   position: absolute;
@@ -359,6 +365,7 @@
   pointer-events: none;
 }
 .picnic-mat [hidden] { display: none; }
+[data-scene=picnic] .follow-picture { white-space: nowrap; font-size: clamp(21px, 7vmin, 34px); }
 [data-scene=picnic] .scene-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .scene-actions {
   display: grid;

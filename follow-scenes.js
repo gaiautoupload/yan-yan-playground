@@ -42,7 +42,7 @@ function start(kind,onBack){
   <div class="scene-yard" aria-label="${scene.title}遊戲區">
    ${picnic?`<div class="picnic-mat">
     <div class="picnic-basket" aria-hidden="true"><span>🧺</span><span class="picnic-held" hidden></span></div>
-    <button data-object="plate" aria-label="野餐盤"><span class="picnic-dish" aria-hidden="true"><span class="picnic-served"></span></span></button>
+    <button data-object="plate" aria-label="野餐盤"><span class="picnic-dish" aria-hidden="true"><span class="picnic-served"></span><span class="picnic-check">✓</span></span></button>
     <span class="picnic-arrow" aria-hidden="true" hidden>➜</span><span class="picnic-drag" aria-hidden="true" hidden></span>
    </div>`:''}
    ${scene.growth?`<div class="garden-plot" role="img">
@@ -63,6 +63,7 @@ function start(kind,onBack){
  </section>`;
  const screen=sh.app.querySelector('.follow-scene');
  const cue=screen.querySelector('.follow-cue strong');
+ const cuePicture=screen.querySelector('.follow-picture');
  const plot=screen.querySelector('.garden-plot');
  const pond=screen.querySelector('.sail-pond');
  const progress=screen.querySelector('.scene-progress');
@@ -71,6 +72,7 @@ function start(kind,onBack){
  const objects=Object.fromEntries(scene.objects.map(([key,icon])=>[key,icon]));
  const speak=()=>{if(screen.isConnected)sh.say(cue.textContent)};
  const plate=screen.querySelector('[data-object=plate]');
+ const dish=plate?.querySelector('.picnic-dish');
  const carried=screen.querySelector('.picnic-held');
  const arrow=screen.querySelector('.picnic-arrow');
  const dragFood=screen.querySelector('.picnic-drag');
@@ -127,9 +129,9 @@ function start(kind,onBack){
  }
 
  function atPlate(event){
-  const {left,right,top,bottom}=plate.getBoundingClientRect();
-  const margin=8;
-  return event.clientX>=left-margin&&event.clientX<=right+margin&&event.clientY>=top-margin&&event.clientY<=bottom+margin;
+  const {left,top,width,height}=dish.getBoundingClientRect();
+  const dx=event.clientX-(left+width/2),dy=event.clientY-(top+height/2);
+  return Math.hypot(dx,dy)<=width/2+10;
  }
 
  if(picnic){
@@ -146,14 +148,18 @@ function start(kind,onBack){
    carried.classList.add('picnic-lifted');
    followPointer(event);
   };
-  carried.onpointermove=event=>{if(event.pointerId===dragPointer)followPointer(event)};
-  carried.onpointerup=event=>{
+  window.addEventListener('pointermove',event=>{
+   if(event.pointerId===dragPointer)followPointer(event);
+  },{signal:listeners.signal});
+  window.addEventListener('pointerup',event=>{
    if(event.pointerId!==dragPointer)return;
    const reachedPlate=atPlate(event);
    cancelDrag();
    if(reachedPlate)advance('plate');
-  };
-  carried.onpointercancel=carried.onlostpointercapture=event=>{if(event.pointerId===dragPointer)cancelDrag()};
+  },{signal:listeners.signal});
+  const cancelPointer=event=>{if(event.pointerId===dragPointer)cancelDrag()};
+  carried.onlostpointercapture=cancelPointer;
+  window.addEventListener('pointercancel',cancelPointer,{signal:listeners.signal});
   window.addEventListener('resize',cancelDrag,{signal:listeners.signal});
   window.addEventListener('blur',cancelDrag,{signal:listeners.signal});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()},{signal:listeners.signal});
@@ -163,7 +169,7 @@ function start(kind,onBack){
   const [target,line]=scene.steps[step]||[];
   const done=step===scene.steps.length;
   cue.textContent=line||scene.finish;
-  screen.querySelector('.follow-picture').textContent=objects[target]||'✨';
+  cuePicture.textContent=picnic&&target==='plate'?`${objects[heldFood]} → ${objects.plate}`:objects[target]||'✨';
   screen.classList.toggle('scene-complete',done);
   if(lantern){
    screen.dataset.lit=step;
