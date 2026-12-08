@@ -35,6 +35,12 @@ const scenes={
   title:'陪小熊過河',icon:'🐻',finish:'小熊過河了！',
   objects:[['near','🪨','放下第一塊石頭'],['far','🪨','放下第二塊石頭'],['bear','🐻','讓小熊過河']],
   steps:[['near','點水裡的圈圈，放一塊石頭。'],['far','點另一個圈圈，再放一塊。'],['bear','點小熊，讓牠走過去。']]
+ },
+ nest:{
+  title:'幫小鳥搭鳥巢',icon:'🪹',finish:'小鳥回家了！',
+  objects:[['leaf','🍃','葉子'],['bird','🐦','小鳥'],['twigs','🪵','樹枝']],
+  steps:[['twigs','點樹枝，搭個鳥巢。'],['leaf','點葉子，鋪在鳥巢裡。'],['bird','點小鳥，請牠回家。']],
+  stages:['樹上有空位','樹枝搭成鳥巢','鳥巢鋪好了葉子','小鳥坐在鳥巢裡']
  }
 };
 
@@ -48,6 +54,7 @@ function start(kind,onBack){
  const sailing=kind==='sail';
  const post=kind==='post';
  const brook=kind==='brook';
+ const nest=kind==='nest';
  const neighbors={heart:'🐰',moon:'🐱',star:'🐶'};
  sh.app.innerHTML=`<section class="screen follow-scene" data-scene="${kind}">
   <header class="bar"><button id="scene-back" class="iconbtn" aria-label="返回遊戲圖書館">‹</button><span class="chip">${scene.icon} ${scene.title}</span><button id="scene-speak" class="iconbtn" aria-label="再聽這一步">🔊</button></header>
@@ -71,6 +78,11 @@ function start(kind,onBack){
     <span class="sail-arrival" aria-hidden="true">✨</span>
    </div>`:''}
    ${post?'<div class="post-envelope" aria-hidden="true"><span></span></div>':''}
+   ${nest?`<div class="nest-canopy" role="img">
+    <span class="nest-branch" aria-hidden="true"></span><span class="nest-bowl" aria-hidden="true">🪹</span>
+    <span class="nest-leaves" aria-hidden="true">🍃</span><span class="nest-bird" aria-hidden="true">🐦</span>
+    <span class="nest-heart" aria-hidden="true">💛</span>
+   </div>`:''}
    <div class="scene-actions">${scene.objects.filter(([key])=>!picnic||key!=='plate').map(([key,icon,label])=>`<button data-object="${key}" aria-label="${label}">${post?`<span class="post-friend" aria-hidden="true">${neighbors[key]}</span>`:''}<span class="scene-object-icon" aria-hidden="true">${key==='wind'?'<span class="sail-pinwheel">✦</span><span class="sail-check">✓</span>':icon}</span>${post?'<span class="post-delivered" aria-hidden="true">✓</span>':''}</button>`).join('')}</div>
   </div>
   <footer class="scene-footer"><div class="scene-progress" aria-label="遊戲進度"></div><button id="scene-again" aria-label="再玩一次" hidden>↻</button></footer>
@@ -80,6 +92,7 @@ function start(kind,onBack){
  const cuePicture=screen.querySelector('.follow-picture');
  const plot=screen.querySelector('.garden-plot');
  const pond=screen.querySelector('.sail-pond');
+ const canopy=screen.querySelector('.nest-canopy');
  const progress=screen.querySelector('.scene-progress');
  const again=screen.querySelector('#scene-again');
  const buttons=[...screen.querySelectorAll('[data-object]')];
@@ -94,6 +107,7 @@ function start(kind,onBack){
  let dragPointer=null;
  const wind=screen.querySelector('[data-object=wind]');
  let windPointer=null,windTimer=null,windReady=false;
+ let nextCueTimer=null;
 
  function stopWind(){
   if(windPointer===null)return;
@@ -179,13 +193,20 @@ function start(kind,onBack){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()},{signal:listeners.signal});
  }
 
+ function showNestStage(){
+  canopy.dataset.stage=step;
+  canopy.setAttribute('aria-label',scene.stages[step]);
+ }
+
  function paint(){
   const [target,line]=scene.steps[step]||[];
   const done=step===scene.steps.length;
   cue.textContent=line||scene.finish;
   cuePicture.textContent=picnic&&target==='plate'?`${objects[heldFood]} → ${objects.plate}`:objects[target]||'✨';
+  cuePicture.classList.remove('nest-confirmed');
   if(brook&&target&&target!=='bear')cuePicture.textContent='👆 → ◯';
   screen.classList.toggle('scene-complete',done);
+  if(canopy)showNestStage();
   screen.classList.remove('post-compare');
   if(post)screen.querySelector('.post-envelope span').textContent=objects[target]||'✓';
   if(lantern){
@@ -228,7 +249,7 @@ function start(kind,onBack){
  }
  function advance(key){
   const target=scene.steps[step]?.[0];
-  if(!screen.isConnected||!target||dragPointer!==null)return;
+  if(!screen.isConnected||!target||dragPointer!==null||nextCueTimer!==null)return;
   if(key!==target){
    if(lantern){
     if(screen.classList.contains('lantern-compare'))buttons.find(item=>item.dataset.object===target).classList.add('scene-next');
@@ -246,6 +267,22 @@ function start(kind,onBack){
    else heldFood=key;
   }
   step++;
+  if(canopy){
+   showNestStage();
+   cue.textContent=step===scene.steps.length?scene.finish:'放好了！';
+   cuePicture.textContent=`${objects[key]} ✓`;
+   cuePicture.classList.add('nest-confirmed');
+   buttons.forEach(button=>button.classList.remove('scene-next'));
+   window.YanSpeech?.cancel();
+   audio.play('pop');
+   nextCueTimer=setTimeout(()=>{
+    nextCueTimer=null;
+    if(!screen.isConnected)return;
+    paint();
+    speak();
+   },550);
+   return;
+  }
   paint();
   audio.play('pop');
   speak();
@@ -253,12 +290,12 @@ function start(kind,onBack){
  buttons.forEach(button=>button.onclick=event=>{
   if(button!==wind||event.detail===0)advance(button.dataset.object);
  });
- const leave=()=>{cancelDrag();stopWind();listeners.abort();window.YanSpeech?.cancel()};
+ const leave=()=>{clearTimeout(nextCueTimer);cancelDrag();stopWind();listeners.abort();window.YanSpeech?.cancel()};
  screen.querySelector('#scene-back').onclick=()=>{leave();onBack()};
  screen.querySelector('#scene-speak').onclick=speak;
  again.onclick=()=>{leave();start(kind,onBack)};
  paint();speak();
 }
 
-window.YanFollowScenes={start};
+window.YanFollowScenes={start,supports:kind=>Object.hasOwn(scenes,kind)};
 })();
