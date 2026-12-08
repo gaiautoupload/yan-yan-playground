@@ -327,6 +327,30 @@
   --bite-outline-style: solid; --bite-outline-color: #43833c;
   background: #a76276; border-radius: 50%;
 }
+.pretend-drop-ready .plush-smile::before {
+  content: '✓' / '';
+  position: absolute;
+  bottom: 4%; left: 150%;
+  width: clamp(20px, 7vmin, 29px); aspect-ratio: 1;
+  display: grid; place-items: center;
+  border: 2px solid white; border-radius: 50%;
+  background: #e0f6ce; color: #296448;
+  font: 900 clamp(13px, 4vmin, 18px)/1 system-ui, sans-serif;
+}
+.pretend-fed .plush-head::before, .pretend-fed .plush-head::after { background: #f5a8b0; }
+.plush-head:has(.pretend-eating) .plush-smile { animation: pretend-chew .62s ease-in-out; }
+.plush-head:has(.pretend-eating)::before, .plush-head:has(.pretend-eating)::after { animation: pretend-cheeks .62s ease-in-out; }
+@keyframes pretend-chew {
+  15%, 50% { transform: scale(.92, 1.45); background: #a76276; border-radius: 50%; }
+  33%, 75% { transform: scale(1.1, .7); }
+}
+@keyframes pretend-cheeks {
+  30%, 68% { transform: scale(1.19); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plush-head:has(.pretend-eating) .plush-smile,
+  .plush-head:has(.pretend-eating)::before, .plush-head:has(.pretend-eating)::after { animation: none; }
+}
 .pretend-screen.is-asleep .plush-eye,
 .pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .plush-eye { width: 11%; height: 12%; background: transparent; border-top: .016em solid #634656; box-shadow: none; }
 .pretend-screen[data-activity=bath] .pretend-face { top: 11%; font-size: min(37cqw, 37cqh); }

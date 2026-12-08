@@ -9,7 +9,7 @@ function fixture(){
  const baby=node(),effect=node(),status=node();
  const food=['🍌','🍓','🥣'].map(x=>Object.assign(node(),{dataset:{food:x}}));
  const modes=['feed','bath','hug','sleep'].map(x=>Object.assign(node(),{dataset:{activity:x}}));
- const map={'.pretend-bed':node(),'#pretend-baby':baby,'.pretend-effect':effect,'.pretend-status':status,'.pretend-window':node(),'.pretend-hand':node(),'.pretend-face':node(),'.pretend-food':node(),'.pretend-blanket':node(),'.pretend-bite':node(),'#pretend-home':node(),'#pretend-voice':node(),'.follow-picture':node(),'.follow-cue strong':node(),'#pretend-again':node()};
+ const map={'.pretend-bed':node(),'#pretend-baby':baby,'.pretend-effect':effect,'.pretend-status':status,'.pretend-window':node(),'.pretend-hand':node(),'.pretend-face':node(),'.pretend-food':node(),'.pretend-blanket':node(),'.pretend-bite':node(),'.plush-head':node(),'#pretend-home':node(),'#pretend-voice':node(),'.follow-picture':node(),'.follow-cue strong':node(),'#pretend-again':node()};
  screen=Object.assign(node(),{querySelector:q=>q==='.pretend-drag-food'?ghost:map[q],querySelectorAll:q=>q==='[data-food]'?food:modes,appendChild:g=>{ghost=g}});
  const listeners={};const document={hidden:false,createElement:node,addEventListener:(name,fn)=>listeners[name]=fn};
  const window={addEventListener:(name,fn)=>listeners[name]=fn,YanSpeech:{cancel(){}},YanClassicAudio:{unlock(){},play(){}},YanClassicShared:{state:{},persist(){},app:{querySelector:()=>screen},say:t=>spoken.push(t),renderHome(){screen.isConnected=false}}};
@@ -31,6 +31,14 @@ const f=fixture();f.begin();f.food[1].onpointerup(f.event(140,140));f.food[1].cl
 assert.equal(f.effect.textContent,'😋');assert.equal(f.spoken.filter(s=>s.startsWith('啊嗚')).length,1,'drop feeds once');assert.equal(f.ghost(),null);
 assert.equal(f.map['.pretend-bite'].textContent,'🍓','the bite uses the food that was dropped');
 assert(f.map['.pretend-bite'].classList.contains('pretend-eating'));
+const mouthDrop=fixture();
+mouthDrop.map['.plush-head'].getBoundingClientRect=()=>({left:130,right:170,top:110,bottom:140});
+mouthDrop.begin();
+assert(mouthDrop.baby.classList.contains('pretend-drop-ready'),'the face is a forgiving feeding target');
+mouthDrop.food[1].onpointermove(mouthDrop.event(150,190));
+assert(!mouthDrop.baby.classList.contains('pretend-drop-ready'),'the body below the face does not offer a bite');
+mouthDrop.food[1].onpointerup(mouthDrop.event(150,190));
+assert(!mouthDrop.window.YanClassicShared.state.pretendSession.fed,'dropping well below the face does not feed');
 assert(f.screen.classList.contains('pretend-fed'),'successful feeding clears the food direction cue');
 f.food[0].click();
 assert(!f.screen.classList.contains('pretend-fed'),'choosing another food restores the direction cue');

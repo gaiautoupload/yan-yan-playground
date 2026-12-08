@@ -49,6 +49,7 @@ function start(onBack,restart=false){
  const live=()=>owner===screen&&screen.isConnected;
  const baby=screen.querySelector('#pretend-baby'),effect=screen.querySelector('.pretend-effect');
  const blanket=screen.querySelector('.pretend-blanket'),bite=screen.querySelector('.pretend-bite');
+ const head=screen.querySelector('.plush-head');
  const tell=text=>{if(live()){screen.querySelector('.pretend-status').textContent=text;sh.say(text)}};
  function paint(){
   baby.classList.remove('pretend-scrubbing','pretend-hugged');
@@ -153,9 +154,8 @@ function start(onBack,restart=false){
   }
   if(guided)guideCue();else tell(prompt());
  });
- function reachesBaby(event){
-  const bounds=baby.getBoundingClientRect();
-  const margin=14;
+ function reaches(event, element, margin=14){
+  const bounds=element.getBoundingClientRect();
   return event.clientX>=bounds.left-margin && event.clientX<=bounds.right+margin
    && event.clientY>=bounds.top-margin && event.clientY<=bounds.bottom+margin;
  }
@@ -170,12 +170,12 @@ function start(onBack,restart=false){
    drag.moved=true;suppressClick=true;e.preventDefault();
    let ghost=screen.querySelector('.pretend-drag-food');if(!ghost){ghost=document.createElement('span');ghost.className='pretend-drag-food';ghost.setAttribute('aria-hidden','true');ghost.textContent=b.dataset.food;screen.appendChild(ghost)}
    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
-   baby.classList.toggle('pretend-drop-ready',reachesBaby(e));
+   baby.classList.toggle('pretend-drop-ready',reaches(e,head));
   };
   b.onpointerup=e=>{
    if(!drag||drag.id!==e.pointerId||drag.button!==b)return;
    const moved=drag.moved||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>=8;
-   const hit=moved&&live()&&activity==='feed'&&reachesBaby(e);
+   const hit=moved&&live()&&activity==='feed'&&reaches(e,head);
    suppressClick=moved;
    cancelDrag();
    if(hit){food=b.dataset.food;feedDoll()}
@@ -191,7 +191,7 @@ function start(onBack,restart=false){
   if(Math.hypot(dx,event.clientY-blanketDrag.y)>=8)suppressBabyClick=true;
   const covered=Math.max(0,Math.min(1,dx/blanketDrag.distance));
   blanket.style.setProperty('--blanket-pull',String(covered));
-  const canTuck=covered===1&&reachesBaby(event);
+  const canTuck=covered===1&&reaches(event,baby);
   baby.classList.toggle('pretend-tuck-ready',canTuck);
   return canTuck;
  }
@@ -213,7 +213,7 @@ function start(onBack,restart=false){
   baby.setPointerCapture(e.pointerId);
  };
  baby.onpointermove=e=>{
-  if(hugging===e.pointerId){baby.classList.toggle('pretend-hugging',live()&&reachesBaby(e));return}
+  if(hugging===e.pointerId){baby.classList.toggle('pretend-hugging',live()&&reaches(e,baby));return}
   if(blanketDrag?.id===e.pointerId&&live()){pullBlanket(e);return}
   if(!wash||wash.id!==e.pointerId||!live()||activity!=='bath')return;
   const r=baby.getBoundingClientRect(),inside=(x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
@@ -260,7 +260,7 @@ function start(onBack,restart=false){
    return;
   }
   if(hugging===e.pointerId){
-   const hugged=live()&&reachesBaby(e);
+   const hugged=live()&&reaches(e,baby);
    hugging=null;
    suppressBabyClick=true;
    baby.classList.remove('pretend-hugging');
