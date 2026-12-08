@@ -1,6 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 function restore(opened){
- const said=[],effects=[],nodes=new Map();
+ const said=[],effects=[],nodes=new Map(),timers=new Map();
+ let nextTimer=0;
+ const document={hidden:false};
  const node=key=>{
   if(!nodes.has(key)){
    const classes=new Set(),attributes=new Map();
@@ -21,8 +23,11 @@ function restore(opened){
  };
  screen.querySelectorAll=k=>k==='[data-friend]'?friends:spots;
  const window={YanSpeech:{cancel(){}},YanClassicAudio:{unlock(){},play:x=>effects.push(x)},YanClassicShared:{state:{hideSeekSession:{version:1,deck:[2,-1,0,1],opened}},persist(){},say:x=>said.push(x),app:{querySelector:()=>screen},renderHome(){}}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../hide-seek.js'),'utf8'),{window});window.YanHideSeek.start();
- return {said,effects,node,spots,friends,window};
+ const runTimers=()=>{for(const [id,callback] of timers){timers.delete(id);callback()}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../hide-seek.js'),'utf8'),{
+  window,document,setTimeout:callback=>{timers.set(++nextTimer,callback);return nextTimer},clearTimeout:id=>timers.delete(id)
+ });window.YanHideSeek.start();
+ return {said,effects,node,spots,friends,window,document,runTimers};
 }
 const targets=round=>round.friends.map(friend=>friend.classList.contains('seek-target'));
 const complete=restore([0,2,3]);
@@ -87,11 +92,21 @@ assert.deepEqual(Array.from(state.hideSeekGuideSession.opened),[],'a wrong guess
 guided.spots[2].onclick();
 assert(!guided.spots.some(spot=>spot.classList.contains('seek-peek')),'completing the step clears the hint');
 assert(!guided.spots.some(spot=>spot.classList.contains('seek-checked')),'completing the step clears the look marker');
-assert.equal(guided.said.at(-1),'找露出尖耳朵的小貓咪。');
+assert.equal(guided.node('.follow-cue strong').textContent,'找到小兔子了！');
+assert.equal(guided.said.at(-1),'點點花叢。','the next voice waits for the reveal');
+guided.spots[3].onclick();
 assert.deepEqual(Array.from(state.hideSeekGuideSession.opened),[2]);
 assert.deepEqual(Array.from(state.hideSeekSession.opened),[]);
+guided.runTimers();
+assert.equal(guided.said.at(-1),'找露出尖耳朵的小貓咪。');
 guided.node('#seek-hint').onclick();
 assert(guided.node('screen').classList.contains('seek-compare'));
 assert(!guided.spots.some(spot=>spot.classList.contains('seek-peek')),'the first guided hint for a fresh target keeps the hideout secret');
+guided.spots[3].onclick();
+const beforeLeaving=guided.said.length;
 guided.node('#seek-home').onclick();
+guided.runTimers();
 assert(returned);
+assert.equal(guided.said.length,beforeLeaving,'leaving during a reveal cannot play the next cue');
+guided.window.YanHideSeek.start(false,()=>{});
+assert.equal(guided.said.at(-1),'找露出垂耳朵的小狗狗。','a reveal is saved before the delayed cue');

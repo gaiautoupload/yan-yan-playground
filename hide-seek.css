@@ -63,6 +63,14 @@
 .seek-spots { gap: 9px; }
 .seek-spot { background: #eff9dfad; border-color: #fffff0; box-shadow: 0 4px 0 #87ae78; }
 .seek-open { background: #fff5cb; box-shadow: 0 4px 0 #d8b66c; }
+.seek-open .seek-cover { opacity: .68; scale: .72; translate: -77% 0; }
+.seek-open .seek-reveal {
+  z-index: 2;
+  top: 50%;
+  bottom: auto;
+  translate: -33% -65%;
+  font-size: var(--cover-size);
+}
 .seek-checked { background: #e6f8f5; }
 .seek-look {
   display: none;
@@ -82,6 +90,8 @@
 }
 .seek-checked .seek-look { display: grid; }
 .seek-screen .seek-cue { background: #fff5d3; }
+.seek-showing-found .seek-cue { background: #e0f5d7; }
+.seek-showing-found .follow-picture { white-space: nowrap; color: #326245; }
 .seek-cue .follow-picture { display: flex; align-items: center; flex: none; }
 .seek-cue .seek-cue-ears {
   position: relative; display: block; width: 57px; height: 36px;
