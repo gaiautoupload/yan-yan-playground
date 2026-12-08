@@ -40,7 +40,7 @@ function start(onBack,restart=false){
  <button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃">
  <span class="bath-tub" aria-hidden="true"><i></i></span><span class="bath-foam" aria-hidden="true"><i></i><i></i><i></i></span><span class="bath-check" aria-hidden="true">✓</span><span class="pretend-pillow" aria-hidden="true"></span>
  <span class="pretend-face" aria-hidden="true"><span class="plush-body"></span><span class="plush-ear"></span><span class="plush-ear plush-ear-right"></span><span class="plush-paw"></span><span class="plush-paw plush-paw-right"></span><span class="plush-head"><i class="plush-eye"></i><i class="plush-eye plush-eye-right"></i><i class="plush-nose"></i><i class="plush-smile"></i><span class="pretend-bite"></span></span><span class="plush-arm"></span><span class="plush-arm plush-arm-right"></span><span class="plush-hug-mark">💗</span></span>
- <span class="pretend-blanket" aria-hidden="true"></span><span class="pretend-effect" aria-hidden="true">💛</span><span class="pretend-hug-hearts" aria-hidden="true"><i>💗</i><i>💛</i></span><span class="pretend-hand" aria-hidden="true">👆</span>
+ <span class="pretend-blanket" aria-hidden="true"><span class="blanket-star">★</span><span class="blanket-handle"><i>←</i><b>✓</b></span></span><span class="pretend-effect" aria-hidden="true">💛</span><span class="pretend-hug-hearts" aria-hidden="true"><i>💗</i><i>💛</i></span><span class="pretend-hand" aria-hidden="true">👆</span>
  </button>
  <div class="pretend-bed" aria-hidden="true">🛏️</div><div class="pretend-food" aria-label="選擇食物" hidden><button data-food="🍌" aria-label="選香蕉">🍌</button><button data-food="🍓" aria-label="選草莓">🍓</button><button data-food="🥣" aria-label="選粥">🥣</button></div>
  </main><footer class="pretend-tools" aria-label="自由選擇照顧方式">${Object.entries(activities).map(([key,item])=>`<button data-activity="${key}" aria-label="${item.label}" aria-pressed="false"><span aria-hidden="true">${item.icon}</span></button>`).join('')}</footer>
@@ -209,7 +209,7 @@ function start(onBack,restart=false){
    baby.classList.add('pretend-hugging');
   }
   else if(activity==='bath')wash={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0,travel:0,poppedBubbles:[]};
-  else if(activity==='sleep'&&!sleeping&&e.target===blanket){
+  else if(activity==='sleep'&&!sleeping&&blanket.contains(e.target)){
    const bounds=baby.getBoundingClientRect();
    blanketDrag={id:e.pointerId,x:e.clientX,y:e.clientY,distance:Math.max(24,(bounds.right-bounds.left)*.16)};
    baby.classList.add('pretend-tucking');
@@ -287,7 +287,7 @@ function start(onBack,restart=false){
  // Some touch and mouse transitions deliver the final events to the surrounding room.
  for(const type of ['pointermove','pointerup','pointercancel']){
   window.addEventListener(type,event=>{
-   if((hugging===event.pointerId||wash?.id===event.pointerId)&&!baby.contains(event.target))baby['on'+type](event);
+   if((hugging===event.pointerId||wash?.id===event.pointerId||blanketDrag?.id===event.pointerId)&&!baby.contains(event.target))baby['on'+type](event);
   },{signal:listeners.signal});
  }
  baby.onclick=event=>{

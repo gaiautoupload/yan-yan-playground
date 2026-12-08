@@ -228,30 +228,50 @@
   position: absolute;
   inset: 6% 2% 6% calc(55% - 16% * var(--blanket-pull, 0));
   border-radius: 12px;
-  border-left: 7px solid #c8c0ef;
-  background: repeating-linear-gradient(45deg, #aca2dc 0 14px, #bfb5e9 14px 28px);
+  border-left: 7px solid #eee0fc;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 14px, #7b659c26 15px 16px, transparent 17px 29px),
+    repeating-linear-gradient(-45deg, #e7d5f5 0 14px, #c4a8e0 15px 16px, #e7d5f5 17px 29px);
+  box-shadow: inset 0 0 0 2px #b296d3, 0 4px 6px #765d9126;
   transition: left .18s ease-out;
 }
 .pretend-screen.is-asleep .pretend-blanket { --blanket-pull: 1; }
 .pretend-screen:not(.is-asleep) .pretend-blanket { cursor: grab; }
 .pretend-screen .pretend-tucking .pretend-blanket { cursor: grabbing; transition: none; }
-:where(.pretend-screen:not(.is-asleep, .pretend-guided:not(.pretend-doing))) .pretend-blanket::after {
-  content: '←' / '';
+.blanket-star {
   position: absolute;
-  top: 50%; left: 3px;
-  translate: 0 -50%;
-  width: clamp(32px, 18cqw, 46px); aspect-ratio: 1;
-  display: grid; place-items: center;
+  top: 15%; right: 13%;
+  color: #684c80;
+  background: #fff1bb;
+  border: 2px dashed #bb905c;
+  border-radius: 38%;
+  padding: .14em .24em;
+  font: 900 clamp(16px, 10cqw, 25px)/1 system-ui, sans-serif;
+  rotate: 12deg;
+  pointer-events: none;
+}
+.blanket-handle {
+  display: none;
+  position: absolute;
+  top: 50%; left: 0;
+  translate: -24% -50%;
+  width: clamp(36px, 21cqw, 50px); aspect-ratio: 1;
+  place-items: center;
   border: 2px solid white; border-radius: 50%;
   background: #ffe7a8; color: #563575;
   box-shadow: 0 2px 0 #735e9b;
   font: 800 clamp(20px, 12cqw, 35px)/1 system-ui, sans-serif;
-  pointer-events: none;
 }
-.pretend-screen .pretend-tuck-ready .pretend-blanket::after {
-  content: '✓' / '';
+.blanket-handle i { font-style: normal; }
+.blanket-handle b { display: none; }
+.pretend-screen:not(.is-asleep, .pretend-guided:not(.pretend-doing)) .blanket-handle { display: grid; }
+.pretend-screen .pretend-tuck-ready .blanket-handle {
   background: #d8f4cb; color: #28573e;
 }
+.pretend-tuck-ready .blanket-handle i { display: none; }
+.pretend-tuck-ready .blanket-handle b { display: block; }
+.pretend-baby:not(.pretend-tucking) .blanket-handle i { animation: blanket-nudge 1.6s ease-in-out infinite; }
+@keyframes blanket-nudge { 40%, 65% { transform: translateX(-.12em); } }
 .pretend-screen[data-activity=sleep] .pretend-effect {
   z-index: 1; bottom: 17%; right: 9%; font-size: 11cqw;
   pointer-events: none;
@@ -274,6 +294,7 @@
 .pretend-screen.is-asleep .pretend-face { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .pretend-screen[data-activity=sleep] .pretend-blanket { transition: none; }
+  .pretend-baby:not(.pretend-tucking) .blanket-handle i { animation: none; }
 }
 
 /* Give the child a visible way to start another bubble bath. */
@@ -427,7 +448,6 @@
   .pretend-screen[data-activity=bath] .pretend-scrubbing .plush-ear { animation: none; }
 }
 .pretend-screen[data-activity=sleep] .pretend-baby { background: #fff4f3; border-color: #c68a91; box-shadow: 0 6px 0 #ae758c; }
-.pretend-screen[data-activity=sleep] .pretend-blanket { border-left-color: #eee0fc; background: repeating-linear-gradient(45deg, #d5bbed 0 14px, #e7d4f6 14px 28px); }
 .pretend-tools button { position: relative; }
 .pretend-tools [data-activity=bath] { background: #d6f1f2; }
 .pretend-tools [data-activity=hug] { background: #ffe1e7; }

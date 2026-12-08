@@ -75,8 +75,10 @@ for (const end of ['tuck','short','wrong-way','outside','cancel','capture-loss',
  const bed=fixture();
  bed.modes[3].click();
  const blanket=bed.map['.pretend-blanket'];
+ const handle={};
+ blanket.contains=node=>node===blanket||node===handle;
  const inBed=()=>bed.window.YanClassicShared.state.pretendSession.sleeping;
- const start={...bed.event(170,150),target:blanket};
+ const start={...bed.event(170,150),target:handle};
  bed.baby.onpointerdown(start);
  assert(bed.baby.hasPointerCapture(1));
  assert(bed.baby.classList.contains('pretend-tucking'));
@@ -95,7 +97,8 @@ for (const end of ['tuck','short','wrong-way','outside','cancel','capture-loss',
  else if(end==='resize')bed.listeners.resize();
  else if(end==='switch')bed.modes[0].click();
  const release={short:[155,150],'wrong-way':[192,150],outside:[140,230]}[end]||[140,150];
- bed.baby.onpointerup(bed.event(...release));
+ if(end==='outside')bed.listeners.pointerup({...bed.event(...release),target:bed.screen});
+ else bed.baby.onpointerup(bed.event(...release));
  bed.baby.click();
  assert.equal(inBed(),end==='tuck',end+' ends in the expected sleep state');
  assert.equal(blanket.style['--blanket-pull'],undefined,end+' clears live blanket styling');
