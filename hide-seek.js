@@ -3,8 +3,11 @@ const sh=window.YanClassicShared,audio=window.YanClassicAudio;if(!sh||!audio)ret
 const friends=[['🐰','小兔子'],['🐱','小貓咪'],['🐶','小狗狗']];
 const places=[['🌳','大樹'],['🏕️','帳篷'],['🌻','花叢'],['📦','箱子']];
 const earPicture=(friend,style)=>'<span class="'+style+' seek-ears ears-'+friend+'" aria-hidden="true"><i></i><i></i></span>';
-let owner=null,revealTimer=null;
-function stop(){owner=null;clearTimeout(revealTimer);revealTimer=null;window.YanSpeech?.cancel()}
+let owner=null,revealTimer=null,revealSpeech=null;
+function stop(){
+ owner=null;clearTimeout(revealTimer);revealTimer=null;
+ revealSpeech?.cancel();revealSpeech=null;window.YanSpeech?.cancel();
+}
 function checkpoint(saved){
  if(!saved||saved.version!==1||!Array.isArray(saved.deck)||saved.deck.length!==4||new Set(saved.deck).size!==4||saved.deck.some(n=>![-1,0,1,2].includes(n)))return null;
  if(!Array.isArray(saved.opened)||saved.opened.length>4||new Set(saved.opened).size!==saved.opened.length||saved.opened.some(n=>!Number.isInteger(n)||n<0||n>3))return null;
@@ -44,7 +47,7 @@ function start(reset=false,onBack){
  const markTarget=(target=current())=>{
   if(cue){
    cue.textContent=targetText();
-   picture.innerHTML=target<0?'💛':friends[target][0]+earPicture(target,'seek-cue-ears');
+   picture.innerHTML=target<0?friends.map(([face])=>face).join(''):friends[target][0]+earPicture(target,'seek-cue-ears');
   }
   screen.querySelectorAll('[data-friend]').forEach(b=>{
    const isTarget=Number(b.dataset.friend)===target;
@@ -68,13 +71,24 @@ function start(reset=false,onBack){
   checkSpot(null);
  };
  const guide=text=>{cue.textContent=text;announce(text)};
+ const complete=()=>{
+  celebrated=true;
+  screen.classList.add('seek-complete');
+  screen.querySelector('#seek-again').hidden=false;
+  hintButton.hidden=true;
+  if(!restoring)audio.play('win');
+  announce(completedText);
+ };
  const finishReveal=()=>{
   clearTimeout(revealTimer);
   revealTimer=null;
+  revealSpeech?.cancel();
+  revealSpeech=null;
   if(!live())return;
   screen.classList.remove('seek-showing-found');
+  screen.querySelector('.seek-new')?.classList.remove('seek-new');
   markTarget();
-  announce(targetText());
+  if(current()<0)complete();else announce(targetText());
  };
  const compareEars=()=>{
   screen.classList.add('seek-compare');
@@ -119,7 +133,7 @@ function start(reset=false,onBack){
   if(f>=0){const badge=screen.querySelector('[data-friend="'+f+'"]');badge.classList.add('found');badge.querySelector('small').textContent='✓';badge.setAttribute('aria-label','找到'+friends[f][1])}
   if(!restoring)save();
   const done=deck.every((f,i)=>f<0||opened.has(i));
-  if(guided&&!restoring&&!done){
+  if(guided&&!restoring){
    window.YanSpeech?.cancel();
    markTarget(-1);
    screen.classList.add('seek-showing-found');
@@ -130,7 +144,7 @@ function start(reset=false,onBack){
    return;
   }
   markTarget();
-  if(done&&!celebrated){celebrated=true;screen.classList.add('seek-complete');screen.querySelector('#seek-again').hidden=false;hintButton.hidden=true;if(!restoring)audio.play('win');announce(completedText)}
+  if(done&&!celebrated)complete();
   else announce(guided?targetText():(f<0?'哇，是小蝴蝶！':'找到'+friends[f][1]+'了！')+targetText());
  });
  const back=screen.querySelector('#seek-home');
@@ -142,7 +156,13 @@ function start(reset=false,onBack){
  back.onclick=()=>{stop();if(guided)onBack();else if(hub)hub.returnFromPlay();else sh.renderHome()};
  screen.querySelector('#seek-again').onclick=()=>start(true,onBack);
  hintButton.onclick=hint;
- screen.querySelector('#seek-voice').onclick=()=>{if(revealTimer!==null)finishReveal();else speak(cue?.textContent||targetText())};
+ screen.querySelector('#seek-voice').onclick=()=>{
+  if(revealTimer===null){speak(cue?.textContent||targetText());return}
+  if(sh.state.voice===false||revealSpeech)return;
+  clearTimeout(revealTimer);
+  revealTimer=setTimeout(finishReveal,4200);
+  revealSpeech=audio.speakTimed(cue.textContent,finishReveal,3000);
+ };
  restoring=true;for(const i of saved?.opened||[])screen.querySelector('[data-spot="'+i+'"]').onclick();restoring=false;save();
  speak(guided||celebrated?targetText():(saved?'我們繼續找！':'我們玩躲貓貓！')+targetText());
 }

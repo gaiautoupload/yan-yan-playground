@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 function restore(opened){
  const said=[],effects=[],nodes=new Map(),timers=new Map();
- let nextTimer=0;
+ let nextTimer=0,replayed;
  const document={hidden:false};
  const node=key=>{
   if(!nodes.has(key)){
@@ -18,16 +18,20 @@ function restore(opened){
  const screen=node('screen');
  screen.querySelector=k=>{
   if(k==='.seek-peek')return spots.find(spot=>spot.classList.contains('seek-peek'));
+  if(k==='.seek-new')return spots.find(spot=>spot.classList.contains('seek-new'));
   const spot=k.match(/^\[data-spot="(\d)"\]$/),friend=k.match(/^\[data-friend="(\d)"\]$/);
   return spot?spots[+spot[1]]:friend?friends[+friend[1]]:node(k);
  };
  screen.querySelectorAll=k=>k==='[data-friend]'?friends:spots;
- const window={YanSpeech:{cancel(){}},YanClassicAudio:{unlock(){},play:x=>effects.push(x)},YanClassicShared:{state:{hideSeekSession:{version:1,deck:[2,-1,0,1],opened}},persist(){},say:x=>said.push(x),app:{querySelector:()=>screen},renderHome(){}}};
+ const window={YanSpeech:{cancel(){}},YanClassicAudio:{unlock(){},play:x=>effects.push(x),speakTimed(text,finish){
+  replayed={text,finish,cancelled:false,cancel(){this.cancelled=true}};
+  return replayed;
+ }},YanClassicShared:{state:{hideSeekSession:{version:1,deck:[2,-1,0,1],opened}},persist(){},say:x=>said.push(x),app:{querySelector:()=>screen},renderHome(){}}};
  const runTimers=()=>{for(const [id,callback] of timers){timers.delete(id);callback()}};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../hide-seek.js'),'utf8'),{
   window,document,setTimeout:callback=>{timers.set(++nextTimer,callback);return nextTimer},clearTimeout:id=>timers.delete(id)
  });window.YanHideSeek.start();
- return {said,effects,node,spots,friends,window,document,runTimers};
+ return {said,effects,node,spots,friends,window,document,runTimers,get replayed(){return replayed}};
 }
 const targets=round=>round.friends.map(friend=>friend.classList.contains('seek-target'));
 const complete=restore([0,2,3]);
@@ -71,6 +75,7 @@ const {state}=guided.window.YanClassicShared;
 state.hideSeekGuideSession={version:1,deck:[2,-1,0,1],opened:[]};
 let returned=false;
 guided.window.YanHideSeek.start(false,()=>{returned=true});
+guided.node('#seek-again').hidden=true;
 assert.equal(guided.said.at(-1),'找露出長耳朵的小兔子。');
 guided.spots[1].onclick();
 assert(guided.spots[1].classList.contains('seek-checked'),'a missed spot shows the look marker');
@@ -115,3 +120,17 @@ assert(returned);
 assert.equal(guided.said.length,beforeLeaving,'leaving during a reveal cannot play the next cue');
 guided.window.YanHideSeek.start(false,()=>{});
 assert.equal(guided.said.at(-1),'找露出垂耳朵的小狗狗。','a reveal is saved before the delayed cue');
+guided.spots[0].onclick();
+assert.equal(guided.node('.follow-cue strong').textContent,'找到小狗狗了！','the last animal still gets a discovery cue');
+assert.equal(guided.node('#seek-again').hidden,true,'replay waits until the last animal is shown');
+guided.node('#seek-voice').onclick();
+assert.equal(guided.replayed.text,'找到小狗狗了！','the speaker reads the discovery on screen');
+assert.equal(guided.node('#seek-again').hidden,true,'the game waits for spoken discovery');
+guided.replayed.finish();
+assert.equal(guided.said.at(-1),'三位朋友都找到了！');
+assert.equal(guided.node('.follow-picture').innerHTML,'🐰🐱🐶');
+assert.equal(guided.node('#seek-again').hidden,false);
+assert.equal(guided.effects.filter(effect=>effect==='win').length,1);
+guided.runTimers();
+assert.equal(guided.effects.filter(effect=>effect==='win').length,1,'the fallback cannot complete the round again');
+console.log('Hide-and-seek guided ending: last-animal reveal, replay, and three-friend completion passed.');

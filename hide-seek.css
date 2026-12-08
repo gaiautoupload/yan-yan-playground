@@ -90,8 +90,10 @@
 }
 .seek-checked .seek-look { display: grid; }
 .seek-screen .seek-cue { min-height: 49px; background: #fff5d3; }
-.seek-showing-found .seek-cue { background: #e0f5d7; }
+.seek-showing-found .seek-cue, .seek-guided.seek-complete .seek-cue { background: #e0f5d7; }
 .seek-showing-found .follow-picture { white-space: nowrap; color: #326245; }
+.seek-showing-found .seek-new { background: #e0f5d7; border-color: #5a9e71; }
+.seek-guided.seek-complete .follow-picture { white-space: nowrap; }
 .seek-cue .follow-picture { display: flex; align-items: center; flex: none; }
 .seek-cue .seek-cue-ears {
   position: relative; display: block; width: 57px; height: 36px;
