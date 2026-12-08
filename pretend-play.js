@@ -13,6 +13,7 @@ const activities={
  sleep:{icon:'🌙',label:'睡覺',choose:'點點月亮。',do:'把星星被子拉向小兔。'}
 };
 const foodNames={'🍌':'香蕉','🍓':'草莓','🥣':'粥'};
+const feedReleaseCue='在小兔嘴邊放手。';
 const bathReleaseCue='在浴缸上放手。';
 const blanketReleaseCue='放手，幫小兔蓋被子。';
 const hugReleaseCue='小兔抱住了，放開手。';
@@ -67,6 +68,7 @@ function start(onBack,restart=false){
   return speak&&sh.say(text);
  };
  const releaseCue=()=>{
+  if(baby.classList.contains('pretend-drop-ready'))return feedReleaseCue;
   if(baby.classList.contains('bath-ready'))return bathReleaseCue;
   if(baby.classList.contains('pretend-tuck-ready'))return blanketReleaseCue;
   if(baby.classList.contains('pretend-hugging'))return hugReleaseCue;
@@ -106,12 +108,13 @@ function start(onBack,restart=false){
   let line=item?(doing?item.do:item.choose):'小兔好開心，謝謝你！';
   const release=doing&&releaseCue();
   const pictures={feed:`${food} → 🐰`,bath:'🖐️ ↔ 🫧',hug:'🫶 → 🐰',sleep:'🐰 ← ⭐'};
-  if(release)line=release;
   if(doing&&activity==='feed'){
    line=choosingFood()?'挑一樣食物。':`把${foodNames[food]}送到小兔嘴邊。`;
    if(choosingFood())pictures.feed='🍌 🍓 🥣';
   }
-  const picture=release?'🖐️ ↑ ✓':doing?pictures[activity]:item?.icon||'💛';
+  if(release)line=release;
+  const releasePicture=release===feedReleaseCue?`${drag.button.dataset.food} 🖐️ ↑ ✓`:'🖐️ ↑ ✓';
+  const picture=release?releasePicture:doing?pictures[activity]:item?.icon||'💛';
   screen.querySelector('.follow-picture').textContent=reactionText?activities[activity].icon+' ✓':picture;
   const message=reactionText||line;
   screen.querySelector('.follow-cue strong').textContent=message;
@@ -203,7 +206,11 @@ function start(onBack,restart=false){
    endWash(false);
   }
   if(blanketDrag){suppressBabyClick=true;endBlanketDrag()}
-  const old=drag;drag=null;screen.querySelector('.pretend-drag-food')?.remove();baby.classList.remove('pretend-drop-ready');if(old&&old.button.hasPointerCapture(old.id))old.button.releasePointerCapture(old.id)
+  const old=drag;
+  drag=null;
+  screen.querySelector('.pretend-drag-food')?.remove();
+  showReleaseReady('pretend-drop-ready',false);
+  if(old&&old.button.hasPointerCapture(old.id))old.button.releasePointerCapture(old.id);
  }
  cleanup=()=>{cancelReaction();cancelDrag();listeners.abort()};
  const prompts={feed:'把食物送到小兔嘴邊。也可以點小兔餵一口。',bath:'洗澡囉！在泡泡上搓搓，也可以點一下。',hug:'按住娃娃，抱緊緊！放開再抱一次。',sleep:'把被子拉向娃娃，或點一下，陪他睡覺。'};
@@ -241,7 +248,7 @@ function start(onBack,restart=false){
    drag.moved=true;suppressClick=true;e.preventDefault();
    let ghost=screen.querySelector('.pretend-drag-food');if(!ghost){ghost=document.createElement('span');ghost.className='pretend-drag-food';ghost.setAttribute('aria-hidden','true');ghost.textContent=b.dataset.food;screen.appendChild(ghost)}
    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
-   baby.classList.toggle('pretend-drop-ready',reaches(e,head));
+   showReleaseReady('pretend-drop-ready',reaches(e,head));
   };
   b.onpointerup=e=>{
    if(!drag||drag.id!==e.pointerId||drag.button!==b)return;
