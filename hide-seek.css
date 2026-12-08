@@ -1,4 +1,5 @@
 .seek-screen{background:#e5f8ec!important;gap:6px;color:#325b47}
+.seek-screen .bar .iconbtn{min-width:44px;min-height:44px}
 .seek-friends{display:flex;justify-content:center;gap:clamp(8px,3vw,20px);flex:none;padding:4px}
 .seek-friends>span{width:clamp(78px,23vw,96px);font-size:42px;text-align:center;position:relative;filter:saturate(.5)}
 .seek-face{display:block}
@@ -62,6 +63,24 @@
 .seek-spots { gap: 9px; }
 .seek-spot { background: #eff9dfad; border-color: #fffff0; box-shadow: 0 4px 0 #87ae78; }
 .seek-open { background: #fff5cb; box-shadow: 0 4px 0 #d8b66c; }
+.seek-checked { background: #e6f8f5; }
+.seek-look {
+  display: none;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 3;
+  width: clamp(26px, 7vmin, 33px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #d5ece7;
+  color: #325b47;
+  font-size: clamp(14px, 4vmin, 19px);
+  pointer-events: none;
+}
+.seek-checked .seek-look { display: grid; }
 .seek-screen .seek-cue { background: #fff5d3; }
 @media (orientation: portrait) {
   .seek-spot { --cover-size: clamp(62px, 20vw, 110px); }
