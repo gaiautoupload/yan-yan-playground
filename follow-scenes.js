@@ -19,6 +19,12 @@ const scenes={
   title:'點亮小燈籠',icon:'🏮',finish:'小花園都亮起來了！',
   objects:[['heart','♥','愛心燈籠'],['moon','☾','月亮燈籠'],['star','★','星星燈籠']],
   steps:[['star','找一找，星星在哪裡？'],['heart','點亮愛心。'],['moon','點亮彎彎的月亮。']]
+ },
+ sail:{
+  title:'小船出航',icon:'⛵',finish:'小船靠岸了！',
+  objects:[['boat','⛵','小船'],['wind','✦','風車'],['bell','🔔','碼頭鈴鐺']],
+  steps:[['boat','點小船，放到水上。'],['wind','按住風車，看到勾勾就放手。'],['bell','點點碼頭的鈴鐺。']],
+  crossings:['小船在岸上','小船浮在水上','小船開到碼頭','小船靠岸了']
  }
 };
 
@@ -29,6 +35,7 @@ function start(kind,onBack){
  let step=0,heldFood='',servedFood=[];
  const picnic=kind==='picnic';
  const lantern=kind==='lantern';
+ const sailing=kind==='sail';
  sh.app.innerHTML=`<section class="screen follow-scene" data-scene="${kind}">
   <header class="bar"><button id="scene-back" class="iconbtn" aria-label="返回遊戲圖書館">‹</button><span class="chip">${scene.icon} ${scene.title}</span><button id="scene-speak" class="iconbtn" aria-label="再聽這一步">🔊</button></header>
   <div class="follow-cue" role="status"><span class="follow-picture" aria-hidden="true"></span><strong></strong></div>
@@ -45,13 +52,19 @@ function start(kind,onBack){
     <span class="garden-seed" aria-hidden="true">🌰</span>
     <span class="garden-rain" aria-hidden="true"><i>💧</i><i>💧</i><i>💧</i></span>
    </div>`:''}
-   <div class="scene-actions">${scene.objects.filter(([key])=>!picnic||key!=='plate').map(([key,icon,label])=>`<button data-object="${key}" aria-label="${label}"><span class="scene-object-icon" aria-hidden="true">${icon}</span></button>`).join('')}</div>
+   ${sailing?`<div class="sail-pond" role="img">
+    <span class="sail-bank" aria-hidden="true">🌾</span><span class="sail-dock" aria-hidden="true">🚩</span>
+    <span class="sail-boat" aria-hidden="true">⛵</span><span class="sail-ripples" aria-hidden="true">〰</span>
+    <span class="sail-arrival" aria-hidden="true">✨</span>
+   </div>`:''}
+   <div class="scene-actions">${scene.objects.filter(([key])=>!picnic||key!=='plate').map(([key,icon,label])=>`<button data-object="${key}" aria-label="${label}"><span class="scene-object-icon" aria-hidden="true">${key==='wind'?'<span class="sail-pinwheel">✦</span><span class="sail-check">✓</span>':icon}</span></button>`).join('')}</div>
   </div>
   <footer class="scene-footer"><div class="scene-progress" aria-label="遊戲進度"></div><button id="scene-again" aria-label="再玩一次" hidden>↻</button></footer>
  </section>`;
  const screen=sh.app.querySelector('.follow-scene');
  const cue=screen.querySelector('.follow-cue strong');
  const plot=screen.querySelector('.garden-plot');
+ const pond=screen.querySelector('.sail-pond');
  const progress=screen.querySelector('.scene-progress');
  const again=screen.querySelector('#scene-again');
  const buttons=[...screen.querySelectorAll('[data-object]')];
@@ -63,6 +76,45 @@ function start(kind,onBack){
  const dragFood=screen.querySelector('.picnic-drag');
  const listeners=new AbortController();
  let dragPointer=null;
+ const wind=screen.querySelector('[data-object=wind]');
+ let windPointer=null,windTimer=null,windReady=false;
+
+ function stopWind(){
+  if(windPointer===null)return;
+  const pointer=windPointer;
+  windPointer=null;
+  clearTimeout(windTimer);
+  windReady=false;
+  screen.classList.remove('sail-blowing','sail-ready');
+  if(wind.hasPointerCapture(pointer))wind.releasePointerCapture(pointer);
+ }
+
+ if(wind){
+  wind.onpointerdown=event=>{
+   if(scene.steps[step]?.[0]!=='wind'||windPointer!==null||event.button!==0)return;
+   wind.setPointerCapture(event.pointerId);
+   windPointer=event.pointerId;
+   screen.classList.add('sail-blowing');
+   windTimer=setTimeout(()=>{
+    windReady=true;
+    screen.classList.add('sail-ready');
+   },750);
+  };
+  wind.onpointermove=event=>{
+   if(event.pointerId!==windPointer)return;
+   if(!wind.contains(document.elementFromPoint(event.clientX,event.clientY)))stopWind();
+  };
+  wind.onpointerup=event=>{
+   if(event.pointerId!==windPointer)return;
+   const ready=windReady&&wind.contains(document.elementFromPoint(event.clientX,event.clientY));
+   stopWind();
+   if(ready)advance('wind');
+  };
+  wind.onpointercancel=wind.onlostpointercapture=event=>{if(event.pointerId===windPointer)stopWind()};
+  window.addEventListener('resize',stopWind,{signal:listeners.signal});
+  window.addEventListener('blur',stopWind,{signal:listeners.signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWind()},{signal:listeners.signal});
+ }
 
  function cancelDrag(){
   if(dragPointer===null)return;
@@ -132,6 +184,11 @@ function start(kind,onBack){
    plot.dataset.growth=step;
    plot.setAttribute('aria-label',scene.growth[step]);
   }
+  if(pond){
+   pond.dataset.crossing=step;
+   screen.classList.toggle('sail-wind-step',target==='wind');
+   pond.setAttribute('aria-label',scene.crossings[step]);
+  }
   if(picnic){
    carried.hidden=arrow.hidden=!heldFood;
    carried.textContent=objects[heldFood]||'';
@@ -160,8 +217,10 @@ function start(kind,onBack){
   audio.play('pop');
   speak();
  }
- buttons.forEach(button=>button.onclick=()=>advance(button.dataset.object));
- const leave=()=>{cancelDrag();listeners.abort();window.YanSpeech?.cancel()};
+ buttons.forEach(button=>button.onclick=event=>{
+  if(button!==wind||event.detail===0)advance(button.dataset.object);
+ });
+ const leave=()=>{cancelDrag();stopWind();listeners.abort();window.YanSpeech?.cancel()};
  screen.querySelector('#scene-back').onclick=()=>{leave();onBack()};
  screen.querySelector('#scene-speak').onclick=speak;
  again.onclick=()=>{leave();start(kind,onBack)};

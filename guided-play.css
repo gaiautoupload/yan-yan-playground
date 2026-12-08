@@ -478,6 +478,97 @@
   min-width: 52px; min-height: 44px; border: 2px solid white; border-radius: 16px;
   color: #634169; background: #ffe2a0; font-size: 26px;
 }
+.follow-scene[data-scene=sail] {
+  --scene-card: #fffdf3;
+  background: #eef9ef;
+}
+[data-scene=sail] .scene-yard {
+  background: linear-gradient(150deg, #e3f8fc, #cfebf3 55%, #bfdea8);
+}
+.sail-pond {
+  position: relative;
+  align-self: center;
+  width: 100%;
+  height: clamp(118px, 36dvh, 300px);
+  overflow: hidden;
+  border: 4px solid #faffef;
+  border-radius: 46% 40% 44% 36% / 33% 35% 37% 32%;
+  background:
+    radial-gradient(ellipse at 32% 68%, #fff6 3%, transparent 4%),
+    radial-gradient(ellipse at 58% 30%, #fff6 4%, transparent 5%),
+    repeating-linear-gradient(166deg, transparent 0 22px, #fff3 23px 26px, transparent 27px 49px),
+    linear-gradient(#b3eef6, #73c7dc);
+}
+.sail-bank, .sail-dock {
+  position: absolute;
+  bottom: 1%;
+  display: grid;
+  place-content: center;
+  width: 31%;
+  height: 28%;
+  border-radius: 65% 40% 30% 35%;
+  font-size: clamp(21px, 6vmin, 42px);
+}
+.sail-bank { left: 0; background: #b6db8c; }
+.sail-dock {
+  right: 0;
+  background: repeating-linear-gradient(90deg, #d2a97c 0 12px, #a77554 13px 15px);
+}
+.sail-boat {
+  position: absolute;
+  left: 16%;
+  bottom: 22%;
+  translate: -50% 0;
+  font-size: clamp(54px, 17vmin, 103px);
+  line-height: 1;
+  transform: rotate(-7deg);
+  transition: left .55s ease, bottom .35s ease, transform .35s ease;
+}
+.sail-pond[data-crossing='1'] .sail-boat { left: 28%; bottom: 34%; transform: rotate(2deg); }
+.sail-pond:is([data-crossing='2'], [data-crossing='3']) .sail-boat {
+  left: 72%; bottom: 30%; transform: rotate(0deg);
+}
+.sail-ripples, .sail-arrival {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.sail-ripples {
+  left: 25%; top: 40%;
+  color: #157496;
+  font-size: clamp(26px, 10vmin, 60px);
+}
+.sail-arrival { right: 15%; top: 9%; font-size: clamp(25px, 10vmin, 54px); }
+.sail-pond[data-crossing='3'] .sail-arrival { opacity: 1; }
+.sail-blowing .sail-ripples { opacity: 1; animation: sail-gust .75s ease-out infinite; }
+.sail-blowing .sail-boat { animation: sail-rock .48s ease-in-out infinite alternate; }
+[data-scene=sail] [data-object=wind] {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+.sail-pinwheel { display: inline-block; color: #b64e80; }
+.sail-wind-step .follow-picture { color: #b64e80; }
+.sail-blowing .sail-pinwheel { animation: sail-spin .55s linear infinite; }
+.sail-check {
+  display: none;
+  position: absolute;
+  top: 5px; right: 5px;
+  width: 28px; height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #24764c;
+  color: white;
+  font: 800 19px/1 system-ui;
+}
+.sail-ready .sail-check { display: grid; }
+@keyframes sail-spin { to { transform: rotate(1turn); } }
+@keyframes sail-rock { to { transform: rotate(-7deg); } }
+@keyframes sail-gust { to { transform: translateX(35px); } }
+@media (prefers-reduced-motion: reduce) {
+  .sail-boat { transition: none; }
+  .sail-blowing :is(.sail-pinwheel,.sail-boat,.sail-ripples) { animation: none; }
+}
 @media (orientation: landscape) and (max-height: 500px) {
   .guided-play .puzzle-grid { width: min(42vw, 53dvh); height: min(42vw, 53dvh); }
   .guided-play :is(.puzzle-info, .puzzle-tools) { width: auto; }
@@ -498,4 +589,6 @@
   [data-scene=picnic] .scene-yard { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .picnic-basket, .picnic-mat [data-object=plate] { height: clamp(120px, 45dvh, 185px); }
   .picnic-dish { width: min(88%, 145px); }
+  [data-scene=sail] .scene-yard { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .sail-pond { height: clamp(105px, 42dvh, 185px); }
 }
