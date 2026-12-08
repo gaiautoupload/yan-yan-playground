@@ -41,7 +41,7 @@ function wood(){
  clean();audio.unlock();audio.play('welcome');const token=session,level=state.woodLevel;
  const checkpoint=state.woodCheckpoint?.level===level?state.woodCheckpoint:null;
  let phase='ready',heldInput=null,done=false,progress=checkpoint?Math.max(0,Math.min(98,Number(checkpoint.progress)||0)):0,
- misses=checkpoint?Math.max(0,Number(checkpoint.misses)||0):0,steps=0,penalized=false,round=0;
+ misses=checkpoint?Math.max(0,Number(checkpoint.misses)||0):0,steps=0,penalized=false,stoppedOnRed=false,round=0;
  let savedAt=progress;
  const live=()=>session===token&&!done;
  const practice=()=>state.woodPractice===true;
@@ -80,7 +80,7 @@ function wood(){
   mom.classList.toggle('turned',phase==='red');
   words.textContent=paused?'⏸':ready?'⏳':phase==='green'?'👟 ➜ 🏠':'✋ 🧊';
   button.disabled=ready||paused;
-  if(phase!=='green')button.textContent=paused?'⏸ 暫停中':ready?(voiceAvailable?'🎧 聽完就開始':'⏳ 等一下'):'放開小手';
+  if(ready||paused)button.textContent=paused?'⏸ 暫停中':voiceAvailable?'🎧 聽完就開始':'⏳ 等一下';
   button.classList.toggle('stop',phase==='red');
   paintMovement();
   const cueInProgress=ready||phase==='green';
@@ -96,7 +96,9 @@ function wood(){
   const walking=phase==='green'&&heldInput!==null;
   kid.classList.toggle('walking',walking);
   button.classList.toggle('walking',walking);
+  button.classList.toggle('released',phase==='red'&&stoppedOnRed);
   if(phase==='green')button.textContent=walking?'正在走':'按住前進';
+  if(phase==='red')button.textContent=stoppedOnRed?'停住了！':penalized&&practice()?'等綠燈':'放開小手';
  }
  function paintProgress(){
   kid.style.left=Math.min(86,progress*.86)+'%';meter.style.width=progress+'%';
@@ -116,7 +118,13 @@ function wood(){
  }
  function caught(){
   if(!live()||penalized)return;
-  penalized=true;heldInput=null;misses++;progress=Math.max(0,progress-8);
+  penalized=true;heldInput=null;
+  if(practice()){
+   audio.play('tap');paint();saveCheckpoint(true);
+   audio.voice('等綠燈，再按住。');
+   return;
+  }
+  misses++;progress=Math.max(0,progress-8);
   audio.play('wrong');fx('error');vib([50,30,50]);paint();saveCheckpoint(true);
   audio.voice('哎呀，動到了！下次聽到木頭人就放開手！');
  }
@@ -128,7 +136,7 @@ function wood(){
  }
  function green(){
   if(!live()||phase==='paused')return;
-  phase='loading';heldInput=null;penalized=false;round++;paint();
+  phase='loading';heldInput=null;penalized=false;stoppedOnRed=false;round++;paint();
   const cue=round;let began=Date.now();
   audio.speakTimed('一、二、三！',()=>{
    const wait=practice()?Math.max(0,4700-(Date.now()-began)):0;
@@ -147,9 +155,10 @@ function wood(){
   audio.play('step');forward(2.5);fx('tap');
   return live();
  }
- function releaseHold(input){
+ function releaseHold(input,confirmed=false){
   if(heldInput!==input)return;
   heldInput=null;
+  if(phase==='red'&&confirmed)stoppedOnRed=true;
   paintMovement();
   saveCheckpoint(true);
  }
@@ -159,7 +168,8 @@ function wood(){
    try{button.setPointerCapture(event.pointerId)}catch(_){}
   }
  });
- for(const name of ['pointerup','pointercancel','lostpointercapture','pointerleave']){
+ button.addEventListener('pointerup',event=>releaseHold(event.pointerId,true));
+ for(const name of ['pointercancel','lostpointercapture','pointerleave']){
   button.addEventListener(name,event=>releaseHold(event.pointerId));
  }
  button.addEventListener('keydown',event=>{
@@ -167,7 +177,7 @@ function wood(){
   event.preventDefault();
   if(!event.repeat)beginHold(event.key);
  });
- button.addEventListener('keyup',event=>releaseHold(event.key));
+ button.addEventListener('keyup',event=>releaseHold(event.key,true));
  button.addEventListener('blur',()=>{
   if(typeof heldInput==='string')releaseHold(heldInput);
  });

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-function fixture({voice=true,canSpeak=true}={}){
+function fixture({voice=true,canSpeak=true,practice=false}={}){
  let next=0;const jobs=new Map(),nodes=new Map(),events={},spoken=[];let cue,cancelled=0;
  const node=id=>{
   if(!nodes.has(id)){
@@ -11,7 +11,7 @@ function fixture({voice=true,canSpeak=true}={}){
   return nodes.get(id);
  };
  const app={querySelector:node};
- const state={woodLevel:1,voice};
+ const state={woodLevel:1,voice,woodPractice:practice};
  const audio={unlock(){},play(){},canSpeak:()=>canSpeak,voice:text=>spoken.push(text),cancelTimed(){cancelled++},speakTimed(text,finish,ms,start){cue={text,finish,start}}};
  const register=(target)=>(name,fn,options={})=>{(events[target+name]??=[]).push({fn,signal:options.signal})};
  const document={hidden:false,addEventListener:register('document')};
@@ -106,10 +106,24 @@ for (const releasedPointer of [1, 2]) {
  assert(!button.classList.contains('walking'),'red stops the walking cue even while the controlling pointer is held');
  assert(!game.node('#wood-kid').classList.contains('walking'),'red freezes the character immediately');
  button.pointerup(pointer(releasedPointer));
+ assert.equal(button.classList.contains('released'),releasedPointer===1,
+  'only a deliberate release of the controlling finger displays a check');
  game.run();
  assert.equal(game.node('#wood-status').textContent.includes('再試'), releasedPointer === 2,
   'the red-light grace period checks whether the controlling finger was released');
 }
+const practiceGame=fixture({practice:true});
+practiceGame.cue.finish();practiceGame.run();practiceGame.cue.start();
+const practiceButton=practiceGame.node('#wood-hold');
+practiceButton.pointerdown(pointer(1));
+practiceGame.cue.finish();practiceGame.run();
+const practiceProgress=practiceGame.node('#wood-progress').style.width;
+practiceGame.run();
+assert.equal(practiceGame.node('#wood-progress').style.width,practiceProgress,'holding through red keeps progress in practice');
+assert.equal(practiceGame.spoken.at(-1),'等綠燈，再按住。');
+assert(!practiceGame.node('#wood-status').textContent.includes('再試'));
+practiceButton.pointerup(pointer(1));
+assert(!practiceButton.classList.contains('released'),'an overdue release cannot show the check');
 for (const settings of [{voice:false},{canSpeak:false}]) {
  const game=fixture(settings);
  const cuePicture=()=>game.node('#wood-words').textContent;

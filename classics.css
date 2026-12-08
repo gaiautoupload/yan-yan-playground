@@ -115,6 +115,12 @@
   border-color: transparent;
   transform: translateY(-.12em);
 }
+.wood-hold.stop.released {
+  background: linear-gradient(#fff2bb, #ffe19c);
+  color: #614821;
+}
+.wood-hold.stop.released:enabled::before { content: '✅'; }
+.classic-screen:has(.wood-game) .classic-top .iconbtn { min-width: 44px; min-height: 44px; }
 @keyframes wood-step {
   to { transform: translateY(-3px) rotate(-4deg); }
 }
