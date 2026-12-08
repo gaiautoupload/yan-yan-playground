@@ -103,11 +103,17 @@ for (const releasedPointer of [1, 2]) {
  game.run();
  assert.equal(game.node('#wood-signal').className, 'wood-signal red');
  assert.equal(game.spoken.at(-1),'木頭人！放開手！','the stop cue is requested at the red light');
+ assert(button.classList.contains('release-needed'),'a held finger shows the lift cue');
  assert(!button.classList.contains('walking'),'red stops the walking cue even while the controlling pointer is held');
  assert(!game.node('#wood-kid').classList.contains('walking'),'red freezes the character immediately');
  button.pointerup(pointer(releasedPointer));
  assert.equal(button.classList.contains('released'),releasedPointer===1,
   'only a deliberate release of the controlling finger displays a check');
+ assert.equal(button.classList.contains('release-needed'),releasedPointer===2);
+ if(releasedPointer===1){
+  game.node('#classic-speak').onclick();
+  assert.equal(game.spoken.at(-1),'停住了，等綠燈。','replay confirms a release');
+ }
  game.run();
  assert.equal(game.node('#wood-status').textContent.includes('再試'), releasedPointer === 2,
   'the red-light grace period checks whether the controlling finger was released');
@@ -136,6 +142,8 @@ for (const settings of [{voice:false},{canSpeak:false}]) {
  game.cue.finish();
  game.run();
  assert.equal(cuePicture(),'✋ 🧊','red cue still shows how to stop');
+ assert(!game.node('#wood-hold').classList.contains('release-needed'),'idle fingers already stay off the control');
+ assert.equal(game.node('#wood-hold').textContent,'等綠燈');
 }
 console.log('Woodman picture cues: wait, go and stop stay visible when muted or speech is unavailable.');
 
@@ -161,6 +169,6 @@ reenable.run();
 assert.equal(reenable.node('#wood-signal').className,'wood-signal red');
 assert.equal(speaker.disabled,false);
 speaker.onclick();
-assert.equal(reenable.spoken.at(-1),'木頭人！放開手！');
+assert.equal(reenable.spoken.at(-1),'木頭人！先別動。');
 assert.equal(reenable.node('#wood-signal').className,'wood-signal red');
 console.log('Woodman speaker: enabling voice preserves the green cue and a red replay stays red.');

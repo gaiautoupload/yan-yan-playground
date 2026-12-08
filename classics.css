@@ -110,17 +110,24 @@
 .wood-hold.walking { background: linear-gradient(#e5ffb9, #a8e4a3); }
 .wood-kid.walking { animation: wood-step .38s ease-in-out infinite alternate; }
 .wood-hold.stop:enabled::before {
-  content: '✋';
+  content: '❄';
   animation: none;
   border-color: transparent;
-  transform: translateY(-.12em);
+}
+.wood-hold.stop.release-needed:enabled::before {
+  content: '✋ ↑';
+  animation: wood-lift .72s ease-in-out infinite;
 }
 .wood-hold.stop.released {
-  background: linear-gradient(#fff2bb, #ffe19c);
-  color: #614821;
+  background: linear-gradient(#edf8d9, #d3eaba);
+  color: #36583b;
 }
-.wood-hold.stop.released:enabled::before { content: '✅'; }
+.wood-hold.stop.released:enabled::before { content: '✓'; }
 .classic-screen:has(.wood-game) .classic-top .iconbtn { min-width: 44px; min-height: 44px; }
+@keyframes wood-lift {
+  0% { transform: translateY(.1em); }
+  65%, 100% { transform: translateY(-.13em); }
+}
 @keyframes wood-step {
   to { transform: translateY(-3px) rotate(-4deg); }
 }

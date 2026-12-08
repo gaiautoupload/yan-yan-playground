@@ -37,6 +37,7 @@ function win(title,desc,next,back=menu){
  el.querySelector('#classic-return').onclick=back;
 }
 const woodStopCue='木頭人！放開手！';
+const woodStillCue='木頭人！先別動。';
 function wood(){
  clean();audio.unlock();audio.play('welcome');const token=session,level=state.woodLevel;
  const checkpoint=state.woodCheckpoint?.level===level?state.woodCheckpoint:null;
@@ -45,6 +46,8 @@ function wood(){
  let savedAt=progress;
  const live=()=>session===token&&!done;
  const practice=()=>state.woodPractice===true;
+ const needsRelease=()=>phase==='red'&&heldInput!==null;
+ const stopCue=()=>needsRelease()?woodStopCue:woodStillCue;
  function saveCheckpoint(force=false){
   if(!live())return;
   if(!force&&Math.abs(progress-savedAt)<4)return;
@@ -80,7 +83,10 @@ function wood(){
   mom.classList.toggle('turned',phase==='red');
   words.textContent=paused?'⏸':ready?'⏳':phase==='green'?'👟 ➜ 🏠':'✋ 🧊';
   button.disabled=ready||paused;
-  if(ready||paused)button.textContent=paused?'⏸ 暫停中':voiceAvailable?'🎧 聽完就開始':'⏳ 等一下';
+  if(ready||paused){
+   button.textContent=paused?'⏸ 暫停中':voiceAvailable?'🎧 聽完就開始':'⏳ 等一下';
+   button.setAttribute('aria-label',button.textContent);
+  }
   button.classList.toggle('stop',phase==='red');
   paintMovement();
   const cueInProgress=ready||phase==='green';
@@ -97,8 +103,10 @@ function wood(){
   kid.classList.toggle('walking',walking);
   button.classList.toggle('walking',walking);
   button.classList.toggle('released',phase==='red'&&stoppedOnRed);
+  button.classList.toggle('release-needed',needsRelease());
   if(phase==='green')button.textContent=walking?'正在走':'按住前進';
-  if(phase==='red')button.textContent=stoppedOnRed?'停住了！':penalized&&practice()?'等綠燈':'放開小手';
+  if(phase==='red')button.textContent=stoppedOnRed?'停住了！':needsRelease()?'放開小手':'等綠燈';
+  if(phase==='green'||phase==='red')button.setAttribute('aria-label',button.textContent);
  }
  function paintProgress(){
   kid.style.left=Math.min(86,progress*.86)+'%';meter.style.width=progress+'%';
@@ -130,7 +138,7 @@ function wood(){
  }
  function red(){
   if(!live()||phase!=='green')return;
-  phase='red';paint();audio.play('stop');audio.voice(woodStopCue);
+  phase='red';paint();audio.play('stop');audio.voice(stopCue());
   later(()=>{if(live()&&phase==='red'&&heldInput!==null)caught()},practice()?1200:650);
   later(green,practice()?3200:level>30?2050:2450);
  }
@@ -202,7 +210,7 @@ function wood(){
   audio.unlock();state.voice=true;persist();
   paint();
   if(phase==='paused')audio.voice('現在暫停了，按繼續再開始！');
-  else if(phase==='red')audio.voice(woodStopCue);
+  else if(phase==='red')audio.voice(stoppedOnRed?'停住了，等綠燈。':stopCue());
  };
  paint();
  const introRound=round;
