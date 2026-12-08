@@ -13,6 +13,7 @@ const activities={
  sleep:{icon:'🌙',label:'睡覺',choose:'點點月亮。',do:'把被子拉向小兔，再放手。'}
 };
 const foodNames={'🍌':'香蕉','🍓':'草莓','🥣':'粥'};
+const bathReleaseCue='在浴缸上放手。';
 function guideCheckpoint(saved){
  const care=checkpoint(saved);
  if(!care||typeof saved.doing!=='boolean'||!Array.isArray(saved.done)||saved.done.length>4||new Set(saved.done).size!==saved.done.length||saved.done.some(key=>!Object.hasOwn(activities,key)))return null;
@@ -44,7 +45,7 @@ function start(onBack,restart=false){
  <main class="pretend-room">
  <div class="pretend-window" aria-hidden="true">☀️ ☁️</div><div class="pretend-hearts" aria-hidden="true">♡</div>
  <button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃">
- <span class="bath-tub" aria-hidden="true"><i></i></span><span class="bath-foam" aria-hidden="true"><i></i><i></i><i></i></span><span class="bath-check" aria-hidden="true">✓</span><span class="pretend-pillow" aria-hidden="true"></span>
+ <span class="bath-tub" aria-hidden="true"><i></i></span><span class="bath-foam" aria-hidden="true"><i></i><i></i><i></i></span><span class="bath-check" aria-hidden="true">✓</span><span class="bath-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span><span class="pretend-pillow" aria-hidden="true"></span>
  <span class="pretend-face" aria-hidden="true"><span class="plush-body"></span><span class="plush-ear"></span><span class="plush-ear plush-ear-right"></span><span class="plush-paw"></span><span class="plush-paw plush-paw-right"></span><span class="plush-head"><i class="plush-eye"></i><i class="plush-eye plush-eye-right"></i><i class="plush-nose"></i><i class="plush-smile"></i><span class="pretend-bite"></span></span><span class="plush-arm"></span><span class="plush-arm plush-arm-right"></span><span class="plush-hug-mark">💗</span></span>
  <span class="pretend-blanket" aria-hidden="true"><span class="blanket-star">★</span><span class="blanket-handle"><i>←</i><b>✓</b></span></span><span class="pretend-effect" aria-hidden="true">💛</span><span class="pretend-hug-hearts" aria-hidden="true"><i>💗</i><i>💛</i></span><span class="pretend-hand" aria-hidden="true">👆</span>
  </button>
@@ -56,7 +57,7 @@ function start(onBack,restart=false){
  const baby=screen.querySelector('#pretend-baby'),effect=screen.querySelector('.pretend-effect');
  const blanket=screen.querySelector('.pretend-blanket'),bite=screen.querySelector('.pretend-bite');
  const head=screen.querySelector('.plush-head');
- const tell=text=>{if(live()){screen.querySelector('.pretend-status').textContent=text;sh.say(text)}};
+ const tell=(text,speak=true)=>{if(live()){screen.querySelector('.pretend-status').textContent=text;if(speak)sh.say(text)}};
  function paint(){
   baby.classList.remove('pretend-scrubbing','bath-ready','pretend-hugged');
   bite.classList.remove('pretend-eating');
@@ -66,7 +67,7 @@ function start(onBack,restart=false){
   screen.classList.toggle('pretend-fed', activity==='feed' && fed);
   baby.querySelectorAll('.bath-foam i').forEach(bubble=>bubble.classList.remove('popped'));
   screen.dataset.activity=activity;screen.classList.toggle('is-asleep',sleeping);
-  screen.querySelector('.pretend-hand').textContent=activity==='bath'?'🖐️':activity==='sleep'?(sleeping?'👆 ☀️':'⬅️ 👆'):'👆';
+  screen.querySelector('.pretend-hand').textContent=activity==='bath'?'🖐️ ↔':activity==='sleep'?(sleeping?'👆 ☀️':'⬅️ 👆'):'👆';
   screen.querySelector('.pretend-window').textContent=sleeping?'🌙 ⭐':'☀️ ☁️';
   screen.querySelector('.pretend-food').hidden=activity!=='feed';
   screen.querySelectorAll('[data-activity]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.activity===activity)));
@@ -74,7 +75,7 @@ function start(onBack,restart=false){
   effect.textContent=activity==='feed'?(fed?'😋':food):activity==='bath'?'🫧':activity==='sleep'?(sleeping?'💤':'🌙'):'💛';
   baby.setAttribute('aria-label',activity==='feed'?'餵娃娃吃東西':activity==='bath'?(washed?'再玩一次泡泡':'幫娃娃洗泡泡'):activity==='sleep'?(sleeping?'叫醒娃娃':'拉被子或點一下，哄娃娃睡覺'):'抱抱娃娃');
  }
- function guideCue(){
+ function guideCue(speak=true){
   const next=suggested();
   const item=activities[doing?activity:next];
   screen.classList.toggle('pretend-doing',doing);
@@ -88,7 +89,11 @@ function start(onBack,restart=false){
    b.setAttribute('aria-pressed',String(doing&&b.dataset.activity===activity));
   });
   let line=item?(doing?item.do:item.choose):'小兔好開心，謝謝你！';
-  const pictures={feed:`${food} → 🐰`,bath:'🖐️ → 🫧',hug:'🫶 → 🐰',sleep:'⭐ → 🐰'};
+  const pictures={feed:`${food} → 🐰`,bath:'🖐️ ↔ 🫧',hug:'🫶 → 🐰',sleep:'⭐ → 🐰'};
+  if(doing&&activity==='bath'&&baby.classList.contains('bath-ready')){
+   line=bathReleaseCue;
+   pictures.bath='🖐️ ↑ ✓';
+  }
   if(doing&&activity==='feed'){
    line=choosingFood()?'挑一樣食物。':`把${foodNames[food]}送到小兔嘴邊。`;
    if(choosingFood())pictures.feed='🍌 🍓 🥣';
@@ -96,7 +101,7 @@ function start(onBack,restart=false){
   screen.querySelector('.follow-picture').textContent=doing?pictures[activity]:item?.icon||'💛';
   screen.querySelector('.follow-cue strong').textContent=line;
   screen.querySelector('#pretend-again').hidden=doing||!!next;
-  tell(line);
+  tell(line,speak);
  }
  function feedback(text,complete=true){
   if(guided&&complete){done.add(activity);doing=false}
@@ -106,10 +111,16 @@ function start(onBack,restart=false){
  }
  let completedStrokeDistance=0;
  let drag=null,wash=null,hugging=null,blanketDrag=null,suppressBabyClick=false;const listeners=new AbortController();
+ function showBathReady(ready){
+  if(baby.classList.contains('bath-ready')===ready)return;
+  baby.classList.toggle('bath-ready',ready);
+  if(guided&&doing)guideCue(false);
+ }
  function endWash(keepBubbles) {
   const stroke = wash;
   wash = null;
-  baby.classList.remove('pretend-scrubbing','bath-ready');
+  baby.classList.remove('pretend-scrubbing');
+  showBathReady(false);
   if (!keepBubbles) stroke.poppedBubbles.forEach(bubble => bubble.classList.remove('popped'));
   if (baby.hasPointerCapture(stroke.id)) baby.releasePointerCapture(stroke.id);
  }
@@ -255,7 +266,7 @@ function start(onBack,restart=false){
   baby.classList.toggle('pretend-scrubbing',wash.distance>=24&&endsInside);
   const bubbles=baby.querySelectorAll('.bath-foam i');
   if(!inTub||!distance){
-   baby.classList.toggle('bath-ready',endsInside&&wash.distance>=24&&bathReady(bubbles,wash.distance));
+   showBathReady(endsInside&&wash.distance>=24&&bathReady(bubbles,wash.distance));
    return;
   }
   bubbles.forEach(bubble=>{
@@ -281,7 +292,7 @@ function start(onBack,restart=false){
   const freshBubbles=wash.poppedBubbles.filter(bubble=>!bubble.classList.contains('popped'));
   freshBubbles.forEach(bubble=>bubble.classList.add('popped'));
   if(freshBubbles.length)audio.play('pop');
-  baby.classList.toggle('bath-ready',bathReady(bubbles,wash.distance));
+  showBathReady(bathReady(bubbles,wash.distance));
  };
  baby.onpointerup=e=>{
   if(blanketDrag?.id===e.pointerId){
@@ -332,7 +343,7 @@ function start(onBack,restart=false){
  }
  back.onclick=()=>{stop();if(guided)onBack();else if(hub)hub.returnFromPlay();else sh.renderHome()};
  const prompt=()=>activity==='sleep'&&sleeping?'娃娃睡著了。點點娃娃，就可以叫他起床。':activity==='bath'&&washed?'娃娃洗乾淨了！再點娃娃，可以玩泡泡。':activity==='feed'&&fed?'好好吃！可以換一種食物，再餵一口。':prompts[activity];
- screen.querySelector('#pretend-voice').onclick=()=>{if(guided)guideCue();else tell(prompt())};
+ screen.querySelector('#pretend-voice').onclick=()=>{if(guided)guideCue();else tell(baby.classList.contains('bath-ready')?bathReleaseCue:prompt())};
  paint();save();
  if(guided){screen.querySelector('#pretend-again').onclick=()=>start(onBack,true);guideCue()}
  else tell(saved?prompt():'我們來照顧小兔娃娃！想玩哪一個都可以。');

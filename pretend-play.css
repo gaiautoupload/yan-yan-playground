@@ -121,7 +121,7 @@
   left: 5%;
   font-size: clamp(42px, 13vmin, 82px);
 }
-.bath-tub, .bath-foam, .bath-check { display: none; }
+.bath-tub, .bath-foam, .bath-check, .bath-sparkles { display: none; }
 .pretend-screen[data-activity=bath] .pretend-bed,
 .pretend-screen[data-activity=bath] .pretend-effect { display: none; }
 .pretend-screen[data-activity=bath] .pretend-baby {
@@ -178,15 +178,16 @@
 .bath-foam .popped, :is(.bath-ready,.bath-clean) .bath-foam i { opacity: 0; scale: .65; }
 .pretend-scrubbing .bath-foam i:not(.popped) { box-shadow: 0 2px 0 #4099ab55, inset 0 -4px 7px #74c7e68a, 0 0 9px #fff; }
 .pretend-screen[data-activity=bath] .pretend-hand {
-  top: 68%; left: 30%; bottom: auto; z-index: 3; pointer-events: none;
+  top: 64%; left: 32%; bottom: auto; z-index: 3; pointer-events: none;
+  padding: 4px 7px; border: 2px solid white; border-radius: 18px;
+  background: #f0fcff; color: #285b6e; font-size: clamp(17px, 7vmin, 28px); line-height: 1;
   animation: bath-demo 1.6s ease-in-out infinite alternate;
 }
-@keyframes bath-demo { to { left: 60%; } }
+@keyframes bath-demo { to { left: 54%; } }
 .pretend-screen[data-activity=bath] :is(.bath-clean,.pretend-scrubbing) .pretend-hand { visibility: hidden; }
 @media(prefers-reduced-motion:reduce) {
   .bath-foam i { transition: none; }
   .pretend-screen[data-activity=bath] .pretend-hand { animation: none; }
-  .pretend-screen[data-activity=bath] .pretend-hand::after { content: '↔'; }
 }
 
 /* Keep the pullable blanket inside the tappable bed. */
@@ -407,7 +408,7 @@
 }
 .pretend-screen.is-asleep .plush-eye,
 .pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .plush-eye { width: 11%; height: 12%; background: transparent; border-top: .016em solid #634656; box-shadow: none; }
-.pretend-screen[data-activity=bath] .pretend-face { top: 11%; font-size: min(37cqw, 37cqh); }
+.pretend-screen[data-activity=bath] .pretend-face { top: auto; bottom: 39%; font-size: min(37cqw, 37cqh); }
 .pretend-screen[data-activity=bath] .plush-body { background: #b7dedf; }
 .pretend-screen[data-activity=bath] .pretend-scrubbing .plush-ear {
   transform-origin: 50% 85%;
@@ -430,6 +431,20 @@
   font: 900 clamp(17px, 5vmin, 23px)/1 system-ui, sans-serif;
   pointer-events: none;
 }
+.bath-ready .bath-tub { outline: 3px solid #3d8068; }
+.bath-clean .bath-sparkles {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  inset: 36% 18% auto;
+  z-index: 3;
+  color: #9b6b2c;
+  font: clamp(20px, 8vmin, 34px)/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+.bath-sparkles i { font-style: normal; }
+.bath-sparkles i:nth-child(2) { color: #8267a6; transform: translateY(-.55em); }
+.pretend-guided .bath-clean .pretend-effect { visibility: hidden; }
 .pretend-screen[data-activity=bath] .bath-clean .plush-eye {
   width: 11%; height: 12%;
   background: transparent;
@@ -464,7 +479,7 @@
 .pretend-choose-food .pretend-effect { visibility: hidden; }
 .pretend-guided:not(.pretend-doing) .pretend-hand,
 .pretend-guided:not(.pretend-doing) .pretend-food button::after { visibility: hidden; }
-.pretend-guided.pretend-doing:not([data-activity=feed]) .pretend-baby::after {
+.pretend-guided.pretend-doing:not([data-activity=feed], [data-activity=bath]) .pretend-baby::after {
   content: ''; position: absolute; inset: 3%; border: 3px dashed #9d516d; border-radius: 22px; pointer-events: none;
 }
 .pretend-screen[data-activity=hug] .pretend-baby { --hug-character-size: clamp(86px, 34vmin, 135px); }
