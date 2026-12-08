@@ -477,6 +477,20 @@
 .pretend-tools .care-next { outline: 3px solid #9d516d; outline-offset: -5px; }
 .pretend-guided .follow-cue { min-height: 56px; }
 .pretend-reaction .follow-cue { color: #365c44; background: #e8f7d8; }
+.pretend-reaction .care-next::after {
+  content: '➜' / '';
+  position: absolute;
+  inset: 3px 3px auto auto;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #fff8e7;
+  color: #7c3555;
+  font: bold 14px/1 system-ui, sans-serif;
+  pointer-events: none;
+}
 .pretend-guided .follow-picture { flex: none; white-space: nowrap; font-size: clamp(20px, 7vmin, 33px); }
 .pretend-guided .pretend-food {
   gap: clamp(4px, 2vw, 10px);
