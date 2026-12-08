@@ -191,9 +191,11 @@
 }
 
 /* Keep the pullable blanket inside the tappable bed. */
-.pretend-blanket, .pretend-pillow { display: none; }
+.pretend-blanket, .pretend-pillow, .blanket-target { display: none; }
 .pretend-screen[data-activity=sleep] .pretend-bed { display: none; }
 .pretend-screen[data-activity=sleep] .pretend-baby {
+  --blanket-start: 55%;
+  --blanket-finish: 39%;
   flex: none;
   width: min(76%, 290px, 68dvh);
   min-height: 0;
@@ -224,10 +226,17 @@
   background: #fff4f1;
 }
 .pretend-screen[data-activity=sleep] .pretend-baby:active { transform: none; }
+.pretend-screen[data-activity=sleep]:not(.is-asleep, .pretend-guided:not(.pretend-doing)) .blanket-target {
+  position: absolute;
+  inset: 6% auto 6% var(--blanket-finish);
+  display: block;
+  border-left: 3px dashed #9972b7;
+  pointer-events: none;
+}
 .pretend-screen[data-activity=sleep] .pretend-blanket {
   display: block;
   position: absolute;
-  inset: 6% 2% 6% calc(55% - 16% * var(--blanket-pull, 0));
+  inset: 6% 2% 6% calc(var(--blanket-start) - (var(--blanket-start) - var(--blanket-finish)) * var(--blanket-pull, 0));
   border-radius: 12px;
   border-left: 7px solid #eee0fc;
   background:
@@ -256,7 +265,7 @@
   position: absolute;
   top: 50%; left: 0;
   translate: -24% -50%;
-  width: clamp(36px, 21cqw, 50px); aspect-ratio: 1;
+  width: clamp(44px, 21cqw, 52px); aspect-ratio: 1;
   place-items: center;
   border: 2px solid white; border-radius: 50%;
   background: #ffe7a8; color: #563575;
@@ -269,6 +278,7 @@
 .pretend-screen .pretend-tuck-ready .blanket-handle {
   background: #d8f4cb; color: #28573e;
 }
+.pretend-screen .pretend-tuck-ready .pretend-blanket { outline: 3px solid #448568; }
 .pretend-tuck-ready .blanket-handle i { display: none; }
 .pretend-tuck-ready .blanket-handle b { display: block; }
 .pretend-baby:not(.pretend-tucking) .blanket-handle i { animation: blanket-nudge 1.6s ease-in-out infinite; }
@@ -479,12 +489,13 @@
 .pretend-choose-food .pretend-effect { visibility: hidden; }
 .pretend-guided:not(.pretend-doing) .pretend-hand,
 .pretend-guided:not(.pretend-doing) .pretend-food button::after { visibility: hidden; }
-.pretend-guided.pretend-doing:not([data-activity=feed], [data-activity=bath]) .pretend-baby::after {
-  content: ''; position: absolute; inset: 3%; border: 3px dashed #9d516d; border-radius: 22px; pointer-events: none;
-}
 .pretend-screen[data-activity=hug] .pretend-baby { --hug-character-size: clamp(86px, 34vmin, 135px); }
 .pretend-screen[data-activity=hug] .pretend-face { font-size: var(--hug-character-size); }
 .pretend-guided.pretend-doing[data-activity=hug] .pretend-baby::after {
+  content: '';
+  position: absolute;
+  border: 3px dashed #9d516d;
+  pointer-events: none;
   inset: 50% auto auto 50%;
   width: min(91%, calc(var(--hug-character-size) * 1.27));
   height: min(92%, calc(var(--hug-character-size) * 1.4));

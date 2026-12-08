@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function fixture(){
- let screen,ghost=null;const spoken=[];
+ let screen,ghost=null;const spoken=[],cancelled=[];
  function node(){const attrs={},classes=new Set(),captured=new Set();return {querySelectorAll:()=>[],contains(target){return target===this},dataset:{},style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},isConnected:true,textContent:'',hidden:false,offsetWidth:10,
   classList:{add:(...a)=>a.forEach(x=>classes.add(x)),remove:(...a)=>a.forEach(x=>classes.delete(x)),contains:c=>classes.has(c),toggle:(c,v)=>v?classes.add(c):classes.delete(c)},
   setAttribute:(k,v)=>attrs[k]=v,getAttribute:k=>attrs[k],click(){this.onclick?.()},
@@ -12,12 +12,13 @@ function fixture(){
  const map={'.pretend-bed':node(),'#pretend-baby':baby,'.pretend-effect':effect,'.pretend-status':status,'.pretend-window':node(),'.pretend-hand':node(),'.pretend-face':node(),'.pretend-food':node(),'.pretend-blanket':node(),'.pretend-bite':node(),'.plush-head':node(),'#pretend-home':node(),'#pretend-voice':node(),'.follow-picture':node(),'.follow-cue strong':node(),'#pretend-again':node()};
  screen=Object.assign(node(),{querySelector:q=>q==='.pretend-drag-food'?ghost:map[q],querySelectorAll:q=>q==='[data-food]'?food:modes,appendChild:g=>{ghost=g}});
  const listeners={};const document={hidden:false,createElement:node,addEventListener:(name,fn)=>listeners[name]=fn};
- const window={addEventListener:(name,fn)=>listeners[name]=fn,YanSpeech:{cancel(){}},YanClassicAudio:{unlock(){},play(){}},YanClassicShared:{state:{},persist(){},app:{querySelector:()=>screen},say:t=>spoken.push(t),renderHome(){screen.isConnected=false}}};
+ const voice={id:0,cancel(){},cancelIf(id){if(id===this.id)cancelled.push(id)}};
+ const window={addEventListener:(name,fn)=>listeners[name]=fn,YanSpeech:voice,YanClassicAudio:{unlock(){},play(){}},YanClassicShared:{state:{},persist(){},app:{querySelector:()=>screen},say(t){voice.id++;return spoken.push(t)},renderHome(){screen.isConnected=false}}};
  vm.runInNewContext(fs.readFileSync(require('node:path').join(__dirname,'../pretend-play.js'),'utf8'),{window,document,AbortController});
  window.YanPretendPlay.start();modes[0].click();
  const event=(x,y,id=1)=>({clientX:x,clientY:y,pointerId:id,button:0,preventDefault(){}});
  const begin=()=>{food[1].onpointerdown(event(10,10));food[1].onpointermove(event(140,140))};
- return {food,modes,baby,effect,status,screen,window,document,listeners,event,begin,ghost:()=>ghost,spoken,map};
+ return {food,modes,baby,effect,status,screen,window,document,listeners,event,begin,ghost:()=>ghost,spoken,cancelled,map};
 }
 for(const cancel of ['pointercancel','lostpointercapture','blur','visibilitychange','mode','stop']){
  const f=fixture();f.begin();assert(f.ghost(),'drag image appears');
@@ -96,7 +97,7 @@ for (const end of ['tuck','short','wrong-way','outside','cancel','capture-loss',
  else if(end==='capture-loss')bed.baby.onlostpointercapture(bed.event(140,150));
  else if(end==='resize')bed.listeners.resize();
  else if(end==='switch')bed.modes[0].click();
- const release={short:[155,150],'wrong-way':[192,150],outside:[140,230]}[end]||[140,150];
+ const release={short:[155,150],'wrong-way':[192,150],outside:[140,205]}[end]||[140,150];
  if(end==='outside')bed.listeners.pointerup({...bed.event(...release),target:bed.screen});
  else bed.baby.onpointerup(bed.event(...release));
  bed.baby.click();
@@ -337,8 +338,27 @@ assert.equal(guided.spoken.at(-1),'點點小碗。');
 guided.baby.click();
 assert(guided.modes[0].classList.contains('care-next'),'tapping the doll before choosing an activity does not advance');
 guided.modes[3].click();
-assert.equal(guided.spoken.at(-1),'把被子拉向小兔，再放手。');
-guided.baby.click();
+assert.equal(guided.spoken.at(-1),'把星星被子拉向小兔。');
+assert.equal(guided.map['.follow-picture'].textContent,'🐰 ← ⭐');
+const guidedBlanket=guided.map['.pretend-blanket'];
+guidedBlanket.contains=target=>target===guidedBlanket;
+const beginTuck=()=>{
+ guided.baby.onpointerdown({...guided.event(170,150),target:guidedBlanket});
+ guided.baby.onpointermove(guided.event(140,150));
+ assert.equal(guided.map['.follow-cue strong'].textContent,'放手，幫小兔蓋被子。');
+ assert(!guided.modes[3].classList.contains('care-done'));
+};
+beginTuck();
+guided.map['#pretend-voice'].click();
+assert.equal(guided.spoken.at(-1),'放手，幫小兔蓋被子。');
+const releaseVoice=guided.window.YanSpeech.id;
+guided.listeners.resize();
+assert(guided.cancelled.includes(releaseVoice),'an interrupted pull cancels the replayed release cue');
+guided.baby.onpointerup(guided.event(140,150));
+assert.equal(guided.map['.follow-cue strong'].textContent,'把星星被子拉向小兔。');
+assert(!guided.modes[3].classList.contains('care-done'));
+beginTuck();
+guided.baby.onpointerup(guided.event(140,150));
 assert(guided.modes[3].classList.contains('care-done'),'putting the doll to bed first is supported');
 assert.equal(guided.spoken.at(-1),'點點小碗。');
 guided.baby.click();
