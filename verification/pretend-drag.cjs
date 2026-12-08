@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function fixture(){
  let screen,ghost=null;const spoken=[];
- function node(){const attrs={},classes=new Set(),captured=new Set();return {querySelectorAll:()=>[],dataset:{},style:{},isConnected:true,textContent:'',hidden:false,offsetWidth:10,
+ function node(){const attrs={},classes=new Set(),captured=new Set();return {querySelectorAll:()=>[],dataset:{},style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},isConnected:true,textContent:'',hidden:false,offsetWidth:10,
   classList:{add:(...a)=>a.forEach(x=>classes.add(x)),remove:(...a)=>a.forEach(x=>classes.delete(x)),contains:c=>classes.has(c),toggle:(c,v)=>v?classes.add(c):classes.delete(c)},
   setAttribute:(k,v)=>attrs[k]=v,getAttribute:k=>attrs[k],click(){this.onclick?.()},
   setPointerCapture:id=>captured.add(id),hasPointerCapture:id=>captured.has(id),releasePointerCapture:id=>captured.delete(id),
@@ -73,7 +73,7 @@ for (const end of ['tuck','short','wrong-way','outside','cancel','capture-loss',
  assert(bed.baby.hasPointerCapture(1));
  assert(bed.baby.classList.contains('pretend-tucking'));
  bed.baby.onpointermove(bed.event(155,150));
- assert.equal(blanket.style.scale,'1.15 1','blanket follows a partial pull');
+ assert.equal(blanket.style['--blanket-pull'],'0.625','blanket follows a partial pull');
  assert(!bed.baby.classList.contains('pretend-tuck-ready'),'a short pull keeps the arrow');
  bed.baby.onpointermove(bed.event(140,150));
  assert(bed.baby.classList.contains('pretend-tuck-ready'),'a full pull signals release while the doll is awake');
@@ -90,7 +90,7 @@ for (const end of ['tuck','short','wrong-way','outside','cancel','capture-loss',
  bed.baby.onpointerup(bed.event(...release));
  bed.baby.click();
  assert.equal(inBed(),end==='tuck',end+' ends in the expected sleep state');
- assert.equal(blanket.style.scale,'',end+' clears live blanket styling');
+ assert.equal(blanket.style['--blanket-pull'],undefined,end+' clears live blanket styling');
  assert(!bed.baby.hasPointerCapture(1));
  assert(!bed.baby.classList.contains('pretend-tucking'));
  assert(!bed.baby.classList.contains('pretend-tuck-ready'));
@@ -315,7 +315,7 @@ assert.equal(guided.spoken.at(-1),'點點小碗。');
 guided.baby.click();
 assert(guided.modes[0].classList.contains('care-next'),'tapping the doll before choosing an activity does not advance');
 guided.modes[3].click();
-assert.equal(guided.spoken.at(-1),'把被子拉向小兔。');
+assert.equal(guided.spoken.at(-1),'把被子拉向小兔，再放手。');
 guided.baby.click();
 assert(guided.modes[3].classList.contains('care-done'),'putting the doll to bed first is supported');
 assert.equal(guided.spoken.at(-1),'點點小碗。');

@@ -10,7 +10,7 @@ const activities={
  feed:{icon:'🥣',label:'餵飯',choose:'點點小碗。',do:'把食物送到小兔嘴邊。'},
  bath:{icon:'🛁',label:'洗澡',choose:'點點浴缸。',do:'用手幫小兔搓泡泡。'},
  hug:{icon:'🤗',label:'抱抱',choose:'點點抱抱的圖。',do:'按住小兔，再放開。'},
- sleep:{icon:'🌙',label:'睡覺',choose:'點點月亮。',do:'把被子拉向小兔。'}
+ sleep:{icon:'🌙',label:'睡覺',choose:'點點月亮。',do:'把被子拉向小兔，再放手。'}
 };
 function guideCheckpoint(saved){
  const care=checkpoint(saved);
@@ -38,7 +38,7 @@ function start(onBack,restart=false){
  <main class="pretend-room">
  <div class="pretend-window" aria-hidden="true">☀️ ☁️</div><div class="pretend-hearts" aria-hidden="true">♡</div>
  <button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃">
- <span class="bath-tub" aria-hidden="true">🛁</span><span class="bath-foam" aria-hidden="true"><i></i><i></i><i></i></span>
+ <span class="bath-tub" aria-hidden="true">🛁</span><span class="bath-foam" aria-hidden="true"><i></i><i></i><i></i></span><span class="pretend-pillow" aria-hidden="true"></span>
  <span class="pretend-face" aria-hidden="true"><span class="plush-body"></span><span class="plush-ear"></span><span class="plush-ear plush-ear-right"></span><span class="plush-paw"></span><span class="plush-paw plush-paw-right"></span><span class="plush-head"><i class="plush-eye"></i><i class="plush-eye plush-eye-right"></i><i class="plush-nose"></i><i class="plush-smile"></i><span class="pretend-bite"></span></span><span class="plush-arm"></span><span class="plush-arm plush-arm-right"></span><span class="plush-hug-mark">💗</span></span>
  <span class="pretend-blanket" aria-hidden="true"></span><span class="pretend-effect" aria-hidden="true">💛</span><span class="pretend-hug-hearts" aria-hidden="true"><i>💗</i><i>💛</i></span><span class="pretend-hand" aria-hidden="true">👆</span>
  </button>
@@ -122,7 +122,7 @@ function start(onBack,restart=false){
   const {id}=blanketDrag;
   blanketDrag=null;
   baby.classList.remove('pretend-tucking','pretend-tuck-ready');
-  blanket.style.scale='';
+  blanket.style.removeProperty('--blanket-pull');
   if(baby.hasPointerCapture(id))baby.releasePointerCapture(id);
  }
  function setSleeping(next){
@@ -190,7 +190,7 @@ function start(onBack,restart=false){
   const dx=blanketDrag.x-event.clientX;
   if(Math.hypot(dx,event.clientY-blanketDrag.y)>=8)suppressBabyClick=true;
   const covered=Math.max(0,Math.min(1,dx/blanketDrag.distance));
-  blanket.style.scale=(1+.24*covered)+' 1';
+  blanket.style.setProperty('--blanket-pull',String(covered));
   const canTuck=covered===1&&reachesBaby(event);
   baby.classList.toggle('pretend-tuck-ready',canTuck);
   return canTuck;
