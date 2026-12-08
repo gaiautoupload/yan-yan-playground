@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-function fixture({voice=true,canSpeak=true,practice=false}={}){
+function fixture({voice=true,canSpeak=true,practice=false,savedProgress=0}={}){
  let next=0;const jobs=new Map(),nodes=new Map(),events={},spoken=[];let cue,cancelled=0;
  const node=id=>{
   if(!nodes.has(id)){
@@ -12,6 +12,7 @@ function fixture({voice=true,canSpeak=true,practice=false}={}){
  };
  const app={querySelector:node};
  const state={woodLevel:1,voice,woodPractice:practice};
+ if(savedProgress)state.woodCheckpoint={level:1,progress:savedProgress,misses:0};
  const audio={unlock(){},play(){},canSpeak:()=>canSpeak,voice:text=>spoken.push(text),cancelTimed(){cancelled++},speakTimed(text,finish,ms,start){cue={text,finish,start}}};
  const register=(target)=>(name,fn,options={})=>{(events[target+name]??=[]).push({fn,signal:options.signal})};
  const document={hidden:false,addEventListener:register('document')};
@@ -118,7 +119,7 @@ for (const releasedPointer of [1, 2]) {
  assert.equal(game.node('#wood-status').textContent.includes('再試'), releasedPointer === 2,
   'the red-light grace period checks whether the controlling finger was released');
 }
-const practiceGame=fixture({practice:true});
+const practiceGame=fixture({practice:true,savedProgress:10});
 practiceGame.cue.finish();practiceGame.run();practiceGame.cue.start();
 const practiceButton=practiceGame.node('#wood-hold');
 practiceButton.pointerdown(pointer(1));
@@ -130,6 +131,41 @@ assert.equal(practiceGame.spoken.at(-1),'等綠燈，再按住。');
 assert(!practiceGame.node('#wood-status').textContent.includes('再試'));
 practiceButton.pointerup(pointer(1));
 assert(!practiceButton.classList.contains('released'),'an overdue release cannot show the check');
+
+const warmup=fixture({practice:true});
+const warmupButton=warmup.node('#wood-hold');
+warmup.cue.finish();
+for(let i=0;i<40;i++)warmup.run();
+assert.equal(warmup.spoken.at(-1),'綠燈亮了，按住小手。');
+assert.equal(warmup.node('#wood-signal').className,'wood-signal green','the first green waits for the child');
+warmupButton.pointerdown(pointer(1));
+warmup.run();
+warmupButton.pointerup(pointer(1));
+for(let i=0;i<12;i++)warmup.run();
+assert.equal(warmup.node('#wood-signal').className,'wood-signal green','quick release does not end practice');
+function warmupHold(){
+ warmupButton.pointerdown(pointer(1));
+ for(let i=0;i<7;i++)warmup.run();
+ assert.equal(warmup.node('#wood-signal').className,'wood-signal red');
+}
+warmupHold();
+const warmupProgress=warmup.node('#wood-progress').style.width;
+for(let i=0;i<45;i++)warmup.run();
+assert.equal(warmup.node('#wood-signal').className,'wood-signal red','practice red waits for release');
+assert.equal(warmup.node('#wood-progress').style.width,warmupProgress,'red keeps all progress');
+warmupButton.pointercancel(pointer(1));
+warmup.run();
+assert(!warmupButton.classList.contains('released'),'cancelling a gesture does not count as release');
+warmupHold();
+warmupButton.pointerup(pointer(2));
+assert(warmupButton.classList.contains('release-needed'),'a second finger cannot complete the lesson');
+warmupButton.pointerup(pointer(1));
+assert(warmupButton.classList.contains('released'),'deliberate release shows a check');
+warmup.run();
+assert.equal(warmup.cue.text,'一、二、三！','one successful release starts the regular countdown');
+warmup.cue.start();
+assert.equal(warmup.node('#wood-signal').className,'wood-signal green');
+console.log('Woodman warmup: waiting for a hold, early release, canceled input, and confirmed release passed.');
 for (const settings of [{voice:false},{canSpeak:false}]) {
  const game=fixture(settings);
  const cuePicture=()=>game.node('#wood-words').textContent;
