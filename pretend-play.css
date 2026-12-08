@@ -5,7 +5,6 @@
 .pretend-hearts{position:absolute;right:15px;top:24px;font-size:20px;max-width:40px;line-height:1.5}
 .pretend-baby{position:relative;margin:auto 0;min-height:150px;width:64%;flex:1;max-height:330px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;touch-action:manipulation;z-index:1}
 .pretend-face{font-size:clamp(100px,32vw,160px);filter:drop-shadow(0 8px 0 #c0927133)}
-.pretend-screen[data-activity=hug] .pretend-hugging .pretend-face{animation:none;transform:scale(.96)}
 .pretend-effect{position:absolute;bottom:12%;right:0;font-size:55px}.pretend-hand{position:absolute;bottom:5%;left:15%;font-size:28px}
 .pretend-bed{position:absolute;bottom:15%;font-size:100px;opacity:.3}.pretend-food{display:flex;gap:16px;padding:8px;z-index:2;flex:none}.pretend-food[hidden]{display:none}
 .pretend-food button{min-width:65px;min-height:60px;border:3px solid white;background:#fff8d3;border-radius:18px;font-size:36px;touch-action:manipulation}
@@ -96,7 +95,7 @@
 .pretend-screen[data-activity=hug] .pretend-room {
   background: radial-gradient(ellipse at 50% 85%, #f6b8ae 0 28%, transparent 29%), linear-gradient(#ffe4de 70%, #ebcaa9 70%);
 }
-.pretend-hug-hearts { display: none; }
+.pretend-hug-hearts, .pretend-hug-check { display: none; }
 .pretend-screen[data-activity=hug] .pretend-hugged .pretend-hug-hearts {
   position: absolute; inset: 0; display: block; pointer-events: none;
 }
@@ -491,6 +490,23 @@
 .pretend-guided:not(.pretend-doing) .pretend-food button::after { visibility: hidden; }
 .pretend-screen[data-activity=hug] .pretend-baby { --hug-character-size: clamp(86px, 34vmin, 135px); }
 .pretend-screen[data-activity=hug] .pretend-face { font-size: var(--hug-character-size); }
+.pretend-screen[data-activity=hug] .pretend-hugging .pretend-hug-check {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  translate: calc(var(--hug-character-size) * .46) calc(var(--hug-character-size) * -.63);
+  display: grid;
+  place-items: center;
+  width: clamp(30px, 9vmin, 42px);
+  aspect-ratio: 1;
+  border: 2px solid white;
+  border-radius: 50%;
+  color: #2b6146;
+  background: #dff6d3;
+  font: 900 clamp(19px, 6vmin, 27px)/1 system-ui, sans-serif;
+  pointer-events: none;
+}
 .pretend-guided.pretend-doing[data-activity=hug] .pretend-baby::after {
   content: '';
   position: absolute;
@@ -502,7 +518,7 @@
   translate: -50% -50%;
   border-radius: 29px;
 }
-.pretend-guided.pretend-doing[data-activity=hug] .pretend-hugging::after { border-style: solid; border-color: #a75370; }
+.pretend-guided.pretend-doing[data-activity=hug] .pretend-hugging::after { border-style: solid; border-color: #478265; }
 @media (orientation: landscape) and (max-height: 500px) {
   .pretend-face { font-size: min(24dvh, 105px); }
   .pretend-guided .pretend-food { gap: 3px; padding: 4px; margin-block-end: 0; }
