@@ -287,7 +287,7 @@ function start(onBack,restart=false){
  // Some touch and mouse transitions deliver the final events to the surrounding room.
  for(const type of ['pointermove','pointerup','pointercancel']){
   window.addEventListener(type,event=>{
-   if(wash?.id===event.pointerId&&!baby.contains(event.target))baby['on'+type](event);
+   if((hugging===event.pointerId||wash?.id===event.pointerId)&&!baby.contains(event.target))baby['on'+type](event);
   },{signal:listeners.signal});
  }
  baby.onclick=event=>{

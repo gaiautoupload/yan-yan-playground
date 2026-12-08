@@ -173,10 +173,10 @@ console.log('Hug interruption: cancelled late clicks ignored; deliberate new hug
 const hugged=fixture();
 hugged.modes[2].click();
 hugged.baby.onpointerdown(hugged.event(150,150));
-hugged.baby.onpointermove(hugged.event(260,250));
+hugged.listeners.pointermove({...hugged.event(260,250),target:hugged.screen});
 assert(!hugged.baby.classList.contains('pretend-hugging'),'moving away lowers the arms before release');
 assert(hugged.baby.hasPointerCapture(1),'the same pointer can return to the bunny');
-hugged.baby.onpointerup(hugged.event(260,250));
+hugged.listeners.pointerup({...hugged.event(260,250),target:hugged.screen});
 hugged.baby.click();
 assert(!hugged.spoken.some(s=>s.startsWith('抱緊緊')),'a release past the bunny does not complete a hug');
 hugged.baby.onpointerdown(hugged.event(150,150));

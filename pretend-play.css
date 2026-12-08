@@ -97,7 +97,7 @@
   background: radial-gradient(ellipse at 50% 85%, #f6b8ae 0 28%, transparent 29%), linear-gradient(#ffe4de 70%, #ebcaa9 70%);
 }
 .pretend-hug-hearts { display: none; }
-.pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .pretend-hug-hearts {
+.pretend-screen[data-activity=hug] .pretend-hugged .pretend-hug-hearts {
   position: absolute; inset: 0; display: block; pointer-events: none;
 }
 .pretend-hug-hearts i {
@@ -320,6 +320,16 @@
 .pretend-screen[data-activity=hug] .plush-arm-right { left: auto; right: 9%; transform: rotate(-21deg); }
 .pretend-screen[data-activity=hug] .pretend-hugging .plush-arm { transform: translateX(.16em) rotate(8deg); }
 .pretend-screen[data-activity=hug] .pretend-hugging .plush-arm-right { transform: translateX(-.16em) rotate(-8deg); }
+.pretend-screen[data-activity=hug] .pretend-hugging .plush-body {
+  box-shadow: 0 0 .14em .05em #fff0c9;
+}
+.pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .plush-head::before,
+.pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .plush-head::after { background: #efa8b7; }
+.pretend-screen[data-activity=hug] .pretend-hugged .plush-smile {
+  width: 24%; height: 18%; left: 38%;
+  background: #b76d86;
+  border-radius: 24% 24% 50% 50%;
+}
 .pretend-screen[data-activity=hug] .pretend-hugged .plush-hug-mark {
   display: block;
   position: absolute;
@@ -431,6 +441,15 @@
 .pretend-guided:not(.pretend-doing) .pretend-food button::after { visibility: hidden; }
 .pretend-guided.pretend-doing:not([data-activity=feed]) .pretend-baby::after {
   content: ''; position: absolute; inset: 3%; border: 3px dashed #9d516d; border-radius: 22px; pointer-events: none;
+}
+.pretend-screen[data-activity=hug] .pretend-baby { --hug-character-size: clamp(86px, 34vmin, 135px); }
+.pretend-screen[data-activity=hug] .pretend-face { font-size: var(--hug-character-size); }
+.pretend-guided.pretend-doing[data-activity=hug] .pretend-baby::after {
+  inset: 50% auto auto 50%;
+  width: min(91%, calc(var(--hug-character-size) * 1.27));
+  height: min(92%, calc(var(--hug-character-size) * 1.4));
+  translate: -50% -50%;
+  border-radius: 29px;
 }
 .pretend-guided.pretend-doing[data-activity=hug] .pretend-hugging::after { border-style: solid; border-color: #a75370; }
 @media (orientation: landscape) and (max-height: 500px) {
