@@ -43,12 +43,13 @@ function syncSkip(){
  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();skipRelay()});
  app.appendChild(btn);
 }
-let libraryReturnGroup;
+let libraryReturnGroup,freeReturn;
 function run(id,i,mixed,randomMode){
  const g=groups.find(x=>x[0]===id),item=g&&g[4][i],mod=item&&window[item[3]],fn=item&&(item[4]||'start');
  if(!mod||typeof mod[fn]!=='function')return false;
  const library=app.querySelector('#yan-hub');
  libraryReturnGroup=library ? library.dataset.group || null : undefined;
+ freeReturn=null;
  window.YanSpeech?.cancel();menuGroup=id;active=id;index=i;relay=false;surprise=false;state.yanHubLast=state.yanHubLast||{};state.yanHubLast[id]=i;state.yanHubLastPlayed={id,i};persist();mod[fn]();syncSkip();return true;
 }
 // v331: cross-world relay has a distinct name from the existing passport surprise game; v330: cross-world surprise relay; skip the four most recently launched games.
@@ -80,11 +81,12 @@ function pickSurprise(){
  persist();return true;
 }
 let libraryExtras;
-let guidedReturn;
+let cardReturn;
 function enteredFromLibrary(){return libraryReturnGroup!==undefined}
 function returnFromPlay(){
  if(enteredFromLibrary()){
   menuGroup=libraryReturnGroup;
+  cardReturn=freeReturn;
   window.YanClassics.menu();
  }else sh.renderHome();
 }
@@ -102,13 +104,15 @@ function show(id){
  if(!g){
   const saved=lastPlayed();
   el.innerHTML='<div class="hub-head">遊戲圖書館</div>'
-   +'<div class="hub-quick" role="group" aria-label="馬上玩">'+quickGames.map(([category,i])=>{
-    const [icon,title]=entryFor(category,i).item;
-    return '<button class="hub-quick-card" data-p="'+category+':'+i+'"><span aria-hidden="true">'+icon+'</span><b>'+title+'</b></button>';
-   }).join('')+'</div>'
-   +'<section class="hub-guided" aria-label="跟著玩"><h2>🎧 跟著玩</h2><div class="hub-quick">'+guidedGames.map(([kind,icon,title])=>
+   +'<nav class="hub-shelf-nav" aria-label="選擇玩法"><button data-shelf="hub-guided-shelf" aria-controls="hub-guided-shelf"><span aria-hidden="true">🎧</span>跟著玩</button>'
+   +'<button data-shelf="hub-free-shelf" aria-controls="hub-free-shelf"><span aria-hidden="true">🧸</span>自由玩</button></nav>'
+   +'<section id="hub-guided-shelf" class="hub-guided" aria-label="跟著玩" tabindex="-1"><h2><span aria-hidden="true">🎧</span> 跟著玩</h2><div class="hub-quick">'+guidedGames.map(([kind,icon,title])=>
     '<button class="hub-quick-card" data-guided="'+kind+'"><span aria-hidden="true">'+icon+'</span><b>'+title+'</b></button>'
    ).join('')+'</div></section>'
+   +'<section id="hub-free-shelf" class="hub-free" aria-label="自由玩" tabindex="-1"><h2><span aria-hidden="true">🧸</span> 自由玩</h2><div class="hub-quick" role="group" aria-label="馬上玩">'+quickGames.map(([category,i])=>{
+    const [icon,title]=entryFor(category,i).item;
+    return '<button class="hub-quick-card" data-p="'+category+':'+i+'"><span aria-hidden="true">'+icon+'</span><b>'+title+'</b></button>';
+   }).join('')+'</div></section>'
    +(saved?'<button class="hub-continue" data-continue="'+saved.id+':'+saved.i+'">▶ 繼續上次：'+saved.item[1]+'</button>':'')
    +'<div class="hub-cats">'+libraryCategories.map(([category,icon,title,description])=>
     '<button class="hub-cat" data-g="'+category+'"><span class="hub-category-icon" aria-hidden="true">'+icon+'</span><b>'+title+'</b><small>'+description+'</small></button>'
@@ -129,18 +133,24 @@ function enhance(){
  const m=app.querySelector('.classic-menu');if(!m||m.querySelector('#yan-hub'))return;
  active=null;relay=false;surprise=false; // Returning to menu ends relay; ordinary game launches stay ordinary.
  libraryReturnGroup=undefined;
+ freeReturn=null;
  m.classList.add('allow-scroll','yan-unified');
  const el=document.createElement('section');el.id='yan-hub';m.insertBefore(el,m.querySelector('.classic-audio-controls'));
  el.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.hasAttribute('data-g'))show(b.dataset.g);
+ if(b.hasAttribute('data-shelf')){
+  const shelf=el.querySelector('#'+b.dataset.shelf);
+  shelf.focus({preventScroll:true});
+  shelf.scrollIntoView({block:'start'});
+ }
+ else if(b.hasAttribute('data-g'))show(b.dataset.g);
  else if(b.hasAttribute('data-back'))show();
  else if(b.hasAttribute('data-guided')){
   window.YanSpeech?.cancel();
   const {guided}=b.dataset;
   const scrollTop=m.scrollTop;
   const onBack=()=>{
-   guidedReturn={guided,scrollTop};menuGroup=null;window.YanClassics.menu();
+   cardReturn={selector:`[data-guided="${guided}"]`,scrollTop};menuGroup=null;window.YanClassics.menu();
   };
   if(guided==='seek')window.YanHideSeek?.start(false,onBack);
   else if(guided==='care')window.YanPretendPlay?.start(onBack);
@@ -154,13 +164,20 @@ function enhance(){
  else if(b.hasAttribute('data-fav-remove')){const [g,i]=b.dataset.favRemove.split(':');toggleFavorite(g,Number(i));show()}
  else if(b.hasAttribute('data-fav-launch')){const [g,i]=b.dataset.favLaunch.split(':');run(g,Number(i),false)}
  else if(b.hasAttribute('data-continue')){const [g,i]=b.dataset.continue.split(':');run(g,Number(i),false)}
- else if(b.hasAttribute('data-p')){const [g,i]=b.dataset.p.split(':');run(g,Number(i),false)}
+ else if(b.hasAttribute('data-p')){
+  const [g,i]=b.dataset.p.split(':');
+  const fromFreeShelf=b.closest('#hub-free-shelf');
+  const scrollTop=m.scrollTop;
+  if(run(g,Number(i),false)&&fromFreeShelf)freeReturn={selector:`[data-p="${g}:${i}"]`,scrollTop};
+ }
  else if(b.hasAttribute('data-r'))run(b.dataset.r,Number(b.dataset.n),true);
  });show(menuGroup);
- if(guidedReturn){
-  const {guided,scrollTop}=guidedReturn;guidedReturn=null;
+ if(cardReturn){
+  const {selector,scrollTop}=cardReturn;cardReturn=null;
   m.scrollTop=scrollTop;
-  el.querySelector(`[data-guided="${guided}"]`)?.focus({preventScroll:true});
+  const card=el.querySelector(selector);
+  card?.focus({preventScroll:true});
+  card?.scrollIntoView({block:'nearest',inline:'nearest'});
  }
 }
 function nextOnWin(){
