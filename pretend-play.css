@@ -371,7 +371,7 @@
 .plush-eye-right { left: auto; right: 25%; }
 .plush-nose { top: 55%; left: 46%; width: 8%; height: 8%; border-radius: 50% 50% 65% 65%; background: #cf8591; }
 .plush-smile { top: 62%; left: 41%; width: 18%; height: 16%; border-bottom: .018em solid #855063; border-radius: 0 0 50% 50%; }
-.pretend-screen[data-activity=feed]:not(.pretend-fed, .pretend-guided:not(.pretend-doing)) .plush-smile::after,
+.pretend-screen[data-activity=feed]:not(.pretend-fed, .pretend-choose-food, .pretend-guided:not(.pretend-doing)) .plush-smile::after,
 .pretend-screen:has(.pretend-drag-food) .plush-smile::after {
   content: ''; position: absolute; left: 50%; top: 56%; translate: -50% -50%;
   width: max(34px, .34em); aspect-ratio: 1;
@@ -453,6 +453,15 @@
 }
 .pretend-tools .care-next { outline: 3px solid #9d516d; outline-offset: -5px; }
 .pretend-guided .follow-picture { flex: none; white-space: nowrap; font-size: clamp(20px, 7vmin, 33px); }
+.pretend-guided .pretend-food {
+  gap: clamp(4px, 2vw, 10px);
+  padding: 5px;
+  margin-block-end: 4px;
+  border: 2px dashed transparent;
+  border-radius: 20px;
+}
+.pretend-choose-food .pretend-food { border-color: #9a5a3f; background: #fff8de; }
+.pretend-choose-food .pretend-effect { visibility: hidden; }
 .pretend-guided:not(.pretend-doing) .pretend-hand,
 .pretend-guided:not(.pretend-doing) .pretend-food button::after { visibility: hidden; }
 .pretend-guided.pretend-doing:not([data-activity=feed]) .pretend-baby::after {
@@ -470,6 +479,6 @@
 .pretend-guided.pretend-doing[data-activity=hug] .pretend-hugging::after { border-style: solid; border-color: #a75370; }
 @media (orientation: landscape) and (max-height: 500px) {
   .pretend-face { font-size: min(24dvh, 105px); }
-  .pretend-guided .pretend-food { padding-block: 0; }
+  .pretend-guided .pretend-food { gap: 3px; padding: 4px; margin-block-end: 0; }
   .pretend-guided[data-activity=sleep] .pretend-baby { width: min(55dvh, 230px); }
 }
