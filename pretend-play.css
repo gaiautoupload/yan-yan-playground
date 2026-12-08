@@ -347,9 +347,7 @@
 .pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .plush-head::before,
 .pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .plush-head::after { background: #efa8b7; }
 .pretend-screen[data-activity=hug] .pretend-hugged .plush-smile {
-  width: 24%; height: 18%; left: 38%;
-  background: #b76d86;
-  border-radius: 24% 24% 50% 50%;
+  width: 25%; height: 15%; left: 37.5%;
 }
 .pretend-screen[data-activity=hug] .pretend-hugged .plush-hug-mark {
   display: block;
@@ -361,7 +359,7 @@
   .pretend-screen[data-activity=hug] .plush-arm { transition: none; }
 }
 .plush-body { inset: 58% 19% 2%; border-radius: 46% 46% 38% 38%; background: #efb6c6; }
-.plush-body::after { content: ''; position: absolute; inset: 22% 36%; border-radius: 50%; background: #ffeadf; }
+.plush-body::after { content: ''; position: absolute; inset: 19% 29% 13%; border: .01em dashed #c78b91; border-radius: 47%; background: #fff0e6; }
 .plush-ear { top: 1%; left: 19%; width: 23%; height: 44%; border-radius: 54% 54% 43% 43%; rotate: -13deg; }
 .plush-ear-right { left: auto; right: 19%; rotate: 13deg; }
 .plush-ear::after { content: ''; position: absolute; inset: 14% 25%; border-radius: 50%; background: #f7bbca; }
@@ -369,9 +367,9 @@
 .plush-head::before, .plush-head::after { content: ''; position: absolute; top: 57%; left: 13%; width: 15%; height: 16%; border-radius: 50%; background: #f6bbbd; }
 .plush-head::after { left: auto; right: 13%; }
 .plush-eye, .plush-nose, .plush-smile { position: absolute; display: block; }
-.plush-eye { top: 42%; left: 28%; width: 7%; height: 12%; border-radius: 50%; background: #634656; box-shadow: inset .009em .012em #fffdf3; }
-.plush-eye-right { left: auto; right: 27%; }
-.plush-nose { top: 55%; left: 44%; width: 12%; height: 11%; border-radius: 50% 50% 65% 65%; background: #b66b80; }
+.plush-eye { top: 45%; left: 25%; width: 5%; height: 8%; border-radius: 50%; background: #724f51; }
+.plush-eye-right { left: auto; right: 25%; }
+.plush-nose { top: 55%; left: 46%; width: 8%; height: 8%; border-radius: 50% 50% 65% 65%; background: #cf8591; }
 .plush-smile { top: 62%; left: 41%; width: 18%; height: 16%; border-bottom: .018em solid #855063; border-radius: 0 0 50% 50%; }
 .pretend-screen[data-activity=feed]:not(.pretend-fed, .pretend-guided:not(.pretend-doing)) .plush-smile::after,
 .pretend-screen:has(.pretend-drag-food) .plush-smile::after {
@@ -382,7 +380,6 @@
 }
 .pretend-drop-ready .plush-smile {
   --bite-outline-style: solid; --bite-outline-color: #43833c;
-  background: #a76276; border-radius: 50%;
 }
 .pretend-drop-ready .plush-smile::before {
   content: '✓' / '';
@@ -398,7 +395,7 @@
 .plush-head:has(.pretend-eating) .plush-smile { animation: pretend-chew .62s ease-in-out; }
 .plush-head:has(.pretend-eating)::before, .plush-head:has(.pretend-eating)::after { animation: pretend-cheeks .62s ease-in-out; }
 @keyframes pretend-chew {
-  15%, 50% { transform: scale(.92, 1.45); background: #a76276; border-radius: 50%; }
+  15%, 50% { transform: scale(.82, 1.15); }
   33%, 75% { transform: scale(1.1, .7); }
 }
 @keyframes pretend-cheeks {
@@ -440,9 +437,7 @@
   box-shadow: none;
 }
 .pretend-screen[data-activity=bath] .bath-clean .plush-smile {
-  width: 23%; height: 17%; left: 38.5%;
-  background: #ba7189;
-  border-radius: 28% 28% 50% 50%;
+  width: 23%; height: 15%; left: 38.5%;
 }
 @media (prefers-reduced-motion: reduce) {
   .pretend-screen[data-activity=bath] .pretend-scrubbing .plush-ear { animation: none; }
@@ -457,6 +452,7 @@
   width: 20px; height: 20px; border-radius: 50%; background: #d5f3dc; color: #265946; font-size: 14px;
 }
 .pretend-tools .care-next { outline: 3px solid #9d516d; outline-offset: -5px; }
+.pretend-guided .follow-picture { flex: none; white-space: nowrap; font-size: clamp(20px, 7vmin, 33px); }
 .pretend-guided:not(.pretend-doing) .pretend-hand,
 .pretend-guided:not(.pretend-doing) .pretend-food button::after { visibility: hidden; }
 .pretend-guided.pretend-doing:not([data-activity=feed]) .pretend-baby::after {

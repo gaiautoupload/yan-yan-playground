@@ -9,7 +9,7 @@ function checkpoint(s){
 const activities={
  feed:{icon:'🥣',label:'餵飯',choose:'點點小碗。',do:'把食物送到小兔嘴邊。'},
  bath:{icon:'🛁',label:'洗澡',choose:'點點浴缸。',do:'用手幫小兔搓泡泡。'},
- hug:{icon:'🤗',label:'抱抱',choose:'點點抱抱的圖。',do:'按住小兔，再放開。'},
+ hug:{icon:'🫶',label:'抱抱',choose:'點點愛心小手。',do:'按住小兔，再放開。'},
  sleep:{icon:'🌙',label:'睡覺',choose:'點點月亮。',do:'把被子拉向小兔，再放手。'}
 };
 function guideCheckpoint(saved){
@@ -81,7 +81,8 @@ function start(onBack,restart=false){
    b.setAttribute('aria-pressed',String(doing&&b.dataset.activity===activity));
   });
   const line=item?(doing?item.do:item.choose):'小兔好開心，謝謝你！';
-  screen.querySelector('.follow-picture').textContent=item?.icon||'💛';
+  const pictures={feed:`${food} → 🐰`,bath:'🖐️ → 🫧',hug:'🫶 → 🐰',sleep:'⭐ → 🐰'};
+  screen.querySelector('.follow-picture').textContent=doing?pictures[activity]:item?.icon||'💛';
   screen.querySelector('.follow-cue strong').textContent=line;
   screen.querySelector('#pretend-again').hidden=doing||!!next;
   tell(line);
@@ -165,7 +166,7 @@ function start(onBack,restart=false){
  }
  screen.querySelectorAll('[data-food]').forEach(b=>{
   let suppressClick=false;
-  b.onclick=()=>{if(suppressClick){suppressClick=false;return}if(!live()||(guided&&!doing))return;food=b.dataset.food;fed=false;paint();save();if(!guided)tell(({ '🍌':'香蕉','🍓':'草莓','🥣':'粥'})[food]+'，拖給娃娃，或點娃娃餵一口。')};
+  b.onclick=()=>{if(suppressClick){suppressClick=false;return}if(!live()||(guided&&!doing))return;food=b.dataset.food;fed=false;paint();save();if(guided)guideCue();else tell(({ '🍌':'香蕉','🍓':'草莓','🥣':'粥'})[food]+'，拖給娃娃，或點娃娃餵一口。')};
   b.onpointerdown=e=>{if(!live()||activity!=='feed'||(guided&&!doing)||drag||e.button!==0)return;suppressClick=false;suppressBabyClick=false;drag={id:e.pointerId,button:b,x:e.clientX,y:e.clientY,moved:false};b.setPointerCapture(e.pointerId)};
   b.onpointermove=e=>{
    if(!drag||drag.id!==e.pointerId||drag.button!==b)return;

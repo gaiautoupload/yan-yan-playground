@@ -44,7 +44,7 @@ function start(reset=false,onBack){
   const target=current();
   if(cue){
    cue.textContent=targetText();
-   screen.querySelector('.follow-picture').textContent=target<0?'💛':friends[target][0];
+   screen.querySelector('.follow-picture').innerHTML=target<0?'💛':friends[target][0]+earPicture(target,'seek-cue-ears');
   }
   screen.querySelectorAll('[data-friend]').forEach(b=>{
    const isTarget=Number(b.dataset.friend)===target;

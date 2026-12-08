@@ -25,6 +25,16 @@ const scenes={
   objects:[['boat','⛵','小船'],['wind','✦','風車'],['bell','🔔','碼頭鈴鐺']],
   steps:[['boat','點小船，放到水上。'],['wind','按住風車，看到勾勾就放手。'],['bell','點點碼頭的鈴鐺。']],
   crossings:['小船在岸上','小船浮在水上','小船開到碼頭','小船靠岸了']
+ },
+ post:{
+  title:'森林小郵差',icon:'💌',finish:'朋友們都收到信了！',
+  objects:[['heart','♥','小兔的愛心信箱'],['moon','☾','小貓的月亮信箱'],['star','★','小狗的星星信箱']],
+  steps:[['star','把星星信投進星星信箱。'],['heart','把愛心信投進愛心信箱。'],['moon','把月亮信投進月亮信箱。']]
+ },
+ brook:{
+  title:'陪小熊過河',icon:'🐻',finish:'小熊過河了！',
+  objects:[['near','🪨','放下第一塊石頭'],['far','🪨','放下第二塊石頭'],['bear','🐻','讓小熊過河']],
+  steps:[['near','點水裡的圈圈，放一塊石頭。'],['far','點另一個圈圈，再放一塊。'],['bear','點小熊，讓牠走過去。']]
  }
 };
 
@@ -36,6 +46,9 @@ function start(kind,onBack){
  const picnic=kind==='picnic';
  const lantern=kind==='lantern';
  const sailing=kind==='sail';
+ const post=kind==='post';
+ const brook=kind==='brook';
+ const neighbors={heart:'🐰',moon:'🐱',star:'🐶'};
  sh.app.innerHTML=`<section class="screen follow-scene" data-scene="${kind}">
   <header class="bar"><button id="scene-back" class="iconbtn" aria-label="返回遊戲圖書館">‹</button><span class="chip">${scene.icon} ${scene.title}</span><button id="scene-speak" class="iconbtn" aria-label="再聽這一步">🔊</button></header>
   <div class="follow-cue" role="status"><span class="follow-picture" aria-hidden="true"></span><strong></strong></div>
@@ -57,7 +70,8 @@ function start(kind,onBack){
     <span class="sail-boat" aria-hidden="true">⛵</span><span class="sail-ripples" aria-hidden="true">〰</span>
     <span class="sail-arrival" aria-hidden="true">✨</span>
    </div>`:''}
-   <div class="scene-actions">${scene.objects.filter(([key])=>!picnic||key!=='plate').map(([key,icon,label])=>`<button data-object="${key}" aria-label="${label}"><span class="scene-object-icon" aria-hidden="true">${key==='wind'?'<span class="sail-pinwheel">✦</span><span class="sail-check">✓</span>':icon}</span></button>`).join('')}</div>
+   ${post?'<div class="post-envelope" aria-hidden="true"><span></span></div>':''}
+   <div class="scene-actions">${scene.objects.filter(([key])=>!picnic||key!=='plate').map(([key,icon,label])=>`<button data-object="${key}" aria-label="${label}">${post?`<span class="post-friend" aria-hidden="true">${neighbors[key]}</span>`:''}<span class="scene-object-icon" aria-hidden="true">${key==='wind'?'<span class="sail-pinwheel">✦</span><span class="sail-check">✓</span>':icon}</span>${post?'<span class="post-delivered" aria-hidden="true">✓</span>':''}</button>`).join('')}</div>
   </div>
   <footer class="scene-footer"><div class="scene-progress" aria-label="遊戲進度"></div><button id="scene-again" aria-label="再玩一次" hidden>↻</button></footer>
  </section>`;
@@ -170,21 +184,29 @@ function start(kind,onBack){
   const done=step===scene.steps.length;
   cue.textContent=line||scene.finish;
   cuePicture.textContent=picnic&&target==='plate'?`${objects[heldFood]} → ${objects.plate}`:objects[target]||'✨';
+  if(brook&&target&&target!=='bear')cuePicture.textContent='👆 → ◯';
   screen.classList.toggle('scene-complete',done);
+  screen.classList.remove('post-compare');
+  if(post)screen.querySelector('.post-envelope span').textContent=objects[target]||'✓';
   if(lantern){
    screen.dataset.lit=step;
    screen.classList.remove('lantern-compare');
   }
   buttons.forEach(button=>{
    const key=button.dataset.object;
-   button.classList.toggle('scene-next',!lantern&&key===target);
+   button.classList.toggle('scene-next',!lantern&&!post&&key===target);
+   if(post||brook){
+    const placed=scene.steps.slice(0,step).some(([id])=>id===key);
+    button.classList.toggle('scene-placed',placed);
+    if(placed&&!button.disabled&&key!=='bear')button.setAttribute('aria-label',post?'已送到'+button.getAttribute('aria-label'):'石頭放好了');
+    button.disabled=placed||done;
+   }else button.disabled=done;
    if(lantern){
     const lit=scene.steps.slice(0,step).some(([id])=>id===key);
     button.classList.toggle('scene-lit',lit);
     button.setAttribute('aria-pressed',String(lit));
    }
    button.classList.toggle('scene-picked',key===heldFood);
-   button.disabled=done;
   });
   if(plot){
    plot.dataset.growth=step;
@@ -211,6 +233,11 @@ function start(kind,onBack){
    if(lantern){
     if(screen.classList.contains('lantern-compare'))buttons.find(item=>item.dataset.object===target).classList.add('scene-next');
     screen.classList.add('lantern-compare');
+   }
+   if(post){
+    screen.classList.add('post-compare');
+    cue.textContent='找和信上一樣的圖案。';
+    speak();
    }
    return;
   }

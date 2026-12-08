@@ -82,6 +82,11 @@
 }
 .seek-checked .seek-look { display: grid; }
 .seek-screen .seek-cue { background: #fff5d3; }
+.seek-cue .follow-picture { display: flex; align-items: center; flex: none; }
+.seek-cue .seek-cue-ears {
+  position: relative; display: block; width: 57px; height: 36px;
+  margin-inline: -3px -9px; transform: scale(.68); --ear-base: 0px; --cat-base: 0px;
+}
 @media (orientation: portrait) {
   .seek-spot { --cover-size: clamp(62px, 20vw, 110px); }
 }

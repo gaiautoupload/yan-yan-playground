@@ -89,6 +89,8 @@
 .hub-guided :is([data-guided=lantern], [data-guided=ordering]) { background: linear-gradient(#f8f2ff, #ded1fb); }
 .hub-guided [data-guided=picnic] { background: linear-gradient(#fff8df, #ffe0bd); }
 .hub-guided [data-guided=puzzle] { background: linear-gradient(#effaff, #ccecf8); }
+.hub-guided [data-guided=post] { background: linear-gradient(#fff1f3, #f9d5df); }
+.hub-guided [data-guided=brook] { background: linear-gradient(#ecf7ff, #c7ebeb); }
 .follow-cue {
   flex: none; display: flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; padding: 3px 10px; border: 3px solid #fff; border-radius: 20px;
@@ -572,9 +574,118 @@
 @keyframes sail-spin { to { transform: rotate(1turn); } }
 @keyframes sail-rock { to { transform: rotate(-7deg); } }
 @keyframes sail-gust { to { transform: translateX(35px); } }
+.follow-scene[data-scene=post] { background: #f9edf1; }
+[data-scene=post] .scene-yard {
+  background: radial-gradient(ellipse at 12% 76%, #bbdc9e 0 15%, transparent 16%),
+    radial-gradient(ellipse at 92% 72%, #bbdc9e 0 16%, transparent 17%),
+    linear-gradient(#e1f4e6 55%, #e9f4d8 55%);
+}
+.post-envelope {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(46vw, 150px);
+  aspect-ratio: 1.45;
+  border: 4px solid #fff;
+  border-radius: 20px;
+  background: linear-gradient(35deg, #ffeddb 49%, transparent 50%) left bottom / 51% 70% no-repeat,
+    linear-gradient(-35deg, #ffeddb 49%, transparent 50%) right bottom / 51% 70% no-repeat, #f9d5cc;
+  color: #713b55;
+  box-shadow: 0 5px 0 #ad797641;
+}
+.post-envelope span {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff9e5;
+  font-size: clamp(26px, 11vmin, 52px);
+}
+.post-compare .post-envelope { outline: 3px dashed #a75b6e; outline-offset: 4px; }
+[data-scene=post] .scene-actions button {
+  position: relative;
+  height: clamp(105px, 24dvh, 176px);
+  grid-template-rows: 1fr 1.08fr;
+  background: #fff6e6;
+  color: #713b55;
+}
+.post-friend { align-self: end; font-size: clamp(27px, 11vmin, 58px); }
+[data-scene=post] .scene-object-icon {
+  align-self: center;
+  width: 82%;
+  padding-block: 3px;
+  border-top: 4px solid #9c5877;
+  border-radius: 8px 8px 13px 13px;
+  background: #f6d1da;
+  font-size: .8em;
+}
+.post-delivered {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  display: none;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  color: white;
+  background: #407457;
+  font: 750 15px/1 system-ui, sans-serif;
+}
+.scene-placed .post-delivered { display: grid; }
+.follow-scene[data-scene=brook] { background: #e9f6f0; }
+[data-scene=brook] .scene-yard {
+  grid-template: 1fr / 1fr;
+  background: #e4f2cc;
+}
+[data-scene=brook] .scene-actions {
+  position: relative;
+  width: min(100%, 640px);
+  height: min(100%, 250px);
+  min-height: 110px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+  isolation: isolate;
+}
+[data-scene=brook] .scene-actions::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 23%;
+  border-radius: 15% 17%;
+  background: repeating-linear-gradient(163deg, transparent 0 21px, #fff8 22px 25px, transparent 26px 45px), #9edce7;
+}
+[data-scene=brook] .scene-actions button {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  background: #f9fff5;
+  border: 2px solid #fff;
+  box-shadow: none;
+}
+[data-scene=brook] [data-object=near] { grid-column: 2; }
+[data-scene=brook] [data-object=far] { grid-column: 3; }
+[data-scene=brook] .scene-actions [data-object=bear] {
+  position: absolute;
+  width: 24%;
+  left: 0;
+  transition: left .6s ease;
+}
+[data-scene=brook].scene-complete [data-object=bear] { left: 76%; }
+[data-scene=brook] button:not([data-object=bear], .scene-placed) {
+  border: 3px dashed #3d7d8c;
+  background: #e6f9fd;
+}
+[data-scene=brook] button:not([data-object=bear], .scene-placed) .scene-object-icon { visibility: hidden; }
+[data-scene=brook] button.scene-placed:not([data-object=bear]) { background: #f3e9d6; }
+[data-scene=brook] .scene-actions .scene-next { outline-color: #38684d; }
 @media (prefers-reduced-motion: reduce) {
   .sail-boat { transition: none; }
   .sail-blowing :is(.sail-pinwheel,.sail-boat,.sail-ripples) { animation: none; }
+  [data-scene=brook] [data-object=bear] { transition: none; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .guided-play .puzzle-grid { width: min(42vw, 53dvh); height: min(42vw, 53dvh); }
@@ -598,4 +709,6 @@
   .picnic-dish { width: min(88%, 145px); }
   [data-scene=sail] .scene-yard { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .sail-pond { height: clamp(105px, 42dvh, 185px); }
+  [data-scene=post] .scene-actions { width: min(100%, 350px); }
+  [data-scene=brook] .scene-actions { width: min(100%, 520px); }
 }
