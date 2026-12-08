@@ -40,10 +40,11 @@ function start(reset=false,onBack){
  const speak=text=>{if(live()&&!restoring&&!document.hidden)sh.say(text)};
  const announce=text=>{screen.querySelector('.seek-status').textContent=text;speak(text)};
  const cue=screen.querySelector('.follow-cue strong');
+ const picture=screen.querySelector('.follow-picture');
  const markTarget=(target=current())=>{
   if(cue){
    cue.textContent=targetText();
-   screen.querySelector('.follow-picture').innerHTML=target<0?'💛':friends[target][0]+earPicture(target,'seek-cue-ears');
+   picture.innerHTML=target<0?'💛':friends[target][0]+earPicture(target,'seek-cue-ears');
   }
   screen.querySelectorAll('[data-friend]').forEach(b=>{
    const isTarget=Number(b.dataset.friend)===target;
@@ -61,7 +62,9 @@ function start(reset=false,onBack){
  const clearHint=()=>{
   screen.querySelector('.seek-peek')?.classList.remove('seek-peek');
   screen.classList.remove('seek-compare');
+  screen.classList.remove('seek-pointing');
   hintButton.setAttribute('aria-label','給我一個提示');
+  hintButton.textContent='👂 ✨';
   checkSpot(null);
  };
  const guide=text=>{cue.textContent=text;announce(text)};
@@ -76,6 +79,8 @@ function start(reset=false,onBack){
  const compareEars=()=>{
   screen.classList.add('seek-compare');
   hintButton.setAttribute('aria-label','告訴我藏在哪裡');
+  hintButton.textContent='👆';
+  picture.innerHTML=earPicture(current(),'seek-cue-ears');
   guide('找一樣的耳朵。');
  };
  markTarget();
@@ -89,8 +94,13 @@ function start(reset=false,onBack){
   }
   clearHint();
   screen.querySelector('[data-spot="'+i+'"]').classList.add('seek-peek');
-  if(guided)guide('點點'+places[i][1]+'。');
-  else speak('聽！'+friends[deck[i]][1]+'躲在'+places[i][1]+'後面。點點看！');
+  if(guided){
+   screen.classList.add('seek-pointing');
+   picture.textContent='👆 '+places[i][0];
+   hintButton.textContent='👆';
+   hintButton.setAttribute('aria-label','再聽藏身處提示');
+   guide('點點'+places[i][1]+'。');
+  }else speak('聽！'+friends[deck[i]][1]+'躲在'+places[i][1]+'後面。點點看！');
  };
  screen.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{
   if(!live()||revealTimer!==null)return;const i=Number(b.dataset.spot),f=deck[i];
@@ -113,7 +123,7 @@ function start(reset=false,onBack){
    window.YanSpeech?.cancel();
    markTarget(-1);
    screen.classList.add('seek-showing-found');
-   screen.querySelector('.follow-picture').textContent=friends[f][0]+' ✓';
+   picture.textContent=friends[f][0]+' ✓';
    cue.textContent='找到'+friends[f][1]+'了！';
    screen.querySelector('.seek-status').textContent=cue.textContent;
    revealTimer=setTimeout(finishReveal,750);
