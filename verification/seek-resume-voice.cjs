@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 function restore(opened){
  const said=[],effects=[],nodes=new Map(),timers=new Map();
- let nextTimer=0,replayed;
+ let nextTimer=0;
  const document={hidden:false};
  const node=key=>{
   if(!nodes.has(key)){
@@ -9,7 +9,7 @@ function restore(opened){
    nodes.set(key,{isConnected:true,hidden:false,dataset:{},classList:{
     toggle(name,enabled){if(enabled)classes.add(name);else classes.delete(name)},
     add:name=>classes.add(name),remove:name=>classes.delete(name),contains:name=>classes.has(name)
-   },setAttribute:(name,value)=>attributes.set(name,value),getAttribute:name=>attributes.get(name),querySelector:k=>node(key+k)});
+   },setAttribute:(name,value)=>attributes.set(name,value),getAttribute:name=>attributes.get(name),querySelector:k=>node(key+k),focus(){}});
   }
   return nodes.get(key);
  };
@@ -23,15 +23,12 @@ function restore(opened){
   return spot?spots[+spot[1]]:friend?friends[+friend[1]]:node(k);
  };
  screen.querySelectorAll=k=>k==='[data-friend]'?friends:spots;
- const window={YanSpeech:{cancel(){}},YanClassicAudio:{unlock(){},play:x=>effects.push(x),speakTimed(text,finish){
-  replayed={text,finish,cancelled:false,cancel(){this.cancelled=true}};
-  return replayed;
- }},YanClassicShared:{state:{hideSeekSession:{version:1,deck:[2,-1,0,1],opened}},persist(){},say:x=>said.push(x),app:{querySelector:()=>screen},renderHome(){}}};
+ const window={YanSpeech:{cancel(){}},YanClassicAudio:{unlock(){},play:x=>effects.push(x)},YanClassicShared:{state:{hideSeekSession:{version:1,deck:[2,-1,0,1],opened}},persist(){},say:x=>said.push(x),app:{querySelector:()=>screen},renderHome(){}}};
  const runTimers=()=>{for(const [id,callback] of timers){timers.delete(id);callback()}};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../hide-seek.js'),'utf8'),{
   window,document,setTimeout:callback=>{timers.set(++nextTimer,callback);return nextTimer},clearTimeout:id=>timers.delete(id)
  });window.YanHideSeek.start();
- return {said,effects,node,spots,friends,window,document,runTimers,get replayed(){return replayed}};
+ return {said,effects,node,spots,friends,window,document,runTimers};
 }
 const targets=round=>round.friends.map(friend=>friend.classList.contains('seek-target'));
 const complete=restore([0,2,3]);
@@ -102,11 +99,16 @@ guided.spots[2].onclick();
 assert(!guided.spots.some(spot=>spot.classList.contains('seek-peek')),'completing the step clears the hint');
 assert(!guided.spots.some(spot=>spot.classList.contains('seek-checked')),'completing the step clears the look marker');
 assert.equal(guided.node('.follow-cue strong').textContent,'找到小兔子了！');
-assert.equal(guided.said.at(-1),'點點花叢。','the next voice waits for the reveal');
+assert.equal(guided.said.at(-1),'找到小兔子了！','the spoken discovery agrees with its picture');
+assert.equal(guided.node('#seek-hint').getAttribute('aria-label'),'找下一位朋友');
 guided.spots[3].onclick();
 assert.deepEqual(Array.from(state.hideSeekGuideSession.opened),[2]);
 assert.deepEqual(Array.from(state.hideSeekSession.opened),[]);
 guided.runTimers();
+assert.equal(guided.said.at(-1),'找到小兔子了！','a discovery never advances on a timer');
+guided.node('#seek-voice').onclick();
+assert.equal(guided.said.at(-1),'找到小兔子了！','the speaker rereads the discovery without advancing');
+guided.node('#seek-hint').onclick();
 assert.equal(guided.said.at(-1),'找露出尖耳朵的小貓咪。');
 assert.equal(guided.node('#seek-hint').textContent,'👂 ✨','the next animal starts with a comparison hint');
 guided.node('#seek-hint').onclick();
@@ -119,14 +121,15 @@ guided.runTimers();
 assert(returned);
 assert.equal(guided.said.length,beforeLeaving,'leaving during a reveal cannot play the next cue');
 guided.window.YanHideSeek.start(false,()=>{});
-assert.equal(guided.said.at(-1),'找露出垂耳朵的小狗狗。','a reveal is saved before the delayed cue');
+assert.equal(guided.said.at(-1),'找露出垂耳朵的小狗狗。','a reveal is saved before confirming it');
 guided.spots[0].onclick();
 assert.equal(guided.node('.follow-cue strong').textContent,'找到小狗狗了！','the last animal still gets a discovery cue');
 assert.equal(guided.node('#seek-again').hidden,true,'replay waits until the last animal is shown');
 guided.node('#seek-voice').onclick();
-assert.equal(guided.replayed.text,'找到小狗狗了！','the speaker reads the discovery on screen');
-assert.equal(guided.node('#seek-again').hidden,true,'the game waits for spoken discovery');
-guided.replayed.finish();
+assert.equal(guided.said.at(-1),'找到小狗狗了！','the speaker reads the discovery on screen');
+assert.equal(guided.node('#seek-again').hidden,true,'replaying does not complete the round');
+assert.equal(guided.node('#seek-hint').getAttribute('aria-label'),'看看三位朋友');
+guided.node('#seek-hint').onclick();
 assert.equal(guided.said.at(-1),'三位朋友都找到了！');
 assert.equal(guided.node('.follow-picture').innerHTML,'🐰🐱🐶');
 assert.equal(guided.node('#seek-again').hidden,false);

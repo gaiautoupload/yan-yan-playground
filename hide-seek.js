@@ -3,11 +3,8 @@ const sh=window.YanClassicShared,audio=window.YanClassicAudio;if(!sh||!audio)ret
 const friends=[['🐰','小兔子'],['🐱','小貓咪'],['🐶','小狗狗']];
 const places=[['🌳','大樹'],['🏕️','帳篷'],['🌻','花叢'],['📦','箱子']];
 const earPicture=(friend,style)=>'<span class="'+style+' seek-ears ears-'+friend+'" aria-hidden="true"><i></i><i></i></span>';
-let owner=null,revealTimer=null,revealSpeech=null;
-function stop(){
- owner=null;clearTimeout(revealTimer);revealTimer=null;
- revealSpeech?.cancel();revealSpeech=null;window.YanSpeech?.cancel();
-}
+let owner=null;
+function stop(){owner=null;window.YanSpeech?.cancel()}
 function checkpoint(saved){
  if(!saved||saved.version!==1||!Array.isArray(saved.deck)||saved.deck.length!==4||new Set(saved.deck).size!==4||saved.deck.some(n=>![-1,0,1,2].includes(n)))return null;
  if(!Array.isArray(saved.opened)||saved.opened.length>4||new Set(saved.opened).size!==saved.opened.length||saved.opened.some(n=>!Number.isInteger(n)||n<0||n>3))return null;
@@ -56,7 +53,7 @@ function start(reset=false,onBack){
   });
  };
  const hintButton=screen.querySelector('#seek-hint');
- let checkedSpot=null;
+ let checkedSpot=null,discoveredSpot=null;
  const checkSpot=spot=>{
   checkedSpot?.classList.remove('seek-checked');
   checkedSpot=spot;
@@ -80,15 +77,15 @@ function start(reset=false,onBack){
   announce(completedText);
  };
  const finishReveal=()=>{
-  clearTimeout(revealTimer);
-  revealTimer=null;
-  revealSpeech?.cancel();
-  revealSpeech=null;
-  if(!live())return;
+  discoveredSpot.classList.remove('seek-new');
+  discoveredSpot=null;
   screen.classList.remove('seek-showing-found');
-  screen.querySelector('.seek-new')?.classList.remove('seek-new');
+  clearHint();
   markTarget();
-  if(current()<0)complete();else announce(targetText());
+  if(current()<0){
+   complete();
+   screen.querySelector('#seek-again').focus({preventScroll:true});
+  }else announce(targetText());
  };
  const compareEars=()=>{
   screen.classList.add('seek-compare');
@@ -99,7 +96,8 @@ function start(reset=false,onBack){
  };
  markTarget();
  const hint=()=>{
-  if(!live()||revealTimer!==null)return;
+  if(!live())return;
+  if(discoveredSpot){finishReveal();return}
   const target=current(),i=target<0?-1:deck.indexOf(target);
   if(i<0){speak(completedText);return}
   if(guided&&!screen.classList.contains('seek-compare')&&!screen.querySelector('.seek-peek')){
@@ -117,7 +115,7 @@ function start(reset=false,onBack){
   }else speak('聽！'+friends[deck[i]][1]+'躲在'+places[i][1]+'後面。點點看！');
  };
  screen.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{
-  if(!live()||revealTimer!==null)return;const i=Number(b.dataset.spot),f=deck[i];
+  if(!live()||discoveredSpot)return;const i=Number(b.dataset.spot),f=deck[i];
   if(opened.has(i)){if(!guided)speak((f<0?'小蝴蝶也來玩了！':'找到'+friends[f][1]+'了！')+(celebrated?completedText:''));return}
   if(guided&&!restoring&&f!==current()){
    if(!celebrated){
@@ -134,13 +132,14 @@ function start(reset=false,onBack){
   if(!restoring)save();
   const done=deck.every((f,i)=>f<0||opened.has(i));
   if(guided&&!restoring){
-   window.YanSpeech?.cancel();
+   discoveredSpot=b;
    markTarget(-1);
    screen.classList.add('seek-showing-found');
    picture.textContent=friends[f][0]+' ✓';
-   cue.textContent='找到'+friends[f][1]+'了！';
-   screen.querySelector('.seek-status').textContent=cue.textContent;
-   revealTimer=setTimeout(finishReveal,750);
+   hintButton.textContent=done?'🐰 🐱 🐶':'👣 ➜';
+   hintButton.setAttribute('aria-label',done?'看看三位朋友':'找下一位朋友');
+   hintButton.focus({preventScroll:true});
+   guide('找到'+friends[f][1]+'了！');
    return;
   }
   markTarget();
@@ -156,13 +155,7 @@ function start(reset=false,onBack){
  back.onclick=()=>{stop();if(guided)onBack();else if(hub)hub.returnFromPlay();else sh.renderHome()};
  screen.querySelector('#seek-again').onclick=()=>start(true,onBack);
  hintButton.onclick=hint;
- screen.querySelector('#seek-voice').onclick=()=>{
-  if(revealTimer===null){speak(cue?.textContent||targetText());return}
-  if(sh.state.voice===false||revealSpeech)return;
-  clearTimeout(revealTimer);
-  revealTimer=setTimeout(finishReveal,4200);
-  revealSpeech=audio.speakTimed(cue.textContent,finishReveal,3000);
- };
+ screen.querySelector('#seek-voice').onclick=()=>speak(cue?.textContent||targetText());
  restoring=true;for(const i of saved?.opened||[])screen.querySelector('[data-spot="'+i+'"]').onclick();restoring=false;save();
  speak(guided||celebrated?targetText():(saved?'我們繼續找！':'我們玩躲貓貓！')+targetText());
 }
