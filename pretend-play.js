@@ -38,7 +38,7 @@ function start(onBack,restart=false){
  <main class="pretend-room">
  <div class="pretend-window" aria-hidden="true">☀️ ☁️</div><div class="pretend-hearts" aria-hidden="true">♡</div>
  <button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃">
- <span class="bath-tub" aria-hidden="true">🛁</span><span class="bath-foam" aria-hidden="true"><i></i><i></i><i></i></span><span class="pretend-pillow" aria-hidden="true"></span>
+ <span class="bath-tub" aria-hidden="true"><i></i></span><span class="bath-foam" aria-hidden="true"><i></i><i></i><i></i></span><span class="bath-check" aria-hidden="true">✓</span><span class="pretend-pillow" aria-hidden="true"></span>
  <span class="pretend-face" aria-hidden="true"><span class="plush-body"></span><span class="plush-ear"></span><span class="plush-ear plush-ear-right"></span><span class="plush-paw"></span><span class="plush-paw plush-paw-right"></span><span class="plush-head"><i class="plush-eye"></i><i class="plush-eye plush-eye-right"></i><i class="plush-nose"></i><i class="plush-smile"></i><span class="pretend-bite"></span></span><span class="plush-arm"></span><span class="plush-arm plush-arm-right"></span><span class="plush-hug-mark">💗</span></span>
  <span class="pretend-blanket" aria-hidden="true"></span><span class="pretend-effect" aria-hidden="true">💛</span><span class="pretend-hug-hearts" aria-hidden="true"><i>💗</i><i>💛</i></span><span class="pretend-hand" aria-hidden="true">👆</span>
  </button>
@@ -52,7 +52,7 @@ function start(onBack,restart=false){
  const head=screen.querySelector('.plush-head');
  const tell=text=>{if(live()){screen.querySelector('.pretend-status').textContent=text;sh.say(text)}};
  function paint(){
-  baby.classList.remove('pretend-scrubbing','pretend-hugged');
+  baby.classList.remove('pretend-scrubbing','bath-ready','pretend-hugged');
   bite.classList.remove('pretend-eating');
   const roomProps = { feed: '🪑', bath: '🛁', hug: '🧸', sleep: '🛏️' };
   screen.querySelector('.pretend-bed').textContent = roomProps[activity];
@@ -97,7 +97,7 @@ function start(onBack,restart=false){
  function endWash(keepBubbles) {
   const stroke = wash;
   wash = null;
-  baby.classList.remove('pretend-scrubbing');
+  baby.classList.remove('pretend-scrubbing','bath-ready');
   if (!keepBubbles) stroke.poppedBubbles.forEach(bubble => bubble.classList.remove('popped'));
   if (baby.hasPointerCapture(stroke.id)) baby.releasePointerCapture(stroke.id);
  }
@@ -105,6 +105,10 @@ function start(onBack,restart=false){
   completedStrokeDistance=0;
   washed=true;
   paint();audio.play('hit');feedback('搓搓洗洗，娃娃洗乾淨了！');
+ }
+ function bathReady(bubbles,strokeDistance=0){
+  return completedStrokeDistance+strokeDistance>=80
+   || (bubbles.length>0&&[...bubbles].every(bubble=>bubble.classList.contains('popped')));
  }
  function feedDoll(){
   fed=true;
@@ -227,8 +231,12 @@ function start(onBack,restart=false){
   if(wash.travel>=24){e.preventDefault();suppressBabyClick=true}
   if(washed)return;
   baby.classList.toggle('pretend-scrubbing',wash.distance>=24&&endsInside);
-  if(!inTub||!distance)return;
-  baby.querySelectorAll('.bath-foam i').forEach(bubble=>{
+  const bubbles=baby.querySelectorAll('.bath-foam i');
+  if(!inTub||!distance){
+   baby.classList.toggle('bath-ready',endsInside&&wash.distance>=24&&bathReady(bubbles,wash.distance));
+   return;
+  }
+  bubbles.forEach(bubble=>{
    if (bubble.classList.contains('popped')||wash.poppedBubbles.includes(bubble)) return;
    const bounds=bubble.getBoundingClientRect();
    // Clip the stroke to the bubble's padded rectangle on both axes.
@@ -251,6 +259,7 @@ function start(onBack,restart=false){
   const freshBubbles=wash.poppedBubbles.filter(bubble=>!bubble.classList.contains('popped'));
   freshBubbles.forEach(bubble=>bubble.classList.add('popped'));
   if(freshBubbles.length)audio.play('pop');
+  baby.classList.toggle('bath-ready',bathReady(bubbles,wash.distance));
  };
  baby.onpointerup=e=>{
   if(blanketDrag?.id===e.pointerId){
@@ -269,15 +278,18 @@ function start(onBack,restart=false){
    return;
   }
   if(!wash||wash.id!==e.pointerId)return;
-  const countsTowardBath = !washed && wash.distance >= 24;
+  const countsTowardBath = !washed && wash.distance >= 24 && reaches(e,baby,0);
   if (countsTowardBath) completedStrokeDistance += wash.distance;
   endWash(countsTowardBath);
-  if(countsTowardBath){
-   const bubbles=[...baby.querySelectorAll('.bath-foam i')];
-   if(completedStrokeDistance>=80||(bubbles.length&&bubbles.every(bubble=>bubble.classList.contains('popped'))))finishWashing();
-  }
+  if(countsTowardBath&&bathReady(baby.querySelectorAll('.bath-foam i')))finishWashing();
  };
  baby.onpointercancel=baby.onlostpointercapture=e=>{if(hugging===e.pointerId||wash?.id===e.pointerId||blanketDrag?.id===e.pointerId)cancelDrag()};
+ // Some touch and mouse transitions deliver the final events to the surrounding room.
+ for(const type of ['pointermove','pointerup','pointercancel']){
+  window.addEventListener(type,event=>{
+   if(wash?.id===event.pointerId&&!baby.contains(event.target))baby['on'+type](event);
+  },{signal:listeners.signal});
+ }
  baby.onclick=event=>{
   if(wash||drag||hugging!==null||blanketDrag)return;
   if(suppressBabyClick){suppressBabyClick=false;if(event?.detail!==0)return}

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function fixture(){
  let screen,ghost=null;const spoken=[];
- function node(){const attrs={},classes=new Set(),captured=new Set();return {querySelectorAll:()=>[],dataset:{},style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},isConnected:true,textContent:'',hidden:false,offsetWidth:10,
+ function node(){const attrs={},classes=new Set(),captured=new Set();return {querySelectorAll:()=>[],contains(target){return target===this},dataset:{},style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},isConnected:true,textContent:'',hidden:false,offsetWidth:10,
   classList:{add:(...a)=>a.forEach(x=>classes.add(x)),remove:(...a)=>a.forEach(x=>classes.delete(x)),contains:c=>classes.has(c),toggle:(c,v)=>v?classes.add(c):classes.delete(c)},
   setAttribute:(k,v)=>attrs[k]=v,getAttribute:k=>attrs[k],click(){this.onclick?.()},
   setPointerCapture:id=>captured.add(id),hasPointerCapture:id=>captured.has(id),releasePointerCapture:id=>captured.delete(id),
@@ -258,9 +258,11 @@ for (const action of ['cancel', 'up']) {
  bubbleBath.baby.onpointerdown(bubbleBath.event(143, 150));
  bubbleBath.baby.onpointermove(bubbleBath.event(171, 150));
  assert(shortFoam.every(bubble => bubble.classList.contains('popped')));
+ assert(bubbleBath.baby.classList.contains('bath-ready'),'the last short scrub shows a check while still held');
  assert(!bubbleBath.baby.classList.contains('bath-clean'), 'the final short stroke is still in progress');
  bubbleBath.baby['onpointer'+action](bubbleBath.event(171, 150));
  bubbleBath.baby.click();
+ assert(!bubbleBath.baby.classList.contains('bath-ready'),'release or cancellation clears the check');
  assert.equal(bubbleBath.baby.classList.contains('bath-clean'), action==='up');
 }
 assert.equal(bubbleBath.spoken.filter(text => text.startsWith('搓搓洗洗')).length, 1,
@@ -308,6 +310,15 @@ assert(!longCancel.baby.classList.contains('bath-clean'));
 longCancel.baby.onpointercancel(longCancel.event(195,150));
 assert(longFoam.every(bubble=>!bubble.classList.contains('popped')),'a cancelled long stroke restores all uncommitted foam');
 assert(!longCancel.window.YanClassicShared.state.pretendSession.washed,'an interrupted gesture does not complete bathing');
+longCancel.baby.onpointerdown(longCancel.event(110,150));
+longCancel.baby.onpointermove(longCancel.event(195,150));
+assert(longCancel.baby.classList.contains('bath-ready'));
+longCancel.listeners.pointermove({...longCancel.event(230,150),target:longCancel.screen});
+assert(!longCancel.baby.classList.contains('bath-ready'),'moving outside removes the check');
+longCancel.listeners.pointerup({...longCancel.event(230,150),target:longCancel.screen});
+longCancel.baby.click();
+assert(longFoam.every(bubble=>!bubble.classList.contains('popped')),'releasing outside restores the current stroke');
+assert(!longCancel.baby.classList.contains('bath-clean'),'releasing outside cannot finish');
 for(const action of ['mode','blur','visibilitychange','stop']){
  const f=fixture();f.modes[1].click();f.baby.onpointerdown(f.event(110,150));
  if(action==='mode')f.modes[0].click();else if(action==='stop')f.window.YanPretendPlay.stop();else if(action==='visibilitychange'){f.document.hidden=true;f.listeners.visibilitychange()}else f.listeners.blur();
