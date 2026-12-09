@@ -6,7 +6,7 @@ if(!sh||!audio)return;
 const scenes={
  snowman:{
   title:'堆雪人',icon:'⛄',finish:'雪人戴好帽子了！',
-  objects:[['hat','🎩','帽子'],['base','⚪','大雪球'],['face','🙂','小雪球']],
+  objects:[['hat','🎩','帽子'],['base','⚪','大雪球'],['face','⚬','小雪球']],
   steps:[['base','點大雪球，放在地上。'],['face','點小雪球，放在上面。'],['hat','點帽子，幫雪人戴上。']],
   stages:['雪地','大雪球在地上','雪人有頭了','雪人戴好帽子了']
  },
@@ -105,7 +105,7 @@ function start(kind,onBack){
  const again=screen.querySelector('#scene-again');
  const buttons=[...screen.querySelectorAll('[data-object]')];
  const objects=Object.fromEntries(scene.objects.map(([key,icon])=>[key,icon]));
- const speak=()=>{if(screen.isConnected)sh.say(cue.textContent)};
+ const speak=()=>{if(screen.isConnected&&!document.hidden)sh.say(cue.textContent)};
  const plate=screen.querySelector('[data-object=plate]');
  const dish=plate?.querySelector('.picnic-dish');
  const carried=screen.querySelector('.picnic-held');
