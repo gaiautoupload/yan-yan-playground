@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 function fixture({voice=true,canSpeak=true,practice=false,savedProgress=0}={}){
- let next=0;const jobs=new Map(),nodes=new Map(),events={},spoken=[];let cue,cancelled=0;
+ let next=0;const jobs=new Map(),nodes=new Map(),events={},spoken=[];let cue,cancelled=0,speechCancelled=0;
  const node=id=>{
   if(!nodes.has(id)){
    const classes=new Set();
@@ -16,10 +16,10 @@ function fixture({voice=true,canSpeak=true,practice=false,savedProgress=0}={}){
  const audio={unlock(){},play(){},canSpeak:()=>canSpeak,voice:text=>spoken.push(text),cancelTimed(){cancelled++},speakTimed(text,finish,ms,start){cue={text,finish,start}}};
  const register=(target)=>(name,fn,options={})=>{(events[target+name]??=[]).push({fn,signal:options.signal})};
  const document={hidden:false,addEventListener:register('document')};
- const window={addEventListener:register('window'),YanClassicShared:{app,state,persist(){},say(){},fx(){},vib(){},bg:()=>'',renderHome(){}},YanClassicAudio:audio,YanSpeech:{cancel(){}}};
+ const window={addEventListener:register('window'),YanClassicShared:{app,state,persist(){},say(){},fx(){},vib(){},bg:()=>'',renderHome(){}},YanClassicAudio:audio,YanSpeech:{cancel(){speechCancelled++}}};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../classics.js'),'utf8'),{window,document,AbortController,Date,setTimeout(fn){jobs.set(++next,fn);return next},clearTimeout(id){jobs.delete(id)}});
  window.YanClassics.wood();
- return {node,state,document,window,spoken,get cue(){return cue},get cancelled(){return cancelled},emit(target,name){for(const x of events[target+name]||[])if(!x.signal?.aborted)x.fn()},run(){const batch=[...jobs];jobs.clear();for(const [,fn]of batch)fn()}};
+ return {node,state,document,window,spoken,get cue(){return cue},get cancelled(){return cancelled},get speechCancelled(){return speechCancelled},emit(target,name){for(const x of events[target+name]||[])if(!x.signal?.aborted)x.fn()},run(){const batch=[...jobs];jobs.clear();for(const [,fn]of batch)fn()}};
 }
 for(const action of ['hidden','blur','resize']){
  const t=fixture();t.cue.finish();t.run();t.cue.start();
@@ -211,3 +211,34 @@ speaker.onclick();
 assert.equal(reenable.spoken.at(-1),'木頭人！先別動。');
 assert.equal(reenable.node('#wood-signal').className,'wood-signal red');
 console.log('Woodman speaker: enabling voice preserves the green cue and a red replay stays red.');
+
+const resumeGame=fixture({savedProgress:15});
+const resumeButton=resumeGame.node('#wood-hold');
+resumeGame.cue.finish();
+resumeGame.cue.start();
+resumeButton.pointerdown(pointer(1));
+resumeGame.node('#wood-pause').onclick();
+const savedDistance=resumeGame.node('#wood-progress').style.width;
+assert.equal(resumeButton.disabled,false,'the big button is available when paused');
+assert(resumeButton.classList.contains('wood-resume'));
+assert.equal(resumeButton['aria-label'],'繼續木頭人');
+assert.equal(resumeGame.node('#wood-words').textContent,'▶️ ➜ 🚦');
+resumeGame.node('#classic-speak').onclick();
+assert.equal(resumeGame.spoken.at(-1),'點三角形，繼續玩。');
+resumeButton.keydown({key:'Enter',preventDefault(){assert.fail('paused button allows its native keyboard click')}});
+resumeButton.pointerdown({button:0,pointerId:2,preventDefault(){assert.fail('paused button allows a tap')}});
+const cancelledBeforeResume=resumeGame.speechCancelled;
+resumeButton.onclick();
+assert.equal(resumeGame.speechCancelled,cancelledBeforeResume+1,'resuming cancels the pause hint');
+assert.equal(resumeButton.disabled,true,'the ready light waits before accepting movement');
+resumeButton.onclick();
+assert.equal(resumeGame.speechCancelled,cancelledBeforeResume+1,'repeated clicks cannot restart a live round');
+resumeButton.pointerup(pointer(1));
+resumeGame.run();
+resumeGame.cue.start();
+resumeGame.run();
+assert.equal(resumeGame.node('#wood-progress').style.width,savedDistance,'resume and stale release do not move the player');
+assert(!resumeButton.classList.contains('wood-resume'));
+resumeButton.pointerdown(pointer(3));
+assert(resumeButton.classList.contains('walking'),'a new hold moves on green');
+console.log('Woodman large resume button: picture, native tap and keyboard, cancellation, and fresh green hold passed.');

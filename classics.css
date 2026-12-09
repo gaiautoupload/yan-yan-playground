@@ -123,6 +123,17 @@
   color: #36583b;
 }
 .wood-hold.stop.released:enabled::before { content: '✓'; }
+.wood-hold.wood-resume {
+  background: linear-gradient(#f6fcff, #c6ddfa);
+  color: #284f7e;
+  box-shadow: 0 5px 0 #87a7ce;
+  cursor: pointer;
+}
+.wood-hold.wood-resume:enabled::before {
+  content: '▶' / '';
+  animation: none;
+  border: 0;
+}
 .classic-screen:has(.wood-game) .classic-top .iconbtn { min-width: 44px; min-height: 44px; }
 @keyframes wood-lift {
   0% { transform: translateY(.1em); }

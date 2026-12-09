@@ -82,13 +82,14 @@ function wood(){
   const ready=phase==='ready'||phase==='loading',paused=phase==='paused';
   const voiceAvailable=state.voice&&audio.canSpeak();
   signal.className='wood-signal '+phase;
-  if(phase!=='red')signal.textContent=paused?'⏸ 暫停中，按繼續！':ready?(voiceAvailable?'🎧 聽口令，準備！':'⏳ 準備！'):warmup?'🟢 按住小手':'🟢 一、二、三！';
+  if(phase!=='red')signal.textContent=paused?'⏸ 暫停中':ready?(voiceAvailable?'🎧 聽口令，準備！':'⏳ 準備！'):warmup?'🟢 按住小手':'🟢 一、二、三！';
   mom.classList.toggle('turned',phase==='red');
-  if(phase!=='red')words.textContent=paused?'⏸':ready?'⏳':'👟 ➜ 🏠';
-  button.disabled=ready||paused;
+  if(phase!=='red')words.textContent=paused?'▶️ ➜ 🚦':ready?'⏳':'👟 ➜ 🏠';
+  button.disabled=ready;
+  button.classList.toggle('wood-resume',paused);
   if(ready||paused){
-   button.textContent=paused?'⏸ 暫停中':voiceAvailable?'🎧 聽完就開始':'⏳ 等一下';
-   button.setAttribute('aria-label',button.textContent);
+   button.textContent=paused?'繼續玩':voiceAvailable?'🎧 聽完就開始':'⏳ 等一下';
+   button.setAttribute('aria-label',paused?'繼續木頭人':button.textContent);
   }
   button.classList.toggle('stop',phase==='red');
   paintMovement();
@@ -195,6 +196,7 @@ function wood(){
   saveCheckpoint(true);
  }
  button.addEventListener('pointerdown',event=>{
+  if(phase==='paused')return;
   event.preventDefault();
   if(event.button===0&&beginHold(event.pointerId)){
    try{button.setPointerCapture(event.pointerId)}catch(_){}
@@ -205,6 +207,7 @@ function wood(){
   button.addEventListener(name,event=>releaseHold(event.pointerId));
  }
  button.addEventListener('keydown',event=>{
+  if(phase==='paused')return;
   if(event.key!==' '&&event.key!=='Enter')return;
   event.preventDefault();
   if(!event.repeat)beginHold(event.key);
@@ -219,10 +222,15 @@ function wood(){
   phase='paused';round++;timers.forEach(clearTimeout);timers=[];audio.cancelTimed();window.YanSpeech?.cancel();
   saveCheckpoint(true);paint();
  }
+ function resumeRound(){
+  if(!live()||phase!=='paused')return;
+  window.YanSpeech?.cancel();
+  phase='ready';paint();later(green,550);later(tick,95);
+ }
+ button.onclick=resumeRound;
  pause.onclick=()=>{
-  if(!live())return;heldInput=null;
-  if(phase==='paused'){phase='ready';paint();later(green,550);later(tick,95);return}
-  pauseRound();
+  if(phase==='paused')resumeRound();
+  else pauseRound();
  };
  const background=new AbortController();dispose=()=>background.abort();
  window.addEventListener('blur',pauseRound,{signal:background.signal});
@@ -233,7 +241,7 @@ function wood(){
   if(!live()||speaker.disabled)return;
   audio.unlock();state.voice=true;persist();
   paint();
-  if(phase==='paused')audio.voice('現在暫停了，按繼續再開始！');
+  if(phase==='paused')audio.voice('點三角形，繼續玩。');
   else if(phase==='green'&&warmup)audio.voice(woodWarmupCue);
   else if(phase==='red')audio.voice(stoppedOnRed?woodStoppedCue:stopCue());
  };
