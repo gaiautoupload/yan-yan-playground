@@ -7,4 +7,8 @@ assert.equal(JSON.stringify(restore(good)),JSON.stringify(good));
 const copy=restore(good);copy.deck[0]=9;copy.opened.push(1);assert.deepEqual(good.deck,[2,-1,0,1]);assert.deepEqual(good.opened,[0,2]);
 for(const bad of [null,{}, {...good,version:2},{...good,deck:[0,0,1,2]},{...good,deck:[-1,0,1,'2']},{...good,deck:[0,1,2]},{...good,opened:[0,0]},{...good,opened:[4]},{...good,opened:[1.5]},{...good,opened:'0'}])assert.equal(restore(bad),null);
 assert(restore({...good,opened:[0,1,2,3]}),'completed board remains resumable');
+for(const stage of ['compare','point','found'])assert.equal(restore({...good,guideStage:stage}).guideStage,stage);
+assert.equal(restore({...good,guideStage:'found',opened:[1]}).guideStage,undefined,'butterfly has no guided reveal');
+assert.equal(restore({...good,guideStage:'point',opened:[2,3,0]}).guideStage,undefined,'a completed board has no remaining clue');
+assert.equal(restore({...good,guideStage:'invalid'}).guideStage,undefined,'malformed guidance keeps the board intact');
 console.log('Hide-and-seek saves: round-trip, copy isolation, completed board and malformed checkpoint rejection passed.');

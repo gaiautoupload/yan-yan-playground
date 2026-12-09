@@ -8,15 +8,18 @@ function stop(){owner=null;window.YanSpeech?.cancel()}
 function checkpoint(saved){
  if(!saved||saved.version!==1||!Array.isArray(saved.deck)||saved.deck.length!==4||new Set(saved.deck).size!==4||saved.deck.some(n=>![-1,0,1,2].includes(n)))return null;
  if(!Array.isArray(saved.opened)||saved.opened.length>4||new Set(saved.opened).size!==saved.opened.length||saved.opened.some(n=>!Number.isInteger(n)||n<0||n>3))return null;
- return {version:1,deck:[...saved.deck],opened:[...saved.opened]};
+ const board={version:1,deck:[...saved.deck],opened:[...saved.opened]};
+ if(saved.guideStage==='found'&&board.deck[board.opened.at(-1)]>=0)board.guideStage='found';
+ if((saved.guideStage==='compare'||saved.guideStage==='point')&&board.deck.some((friend,i)=>friend>=0&&!board.opened.includes(i)))board.guideStage=saved.guideStage;
+ return board;
 }
 function start(reset=false,onBack){
  stop();audio.unlock();
  const guided=typeof onBack==='function',sessionKey=guided?'hideSeekGuideSession':'hideSeekSession';
  const saved=reset===true?null:checkpoint(sh.state[sessionKey]);
  const deck=saved?saved.deck:[0,1,2,-1];if(!saved)for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- const opened=new Set();let celebrated=false,restoring=false;
- const save=()=>{sh.state[sessionKey]={version:1,deck:[...deck],opened:[...opened]};sh.persist()};
+ const opened=new Set(saved?.opened);let celebrated=false,guideStage=guided?saved?.guideStage:null;
+ const save=()=>{sh.state[sessionKey]={version:1,deck:[...deck],opened:[...opened],...(guideStage?{guideStage}:{})};sh.persist()};
  const clue=['長耳朵','尖耳朵','垂耳朵'];
  const current=()=>friends.findIndex((_,f)=>!opened.has(deck.indexOf(f)));
  const completedText=guided?'三位朋友都找到了！':'都找到了！按下面的猴子和轉圈圈，再玩一次！';
@@ -37,8 +40,8 @@ function start(reset=false,onBack){
   +'<footer class="seek-footer"><button id="seek-hint" aria-label="給我一個提示">👂 ✨</button><button id="seek-again" aria-label="再玩一次" hidden>🙈 🔄</button></footer><div class="seek-status" role="status" aria-live="polite"></div></section>';
  owner=sh.app.querySelector('.seek-screen');const screen=owner;
  const live=()=>owner===screen&&screen.isConnected;
- const speak=text=>{if(live()&&!restoring&&!document.hidden)sh.say(text)};
- const announce=text=>{screen.querySelector('.seek-status').textContent=text;speak(text)};
+ const speak=text=>{if(live()&&!document.hidden)sh.say(text)};
+ const announce=(text,audible=true)=>{screen.querySelector('.seek-status').textContent=text;if(audible)speak(text)};
  const cue=screen.querySelector('.follow-cue strong');
  const picture=screen.querySelector('.follow-picture');
  const markTarget=(target=current())=>{
@@ -53,6 +56,8 @@ function start(reset=false,onBack){
   });
  };
  const hintButton=screen.querySelector('#seek-hint');
+ const again=screen.querySelector('#seek-again');
+ const spots=[...screen.querySelectorAll('[data-spot]')];
  let checkedSpot=null,discoveredSpot=null;
  const checkSpot=spot=>{
   checkedSpot?.classList.remove('seek-checked');
@@ -60,98 +65,125 @@ function start(reset=false,onBack){
   checkedSpot?.classList.add('seek-checked');
  };
  const clearHint=()=>{
-  screen.querySelector('.seek-peek')?.classList.remove('seek-peek');
+  screen.querySelector('.seek-peek')?.classList.remove('seek-peek','seek-peek-restored');
   screen.classList.remove('seek-compare');
   screen.classList.remove('seek-pointing');
   hintButton.setAttribute('aria-label','給我一個提示');
   hintButton.textContent='👂 ✨';
   checkSpot(null);
  };
- const guide=text=>{cue.textContent=text;announce(text)};
- const complete=()=>{
+ const guide=(text,audible)=>{cue.textContent=text;announce(text,audible)};
+ const complete=(celebrate=true)=>{
   celebrated=true;
   screen.classList.add('seek-complete');
-  screen.querySelector('#seek-again').hidden=false;
+  again.hidden=false;
   hintButton.hidden=true;
-  if(!restoring)audio.play('win');
-  announce(completedText);
+  if(celebrate)audio.play('win');
+  announce(completedText,celebrate);
  };
  const finishReveal=()=>{
-  discoveredSpot.classList.remove('seek-new');
+  discoveredSpot.classList.remove('seek-new','seek-discovery');
   discoveredSpot=null;
+  guideStage=null;
   screen.classList.remove('seek-showing-found');
   syncSpots();
   clearHint();
   markTarget();
+  save();
   if(current()<0){
    complete();
-   screen.querySelector('#seek-again').focus({preventScroll:true});
+   again.focus({preventScroll:true});
   }else announce(targetText());
  };
  const syncSpots=()=>{
   if(!guided)return;
-  screen.querySelectorAll('[data-spot]').forEach(spot=>
+  spots.forEach(spot=>
    spot.setAttribute('aria-disabled',String(!!discoveredSpot||current()<0||opened.has(Number(spot.dataset.spot)))));
  };
- const compareEars=()=>{
+ const compareEars=(audible=true)=>{
+  guideStage='compare';
   screen.classList.add('seek-compare');
   hintButton.setAttribute('aria-label','告訴我藏在哪裡');
   hintButton.textContent='👆';
   picture.innerHTML=earPicture(current(),'seek-cue-ears');
-  guide('找一樣的耳朵。');
+  guide('找一樣的耳朵。',audible);
  };
- markTarget();
+ const pointToPlace=(index,audible=true)=>{
+  clearHint();
+  guideStage='point';
+  spots[index].classList.add('seek-peek');
+  if(!audible)spots[index].classList.add('seek-peek-restored');
+  screen.classList.add('seek-pointing');
+  picture.textContent='👆 '+places[index][0];
+  hintButton.textContent='👆';
+  hintButton.setAttribute('aria-label','再聽藏身處提示');
+  guide('點點'+places[index][1]+'。',audible);
+ };
+ const showDiscovery=(index,newlyFound=true)=>{
+  guideStage='found';
+  const friend=deck[index];
+  discoveredSpot=spots[index];
+  discoveredSpot.classList.add('seek-discovery');
+  syncSpots();
+  markTarget(-1);
+  screen.classList.add('seek-showing-found');
+  picture.textContent=friends[friend][0]+' ✓';
+  const last=current()<0;
+  hintButton.textContent=last?'🐰 🐱 🐶':'👣 ➜';
+  hintButton.setAttribute('aria-label',last?'看看三位朋友':'找下一位朋友');
+  if(newlyFound)hintButton.focus({preventScroll:true});
+  guide('找到'+friends[friend][1]+'了！',newlyFound);
+ };
  const hint=()=>{
   if(!live())return;
   if(discoveredSpot){finishReveal();return}
   const target=current(),i=target<0?-1:deck.indexOf(target);
   if(i<0){speak(completedText);return}
-  if(guided&&!screen.classList.contains('seek-compare')&&!screen.querySelector('.seek-peek')){
-   compareEars();
+  if(guided){
+   if(!guideStage)compareEars();
+   else if(guideStage==='compare')pointToPlace(i);
+   else {speak(cue.textContent);return}
+   save();
    return;
   }
   clearHint();
-  screen.querySelector('[data-spot="'+i+'"]').classList.add('seek-peek');
-  if(guided){
-   screen.classList.add('seek-pointing');
-   picture.textContent='👆 '+places[i][0];
-   hintButton.textContent='👆';
-   hintButton.setAttribute('aria-label','再聽藏身處提示');
-   guide('點點'+places[i][1]+'。');
-  }else speak('聽！'+friends[deck[i]][1]+'躲在'+places[i][1]+'後面。點點看！');
+  spots[i].classList.add('seek-peek');
+  speak('聽！'+friends[target][1]+'躲在'+places[i][1]+'後面。點點看！');
  };
- screen.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{
-  if(!live()||discoveredSpot)return;const i=Number(b.dataset.spot),f=deck[i];
+ const showOpened=(i)=>{
+  const f=deck[i],spot=spots[i];
+  spot.classList.add('seek-open');
+  spot.setAttribute('aria-label',f<0?'發現小蝴蝶':'找到'+friends[f][1]);
+  if(f>=0){
+   const badge=screen.querySelector('[data-friend="'+f+'"]');
+   badge.classList.add('found');
+   badge.querySelector('small').textContent='✓';
+   badge.setAttribute('aria-label','找到'+friends[f][1]);
+  }
+ };
+ spots.forEach((b,i)=>b.onclick=()=>{
+  if(!live()||discoveredSpot||(guided&&celebrated))return;
+  const f=deck[i];
   if(opened.has(i)){if(!guided)speak((f<0?'小蝴蝶也來玩了！':'找到'+friends[f][1]+'了！')+(celebrated?completedText:''));return}
-  if(guided&&!restoring&&f!==current()){
+  if(guided&&f!==current()){
    if(!celebrated){
     checkSpot(b);
-    if(!screen.querySelector('.seek-peek')&&!screen.classList.contains('seek-compare'))compareEars();
+    if(!guideStage){compareEars();save()}
    }
    return;
   }
   clearHint();
-  opened.add(i);b.classList.add('seek-open');
-  b.setAttribute('aria-label',f<0?'發現小蝴蝶':'找到'+friends[f][1]);
-  if(!restoring){b.classList.add('seek-new');audio.play(f<0?'tap':'hit')}
-  if(f>=0){const badge=screen.querySelector('[data-friend="'+f+'"]');badge.classList.add('found');badge.querySelector('small').textContent='✓';badge.setAttribute('aria-label','找到'+friends[f][1])}
-  if(!restoring)save();
-  const done=deck.every((f,i)=>f<0||opened.has(i));
-  if(guided&&!restoring){
-   discoveredSpot=b;
-   syncSpots();
-   markTarget(-1);
-   screen.classList.add('seek-showing-found');
-   picture.textContent=friends[f][0]+' ✓';
-   hintButton.textContent=done?'🐰 🐱 🐶':'👣 ➜';
-   hintButton.setAttribute('aria-label',done?'看看三位朋友':'找下一位朋友');
-   hintButton.focus({preventScroll:true});
-   guide('找到'+friends[f][1]+'了！');
-   return;
+  opened.add(i);
+  showOpened(i);
+  b.classList.add('seek-new');
+  audio.play(f<0?'tap':'hit');
+  if(guided)showDiscovery(i);
+  else{
+   markTarget();
+   if(current()<0&&!celebrated)complete();
+   else announce((f<0?'哇，是小蝴蝶！':'找到'+friends[f][1]+'了！')+targetText());
   }
-  markTarget();
-  if(done&&!celebrated)complete();
-  else announce(guided?targetText():(f<0?'哇，是小蝴蝶！':'找到'+friends[f][1]+'了！')+targetText());
+  save();
  });
  const back=screen.querySelector('#seek-home');
  const hub=window.YanGameHub;
@@ -160,11 +192,19 @@ function start(reset=false,onBack){
   back.setAttribute('aria-label','返回遊戲圖書館');
  }
  back.onclick=()=>{stop();if(guided)onBack();else if(hub)hub.returnFromPlay();else sh.renderHome()};
- screen.querySelector('#seek-again').onclick=()=>start(true,onBack);
+ again.onclick=()=>start(true,onBack);
  hintButton.onclick=hint;
  screen.querySelector('#seek-voice').onclick=()=>speak(cue?.textContent||targetText());
- restoring=true;for(const i of saved?.opened||[])screen.querySelector('[data-spot="'+i+'"]').onclick();restoring=false;syncSpots();save();
- speak(guided||celebrated?targetText():(saved?'我們繼續找！':'我們玩躲貓貓！')+targetText());
+ opened.forEach(showOpened);
+ markTarget();
+ if(guideStage==='found')showDiscovery(saved.opened.at(-1),false);
+ else if(guideStage==='compare')compareEars(false);
+ else if(guideStage==='point')pointToPlace(deck.indexOf(current()),false);
+ else{
+  if(current()<0)complete(false);
+  speak(guided||celebrated?targetText():(saved?'我們繼續找！':'我們玩躲貓貓！')+targetText());
+ }
+ syncSpots();save();
 }
 window.YanHideSeek={start,stop,checkpoint};
 })();

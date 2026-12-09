@@ -16,6 +16,7 @@
 .seek-hand,.seek-found{position:absolute;font-size:24px;right:5px;bottom:4px;pointer-events:none}
 .seek-hand{visibility:hidden}
 .seek-peek .seek-hand{visibility:visible}
+.seek-peek.seek-peek-restored .seek-cover { animation: none; }
 .seek-new .seek-reveal{animation:seek-pop .42s ease-out both}.seek-peek{outline:5px solid #ffbd44;outline-offset:-5px}.seek-peek .seek-cover{animation:seek-wiggle .7s ease-in-out 3}
 .seek-footer{display:flex;justify-content:center;flex:none;min-height:60px}.seek-footer button{font-size:30px;min-width:130px;border:3px solid white;border-radius:24px;background:#ffe6a1;padding:6px 20px;touch-action:manipulation}.seek-footer button[hidden]{display:none}
 .seek-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -92,7 +93,7 @@
 .seek-screen .seek-cue { min-height: 49px; background: #fff5d3; }
 .seek-showing-found .seek-cue, .seek-guided.seek-complete .seek-cue { background: #e0f5d7; }
 .seek-showing-found .follow-picture { white-space: nowrap; color: #326245; }
-.seek-showing-found .seek-new { background: #e0f5d7; border-color: #5a9e71; }
+.seek-showing-found .seek-discovery { background: #e0f5d7; border-color: #5a9e71; }
 .seek-showing-found #seek-hint { background: #e0f5d7; color: #235a40; box-shadow: 0 3px 0 #5a9e7188; }
 .seek-guided.seek-complete .follow-picture { white-space: nowrap; }
 .seek-cue .follow-picture { display: flex; align-items: center; flex: none; }
@@ -121,7 +122,7 @@
 .seek-guided .seek-spot:nth-child(4) { background-color: #e8f4faaa; }
 .seek-guided .seek-spot.seek-checked { background-color: #e6f8f5; }
 .seek-guided .seek-spot.seek-open { background-color: #fff5cb; }
-.seek-guided.seek-showing-found .seek-spot.seek-new { background-color: #e0f5d7; }
+.seek-guided.seek-showing-found .seek-spot.seek-discovery { background-color: #e0f5d7; }
 .seek-guided.seek-showing-found .seek-spot:not(.seek-open) .seek-cover { opacity: .55; }
 .seek-guided.seek-showing-found #seek-hint { min-width: min(200px, 75%); border-color: #5f9876; }
 .seek-guided .seek-friends > span:not(.found):not(.seek-target) { opacity: .65; }
