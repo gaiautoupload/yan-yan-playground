@@ -906,7 +906,7 @@
 .nest-canopy[data-stage="2"] .nest-leaves,
 .nest-canopy[data-stage="3"] .nest-bird { animation: nest-arrive .38s ease-out both; }
 [data-scene=nest] .follow-cue { min-height: 56px; }
-.nest-confirmed { color: #267252; }
+.build-confirmed { color: #267252; }
 [data-scene=nest] .scene-actions .scene-next { outline-color: #497756; }
 @keyframes nest-arrive {
   from { transform: translateY(-28%) scale(.88); opacity: .4; }

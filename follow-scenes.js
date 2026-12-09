@@ -201,9 +201,11 @@ function start(kind,onBack){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()},{signal:listeners.signal});
  }
 
- function showNestStage(){
-  canopy.dataset.stage=step;
-  canopy.setAttribute('aria-label',scene.stages[step]);
+ function showBuildStage(){
+  const stage=canopy||snowman;
+  stage.setAttribute('aria-label',scene.stages[step]);
+  if(canopy)canopy.dataset.stage=step;
+  else [...snowman.children].forEach((part,index)=>{part.hidden=index>=step});
  }
 
  function paint(){
@@ -211,14 +213,10 @@ function start(kind,onBack){
   const done=step===scene.steps.length;
   cue.textContent=line||scene.finish;
   cuePicture.textContent=picnic&&target==='plate'?`${objects[heldFood]} → ${objects.plate}`:objects[target]||'✨';
-  cuePicture.classList.remove('nest-confirmed');
+  cuePicture.classList.remove('build-confirmed');
   if(brook&&target&&target!=='bear')cuePicture.textContent='👆 → ◯';
   screen.classList.toggle('scene-complete',done);
-  if(canopy)showNestStage();
-  if(snowman){
-   snowman.setAttribute('aria-label',scene.stages[step]);
-   [...snowman.children].forEach((part,index)=>{part.hidden=index>=step});
-  }
+  if(canopy||snowman)showBuildStage();
   screen.classList.remove('post-compare');
   if(post)screen.querySelector('.post-envelope span').textContent=objects[target]||'✓';
   if(lantern){
@@ -280,11 +278,11 @@ function start(kind,onBack){
    else heldFood=key;
   }
   step++;
-  if(canopy){
-   showNestStage();
+  if(canopy||snowman){
+   showBuildStage();
    cue.textContent=step===scene.steps.length?scene.finish:'放好了！';
    cuePicture.textContent=`${objects[key]} ✓`;
-   cuePicture.classList.add('nest-confirmed');
+   cuePicture.classList.add('build-confirmed');
    buttons.forEach(button=>button.classList.remove('scene-next'));
    window.YanSpeech?.cancel();
    audio.play('pop');
