@@ -4,6 +4,12 @@ const sh=window.YanClassicShared,audio=window.YanClassicAudio;
 if(!sh||!audio)return;
 
 const scenes={
+ snowman:{
+  title:'堆雪人',icon:'⛄',finish:'雪人戴好帽子了！',
+  objects:[['hat','🎩','帽子'],['base','⚪','大雪球'],['face','🙂','小雪球']],
+  steps:[['base','點大雪球，放在地上。'],['face','點小雪球，放在上面。'],['hat','點帽子，幫雪人戴上。']],
+  stages:['雪地','大雪球在地上','雪人有頭了','雪人戴好帽子了']
+ },
  garden:{
   title:'種一朵花',icon:'🌱',finish:'小花開了！',
   objects:[['seed','🌰','種子'],['water','💧','水滴'],['sun','☀️','太陽']],
@@ -78,6 +84,7 @@ function start(kind,onBack){
     <span class="sail-arrival" aria-hidden="true">✨</span>
    </div>`:''}
    ${post?'<div class="post-envelope" aria-hidden="true"><span></span></div>':''}
+   ${kind==='snowman'?'<div class="snowman-stage" role="img"><span class="snowman-base" hidden></span><span class="snowman-face" hidden>•ᴗ•</span><span class="snowman-hat" hidden>🎩</span></div>':''}
    ${nest?`<div class="nest-canopy" role="img">
     <span class="nest-branch" aria-hidden="true"></span><span class="nest-bowl" aria-hidden="true">🪹</span>
     <span class="nest-leaves" aria-hidden="true">🍃</span><span class="nest-bird" aria-hidden="true">🐦</span>
@@ -93,6 +100,7 @@ function start(kind,onBack){
  const plot=screen.querySelector('.garden-plot');
  const pond=screen.querySelector('.sail-pond');
  const canopy=screen.querySelector('.nest-canopy');
+ const snowman=screen.querySelector('.snowman-stage');
  const progress=screen.querySelector('.scene-progress');
  const again=screen.querySelector('#scene-again');
  const buttons=[...screen.querySelectorAll('[data-object]')];
@@ -207,6 +215,10 @@ function start(kind,onBack){
   if(brook&&target&&target!=='bear')cuePicture.textContent='👆 → ◯';
   screen.classList.toggle('scene-complete',done);
   if(canopy)showNestStage();
+  if(snowman){
+   snowman.setAttribute('aria-label',scene.stages[step]);
+   [...snowman.children].forEach((part,index)=>{part.hidden=index>=step});
+  }
   screen.classList.remove('post-compare');
   if(post)screen.querySelector('.post-envelope span').textContent=objects[target]||'✓';
   if(lantern){
@@ -255,6 +267,7 @@ function start(kind,onBack){
     if(screen.classList.contains('lantern-compare'))buttons.find(item=>item.dataset.object===target).classList.add('scene-next');
     screen.classList.add('lantern-compare');
    }
+   if(snowman)speak();
    if(post){
     screen.classList.add('post-compare');
     cue.textContent='找和信上一樣的圖案。';

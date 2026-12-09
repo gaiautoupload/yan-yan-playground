@@ -953,3 +953,37 @@
   [data-scene=brook] .scene-actions { width: min(100%, 520px); }
   .nest-canopy { height: clamp(110px, 38dvh, 170px); }
 }
+
+[data-scene=snowman] .scene-yard {
+  background: linear-gradient(#d8eaff 64%, #f9fdff 64%);
+}
+.snowman-stage {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  height: clamp(95px, 34dvh, 245px);
+  max-height: 100%;
+  aspect-ratio: 1;
+  font-size: clamp(24px, 9vmin, 54px);
+}
+.snowman-base, .snowman-face {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  aspect-ratio: 1;
+  border: 2px solid #81a8c6;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 -.15em #dceefb;
+}
+.snowman-base { width: 58%; bottom: 2%; }
+.snowman-face {
+  width: 43%;
+  bottom: 46%;
+  display: grid;
+  place-items: center;
+  color: #694d65;
+  font-size: .66em;
+}
+.snowman-face[hidden] { display: none; }
+.snowman-hat { position: absolute; left: 50%; bottom: 83%; translate: -50% 0; line-height: 1; }
