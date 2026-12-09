@@ -398,7 +398,7 @@
 .plush-head::after { left: auto; right: 13%; }
 .plush-eye, .plush-nose, .plush-smile { position: absolute; display: block; }
 .plush-eye { top: 45%; left: 25%; width: 5%; height: 8%; border-radius: 50%; background: #724f51; }
-.plush-eye-right { left: auto; right: 25%; }
+.plush-eye-right { left: auto; right: 30%; }
 .plush-nose { top: 55%; left: 46%; width: 8%; height: 8%; border-radius: 50% 50% 65% 65%; background: #cf8591; }
 .plush-smile { top: 62%; left: 41%; width: 18%; height: 16%; border-bottom: .018em solid #855063; border-radius: 0 0 50% 50%; }
 .pretend-feeding-guide {
@@ -567,11 +567,11 @@
   border-width: .012em;
 }
 .plush-head { inset: 31% 1% 24%; background: #fff5e8; box-shadow: inset 0 -.035em #ecd3c574; }
-.plush-eye { top: 48%; left: 25%; width: 5%; height: 9%; background: #5e4746; }
-.plush-eye-right { left: auto; right: 25%; }
+.plush-eye { top: 46%; left: 30%; width: 6%; height: 11%; background: #624643; box-shadow: inset .012em .013em #fff3e4; }
+.plush-eye-right { left: auto; right: 30%; }
 .plush-head::before, .plush-head::after { top: 63%; width: 13%; height: 12%; background: #efb7ad8a; }
 .plush-nose { background: #ba7b76; }
-.plush-smile { border-color: #976a67; }
+.plush-smile { left: 39%; width: 22%; border-color: #98615d; }
 .plush-hug-mark { color: #bf657e; }
 .pretend-guided .bar .iconbtn { min-width: 44px; min-height: 44px; }
 .pretend-guided .follow-cue strong { flex: 0 1 auto; min-width: 0; }
