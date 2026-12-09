@@ -2,7 +2,7 @@
 .pretend-screen[data-activity=bath] .pretend-baby{touch-action:none}
 .pretend-room{flex:1;min-height:0;border:4px solid white;border-radius:28px;position:relative;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#ffe5df 0 72%,#e8cda6 72%);overflow:hidden}
 .pretend-window{position:absolute;top:14px;left:14px;background:#c7edff;border:5px solid white;border-radius:15px;padding:8px;font-size:24px}
-.pretend-hearts{position:absolute;right:15px;top:24px;font-size:20px;max-width:40px;line-height:1.5}
+.pretend-rug{position:absolute;bottom:9%;width:min(72%,360px);height:14%;border-radius:50%;background:#e4bfa699;pointer-events:none}
 .pretend-baby{position:relative;margin:auto 0;min-height:150px;width:64%;flex:1;max-height:330px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;touch-action:manipulation;z-index:1}
 .pretend-face{font-size:clamp(100px,32vw,160px);filter:drop-shadow(0 8px 0 #c0927133)}
 .pretend-effect{position:absolute;bottom:12%;right:0;font-size:55px}.pretend-hand{position:absolute;bottom:5%;left:15%;font-size:28px}
@@ -12,8 +12,7 @@
 .pretend-tools [aria-pressed=true],.pretend-food [aria-pressed=true]{border-color:#bc7838;background:#fff9dc;box-shadow:inset 0 0 0 2px white}
 .pretend-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pretend-screen.is-asleep .pretend-room{background:linear-gradient(#e9ddf9 0 72%,#cebbe7 72%)}.pretend-screen.is-asleep .pretend-window{background:#dfdcfa}
-.pretend-bounce .pretend-face{animation:pretend-happy .4s ease-in-out}.home .kid-favorites{grid-template-columns:repeat(2,minmax(0,1fr))}.home .kid-favorites .game-launch{min-height:98px}.home .kid-favorites .game-launch-icon{font-size:42px}
-@keyframes pretend-happy{50%{transform:translateY(-10px) rotate(-5deg)}}
+.home .kid-favorites{grid-template-columns:repeat(2,minmax(0,1fr))}.home .kid-favorites .game-launch{min-height:98px}.home .kid-favorites .game-launch-icon{font-size:42px}
 @media(max-height:600px){.pretend-tools button{min-height:58px;font-size:32px}.pretend-window{font-size:20px;padding:3px}.pretend-food button{min-height:50px}.home .kid-favorites .game-launch{min-height:80px}.home .kid-favorites .game-launch-icon{font-size:34px}}
 @media (orientation: landscape) and (max-height: 500px) {
   .pretend-face { font-size: 100px; }
@@ -29,11 +28,9 @@
   }
   .pretend-food button { min-height: 45px; font-size: 26px; }
   .pretend-tools button { min-height: 48px; font-size: 30px; }
-  .pretend-hearts { right: 110px; }
   .pretend-bed { font-size: 70px; bottom: 0; }
   .home .kid-favorites { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
-@media(prefers-reduced-motion:reduce){.pretend-bounce .pretend-face{animation:none}}
 .pretend-food button{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.pretend-food button:active{cursor:grabbing}.pretend-drag-food{position:fixed;z-index:100;pointer-events:none;font-size:52px;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 4px #0003)}
 .pretend-screen[data-activity=feed] .pretend-room {
   background: repeating-linear-gradient(90deg, transparent 0 26px, #ffffff38 26px 52px), linear-gradient(#ffe7ac 70%, #efa983 70%);
@@ -93,7 +90,7 @@
   background: radial-gradient(circle at 20% 55%, #fff9 0 12px, transparent 13px), radial-gradient(circle at 78% 62%, #fff9 0 18px, transparent 19px), linear-gradient(#c3edf1 68%, #86cdd9 68%);
 }
 .pretend-screen[data-activity=hug] .pretend-room {
-  background: radial-gradient(ellipse at 50% 85%, #f6b8ae 0 28%, transparent 29%), linear-gradient(#ffe4de 70%, #ebcaa9 70%);
+  background: linear-gradient(#fff1eb 72%, #ecd9c9 72%);
 }
 .pretend-hug-hearts, .pretend-hug-check { display: none; }
 .pretend-screen[data-activity=hug] .pretend-hugged .pretend-hug-hearts {
@@ -324,7 +321,6 @@
 
 .pretend-room { background: linear-gradient(#ffe9e3 72%, #edd0b3 72%); }
 .pretend-window { box-shadow: 0 3px 0 #624c6c19; pointer-events: none; }
-.pretend-hearts { color: #bd6e89; font: 32px/1 system-ui, sans-serif; pointer-events: none; }
 .pretend-face {
   position: relative;
   display: block;
@@ -418,11 +414,6 @@
 .pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .plush-eye { width: 11%; height: 12%; background: transparent; border-top: .016em solid #634656; box-shadow: none; }
 .pretend-screen[data-activity=bath] .pretend-face { top: auto; bottom: 39%; font-size: min(37cqw, 37cqh); }
 .pretend-screen[data-activity=bath] .plush-body { background: #b7dedf; }
-.pretend-screen[data-activity=bath] .pretend-scrubbing .plush-ear {
-  transform-origin: 50% 85%;
-  animation: bath-wiggle .38s ease-in-out infinite alternate;
-}
-@keyframes bath-wiggle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 .pretend-screen[data-activity=bath] .bath-ready .bath-check {
   position: absolute;
   top: 40%;
@@ -461,9 +452,6 @@
 }
 .pretend-screen[data-activity=bath] .bath-clean .plush-smile {
   width: 23%; height: 15%; left: 38.5%;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pretend-screen[data-activity=bath] .pretend-scrubbing .plush-ear { animation: none; }
 }
 .pretend-screen[data-activity=sleep] .pretend-baby { background: #fff4f3; border-color: #c68a91; box-shadow: 0 6px 0 #ae758c; }
 .pretend-tools button { position: relative; }
@@ -539,3 +527,32 @@
   .pretend-guided .pretend-food { gap: 3px; padding: 4px; margin-block-end: 0; }
   .pretend-guided[data-activity=sleep] .pretend-baby { width: min(55dvh, 230px); }
 }
+
+.pretend-room { background: linear-gradient(#fff2e5 72%, #e9d5c3 72%); }
+.pretend-screen[data-activity=feed] .pretend-room {
+  background: repeating-linear-gradient(90deg, transparent 0 28px, #fff7dc80 28px 56px), linear-gradient(#fff0cc 72%, #efcdbd 72%);
+}
+.pretend-screen[data-activity=bath] .pretend-rug, .is-asleep .pretend-rug { display: none; }
+.plush-body, .plush-head, .plush-ear, .plush-paw, .pretend-screen[data-activity=hug] .plush-arm {
+  border-color: #c49f8f;
+  border-width: .012em;
+}
+.plush-head { inset: 31% 1% 24%; background: #fff5e8; box-shadow: inset 0 -.035em #ecd3c574; }
+.plush-eye { top: 48%; left: 25%; width: 5%; height: 9%; background: #5e4746; }
+.plush-eye-right { left: auto; right: 25%; }
+.plush-head::before, .plush-head::after { top: 63%; width: 13%; height: 12%; background: #efb7ad8a; }
+.plush-nose { background: #ba7b76; }
+.plush-smile { border-color: #976a67; }
+.plush-hug-mark { color: #bf657e; }
+.pretend-guided .bar .iconbtn { min-width: 44px; min-height: 44px; }
+.pretend-guided .follow-cue strong { flex: 0 1 auto; min-width: 0; }
+.pretend-guided #pretend-forward {
+  flex: none;
+  padding-inline: 6px;
+  color: #326047;
+  background: #d0ebc4;
+  box-shadow: 0 2px #78aa8a;
+  font-size: clamp(16px, 5.7vmin, 24px);
+  white-space: nowrap;
+}
+.pretend-guided .follow-cue button[hidden] { display: none; }

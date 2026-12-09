@@ -9,7 +9,7 @@ function fixture(){
  const baby=node(),effect=node(),status=node();
  const food=['🍌','🍓','🥣'].map(x=>Object.assign(node(),{dataset:{food:x}}));
  const modes=['feed','bath','hug','sleep'].map(x=>Object.assign(node(),{dataset:{activity:x}}));
- const map={'.pretend-bed':node(),'#pretend-baby':baby,'.pretend-effect':effect,'.pretend-status':status,'.pretend-window':node(),'.pretend-hand':node(),'.pretend-face':node(),'.pretend-food':node(),'.pretend-blanket':node(),'.pretend-bite':node(),'.plush-head':node(),'#pretend-home':node(),'#pretend-voice':node(),'.follow-picture':node(),'.follow-cue strong':node(),'#pretend-again':node()};
+ const map={'.pretend-bed':node(),'#pretend-baby':baby,'.pretend-effect':effect,'.pretend-status':status,'.pretend-window':node(),'.pretend-hand':node(),'.pretend-face':node(),'.pretend-food':node(),'.pretend-blanket':node(),'.pretend-bite':node(),'.plush-head':node(),'#pretend-home':node(),'#pretend-voice':node(),'.follow-picture':node(),'.follow-cue strong':node(),'#pretend-again':node(),'#pretend-forward':node()};
  screen=Object.assign(node(),{querySelector:q=>q==='.pretend-drag-food'?ghost:map[q],querySelectorAll:q=>q==='[data-food]'?food:modes,appendChild:g=>{ghost=g}});
  const listeners={};const document={hidden:false,createElement:node,addEventListener:(name,fn)=>listeners[name]=fn};
  const voice={id:0,cancel(){},cancelIf(id){if(id===this.id)cancelled.push(id)}};
@@ -29,10 +29,10 @@ for(const cancel of ['pointercancel','lostpointercapture','blur','visibilitychan
  else if(cancel==='blur')f.listeners.blur();else if(cancel==='visibilitychange'){f.document.hidden=true;f.listeners.visibilitychange()}
  else f.food[1]['on'+cancel](f.event(140,140));
  assert.equal(f.ghost(),null,cancel+' removes drag image');
- f.food[1].onpointerup(f.event(140,140));assert(!f.spoken.some(s=>s.startsWith('啊嗚')),cancel+' cannot feed on late release');
+ f.food[1].onpointerup(f.event(140,140));assert(!f.spoken.some(s=>s.startsWith('好好吃')),cancel+' cannot feed on late release');
 }
 const f=fixture();f.begin();f.food[1].onpointerup(f.event(140,140));f.food[1].click();
-assert.equal(f.effect.textContent,'😋');assert.equal(f.spoken.filter(s=>s.startsWith('啊嗚')).length,1,'drop feeds once');assert.equal(f.ghost(),null);
+assert.equal(f.effect.textContent,'💛');assert.equal(f.spoken.filter(s=>s.startsWith('好好吃')).length,1,'drop feeds once');assert.equal(f.ghost(),null);
 assert.equal(f.map['.pretend-bite'].textContent,'🍓','the bite uses the food that was dropped');
 assert(f.map['.pretend-bite'].classList.contains('pretend-eating'));
 const mouthDrop=fixture();
@@ -47,15 +47,15 @@ assert(f.screen.classList.contains('pretend-fed'),'successful feeding clears the
 f.food[0].click();
 assert(!f.screen.classList.contains('pretend-fed'),'choosing another food restores the direction cue');
 assert(!f.map['.pretend-bite'].classList.contains('pretend-eating'),'choosing another food clears the old bite');
-const missed=fixture();missed.begin();missed.food[1].onpointerup(missed.event(500,500));assert(!missed.spoken.some(s=>s.startsWith('啊嗚')));assert.equal(missed.ghost(),null);
-const tap=fixture();tap.food[2].onpointerdown(tap.event(10,10));tap.food[2].onpointerup(tap.event(10,10));tap.food[2].click();tap.baby.click();assert.equal(tap.effect.textContent,'😋');
+const missed=fixture();missed.begin();missed.food[1].onpointerup(missed.event(500,500));assert(!missed.spoken.some(s=>s.startsWith('好好吃')));assert.equal(missed.ghost(),null);
+const tap=fixture();tap.food[2].onpointerdown(tap.event(10,10));tap.food[2].onpointerup(tap.event(10,10));tap.food[2].click();tap.baby.click();assert.equal(tap.effect.textContent,'💛');
 assert.equal(tap.map['.pretend-bite'].textContent,'🥣','tapping uses the same bite feedback');
 for(const [releaseX,feeds] of [[140,true],[290,false]]){
  const fast=fixture();
  fast.food[1].onpointerdown(fast.event(10,10));
  fast.food[1].onpointerup(fast.event(releaseX,140));
  fast.food[1].click();
- assert.equal(fast.spoken.filter(s=>s.startsWith('啊嗚')).length,feeds?1:0,'a release is recognized without a move event');
+ assert.equal(fast.spoken.filter(s=>s.startsWith('好好吃')).length,feeds?1:0,'a release is recognized without a move event');
  assert.equal(fast.window.YanClassicShared.state.pretendSession.food,feeds?'🍓':'🍌','a synthetic click cannot select food after a fast release');
 }
 console.log('Pretend drag: successful drop once, miss, tap fallback, pointer cancellation, capture loss, blur, hidden page, mode change and late release passed.');
@@ -147,7 +147,7 @@ replayBath.baby.click();
 assert(replayBath.baby.classList.contains('bath-clean'), 'second bath can finish by tap');
 
 const repeat=fixture();repeat.baby.click();repeat.modes[0].click();
-assert.equal(repeat.effect.textContent,'😋','reselecting feeding preserves its feedback');
+assert.equal(repeat.effect.textContent,'💛','reselecting feeding preserves its feedback');
 assert(repeat.spoken.at(-1).includes('換一種食物'),'fed guidance acknowledges feeding');
 repeat.modes[1].click();repeat.baby.click();repeat.modes[1].click();
 assert.equal(repeat.baby.classList.contains('bath-clean'),true,'reselecting bathing preserves clean feedback');
@@ -203,7 +203,7 @@ for(const mode of [0,1,2]){
  assert(!t.baby.hasPointerCapture(1));assert(!t.food[1].hasPointerCapture(1));
  if(mode===0){t.food[1].onpointerup(t.event(140,140));t.food[1].click();}else {t.baby.onpointerup(t.event(140,150));t.baby.click();}
  assert.equal(t.spoken.length,before,'late release after resize cannot perform the old gesture');
- t.modes[0].click();t.begin();t.food[1].onpointerup(t.event(140,140));assert.equal(t.effect.textContent,'😋','new food drag works after resize');
+ t.modes[0].click();t.begin();t.food[1].onpointerup(t.event(140,140));assert.equal(t.effect.textContent,'💛','new food drag works after resize');
 }
 for(const mode of [1,2]){
  const t=fixture();t.modes[mode].click();t.baby.onpointerdown(t.event(110,150,1));
@@ -303,8 +303,8 @@ for(const action of ['up','cancel','outside','mode','stop','blur','hidden']){
  assert(!t.baby.classList.contains('pretend-scrubbing'),action+' removes scrubbing feedback');
  if(action==='blur'||action==='hidden'){t.baby.onpointermove(t.event(195,150));t.baby.onpointerup(t.event(195,150));t.baby.click();assert.equal(t.effect.textContent,'🫧',action+' cannot finish washing on late events');assert(!t.baby.classList.contains('pretend-scrubbing'),action+' late events cannot restart feedback')}
 }
-const washToFeed=fixture();washToFeed.modes[1].click();washToFeed.baby.onpointerdown(washToFeed.event(110,150));washToFeed.modes[0].click();washToFeed.baby.onpointerup(washToFeed.event(195,150));washToFeed.baby.click();assert(!washToFeed.spoken.some(s=>s.startsWith('啊嗚')),'cancelled washing release cannot feed');washToFeed.begin();washToFeed.food[1].onpointerup(washToFeed.event(140,140));assert.equal(washToFeed.effect.textContent,'😋','new intentional food drag works after cancelled washing');assert.equal(washToFeed.spoken.filter(s=>s.startsWith('啊嗚')).length,1);
-const hugToFeed=fixture();hugToFeed.modes[2].click();hugToFeed.baby.onpointerdown(hugToFeed.event(150,150));hugToFeed.modes[0].click();hugToFeed.baby.onpointerup(hugToFeed.event(150,150));hugToFeed.baby.click();assert(!hugToFeed.spoken.some(s=>s.startsWith('啊嗚')),'cancelled hug release cannot feed after changing activity');assert(!hugToFeed.baby.classList.contains('pretend-hugging'));hugToFeed.begin();hugToFeed.food[1].onpointerup(hugToFeed.event(140,140));assert.equal(hugToFeed.effect.textContent,'😋','new intentional food drag works after cancelled hug');assert.equal(hugToFeed.spoken.filter(s=>s.startsWith('啊嗚')).length,1,'new drag feeds exactly once');
+const washToFeed=fixture();washToFeed.modes[1].click();washToFeed.baby.onpointerdown(washToFeed.event(110,150));washToFeed.modes[0].click();washToFeed.baby.onpointerup(washToFeed.event(195,150));washToFeed.baby.click();assert(!washToFeed.spoken.some(s=>s.startsWith('好好吃')),'cancelled washing release cannot feed');washToFeed.begin();washToFeed.food[1].onpointerup(washToFeed.event(140,140));assert.equal(washToFeed.effect.textContent,'💛','new intentional food drag works after cancelled washing');assert.equal(washToFeed.spoken.filter(s=>s.startsWith('好好吃')).length,1);
+const hugToFeed=fixture();hugToFeed.modes[2].click();hugToFeed.baby.onpointerdown(hugToFeed.event(150,150));hugToFeed.modes[0].click();hugToFeed.baby.onpointerup(hugToFeed.event(150,150));hugToFeed.baby.click();assert(!hugToFeed.spoken.some(s=>s.startsWith('好好吃')),'cancelled hug release cannot feed after changing activity');assert(!hugToFeed.baby.classList.contains('pretend-hugging'));hugToFeed.begin();hugToFeed.food[1].onpointerup(hugToFeed.event(140,140));assert.equal(hugToFeed.effect.textContent,'💛','new intentional food drag works after cancelled hug');assert.equal(hugToFeed.spoken.filter(s=>s.startsWith('好好吃')).length,1,'new drag feeds exactly once');
 const multiWash=fixture();multiWash.modes[1].click();multiWash.baby.onpointerdown(multiWash.event(110,150,1));multiWash.baby.onpointerdown(multiWash.event(110,150,2));multiWash.baby.onpointermove(multiWash.event(195,150,2));assert.equal(multiWash.effect.textContent,'🫧','second finger cannot replace active wash');multiWash.baby.onpointermove(multiWash.event(195,150,1));assert(!multiWash.baby.classList.contains('bath-clean'),'long stroke waits for release');multiWash.baby.onpointerup(multiWash.event(195,150,1));assert(multiWash.baby.classList.contains('bath-clean'),'first finger retains ownership');assert.equal(multiWash.baby.hasPointerCapture(1),false);assert.equal(multiWash.baby.hasPointerCapture(2),false);
 const longCancel=fixture();
 longCancel.modes[1].click();
@@ -330,7 +330,7 @@ for(const action of ['mode','blur','visibilitychange','stop']){
  const f=fixture();f.modes[1].click();f.baby.onpointerdown(f.event(110,150));
  if(action==='mode')f.modes[0].click();else if(action==='stop')f.window.YanPretendPlay.stop();else if(action==='visibilitychange'){f.document.hidden=true;f.listeners.visibilitychange()}else f.listeners.blur();
  f.baby.onpointermove(f.event(195,150));f.baby.onpointerup(f.event(195,150));f.baby.click();
- assert(!f.spoken.some(s=>s.startsWith('搓搓洗洗')||s.startsWith('啊嗚')),action+' blocks late washing/click');
+ assert(!f.spoken.some(s=>s.startsWith('搓搓洗洗')||s.startsWith('好好吃')),action+' blocks late washing/click');
 }
 
 const guided=fixture();
@@ -470,3 +470,17 @@ reopenGuide();
 assert.equal(guided.spoken.at(-1),'點點小碗。','an invalid checkpoint starts a fresh guide');
 assert.equal(JSON.stringify(guideState.pretendSession),beforeGuide);
 console.log('Care guide: save, current action restore, completion restore, replay, and free mode isolation passed.');
+const nextCare=fixture();
+nextCare.window.YanPretendPlay.start(()=>{});
+nextCare.modes[2].click();
+nextCare.baby.onpointerdown(nextCare.event(150,150));
+nextCare.runTimers();
+assert.equal(nextCare.spoken.at(-1),'小兔抱住了，放開手。','staying in a hug speaks the release cue');
+const heldCue=nextCare.window.YanSpeech.id;
+nextCare.baby.onpointerup(nextCare.event(150,150));
+assert(nextCare.cancelled.includes(heldCue),'releasing cancels the old cue');
+assert.equal(nextCare.map['#pretend-forward'].hidden,false);
+assert.equal(nextCare.map['#pretend-forward'].getAttribute('aria-label'),'接著餵飯');
+nextCare.map['#pretend-forward'].click();
+assert.equal(nextCare.spoken.at(-1),'挑一樣食物。','the child controls when the next action begins');
+assert.equal(nextCare.map['#pretend-forward'].hidden,true);

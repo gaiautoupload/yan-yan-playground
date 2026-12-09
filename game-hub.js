@@ -4,7 +4,7 @@ const groups=[["look","👀","觀察探索","看一看，找出目標",[["👂",
 groups.push(['play','🧸','一起玩','躲貓貓、照顧娃娃，自由玩', [['🙈','躲貓貓','看耳朵，找小動物','YanHideSeek'],['🧸','照顧娃娃','餵飯、洗澡、抱抱、睡覺','YanPretendPlay']]]);
 const featuredCategories=['play','action'];
 const quickGames=[['action',0],['play',0],['play',1]];
-const guidedGames=[['seek','🙈','躲貓貓'],['care','🐰','照顧娃娃'],['nest','🪹','幫小鳥搭鳥巢'],['post','💌','森林小郵差'],['brook','🐻','陪小熊過河'],['band','🥁','小小樂隊'],['garden','🌱','種一朵花'],['picnic','🧺','一起去野餐'],['lantern','🏮','點亮小燈籠'],['sail','⛵','小船出航'],['puzzle','🧩','親子拼圖'],['ordering','🪄','圖片排排隊'],['maze','🚜','挖土機迷宮']];
+const guidedGames=[['seek','🙈','躲貓貓'],['care','🐰','照顧娃娃'],['rainbow','🌈','畫一道彩虹'],['duck','🐤','小鴨游泳'],['nest','🪹','幫小鳥搭鳥巢'],['post','💌','森林小郵差'],['brook','🐻','陪小熊過河'],['band','🥁','小小樂隊'],['garden','🌱','種一朵花'],['picnic','🧺','一起去野餐'],['lantern','🏮','點亮小燈籠'],['sail','⛵','小船出航'],['puzzle','🧩','親子拼圖'],['ordering','🪄','圖片排排隊'],['maze','🚜','挖土機迷宮']];
 const libraryCategories=[
  ...featuredCategories.map(id=>groups.find(group=>group[0]===id)),
  ...groups.filter(group=>!featuredCategories.includes(group[0]))
@@ -155,6 +155,7 @@ function enhance(){
   if(guided==='seek')window.YanHideSeek?.start(false,onBack);
   else if(guided==='care')window.YanPretendPlay?.start(onBack);
   else if(guided==='band')window.YanFollowBand?.start(onBack);
+  else if(window.YanFollowHandson?.supports(guided))window.YanFollowHandson.start(guided,onBack);
   else if(window.YanFollowScenes?.supports(guided))window.YanFollowScenes.start(guided,onBack);
   else window.YanFamilyGame?.startGuided(guided,onBack);
  }

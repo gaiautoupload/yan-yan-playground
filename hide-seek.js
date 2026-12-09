@@ -80,12 +80,18 @@ function start(reset=false,onBack){
   discoveredSpot.classList.remove('seek-new');
   discoveredSpot=null;
   screen.classList.remove('seek-showing-found');
+  syncSpots();
   clearHint();
   markTarget();
   if(current()<0){
    complete();
    screen.querySelector('#seek-again').focus({preventScroll:true});
   }else announce(targetText());
+ };
+ const syncSpots=()=>{
+  if(!guided)return;
+  screen.querySelectorAll('[data-spot]').forEach(spot=>
+   spot.setAttribute('aria-disabled',String(!!discoveredSpot||current()<0||opened.has(Number(spot.dataset.spot)))));
  };
  const compareEars=()=>{
   screen.classList.add('seek-compare');
@@ -133,6 +139,7 @@ function start(reset=false,onBack){
   const done=deck.every((f,i)=>f<0||opened.has(i));
   if(guided&&!restoring){
    discoveredSpot=b;
+   syncSpots();
    markTarget(-1);
    screen.classList.add('seek-showing-found');
    picture.textContent=friends[f][0]+' ✓';
@@ -156,7 +163,7 @@ function start(reset=false,onBack){
  screen.querySelector('#seek-again').onclick=()=>start(true,onBack);
  hintButton.onclick=hint;
  screen.querySelector('#seek-voice').onclick=()=>speak(cue?.textContent||targetText());
- restoring=true;for(const i of saved?.opened||[])screen.querySelector('[data-spot="'+i+'"]').onclick();restoring=false;save();
+ restoring=true;for(const i of saved?.opened||[])screen.querySelector('[data-spot="'+i+'"]').onclick();restoring=false;syncSpots();save();
  speak(guided||celebrated?targetText():(saved?'我們繼續找！':'我們玩躲貓貓！')+targetText());
 }
 window.YanHideSeek={start,stop,checkpoint};

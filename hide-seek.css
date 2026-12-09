@@ -114,3 +114,14 @@
 @media (orientation: portrait) {
   .seek-spot { --cover-size: clamp(62px, 20vw, 110px); }
 }
+.seek-guided .bar .iconbtn { min-width: 44px; min-height: 44px; }
+.seek-guided .seek-yard { border-radius: 30px; }
+.seek-guided .seek-spot:nth-child(2) { background-color: #fff0ddaa; }
+.seek-guided .seek-spot:nth-child(3) { background-color: #fff9daaa; }
+.seek-guided .seek-spot:nth-child(4) { background-color: #e8f4faaa; }
+.seek-guided .seek-spot.seek-checked { background-color: #e6f8f5; }
+.seek-guided .seek-spot.seek-open { background-color: #fff5cb; }
+.seek-guided.seek-showing-found .seek-spot.seek-new { background-color: #e0f5d7; }
+.seek-guided.seek-showing-found .seek-spot:not(.seek-open) .seek-cover { opacity: .55; }
+.seek-guided.seek-showing-found #seek-hint { min-width: min(200px, 75%); border-color: #5f9876; }
+.seek-guided .seek-friends > span:not(.found):not(.seek-target) { opacity: .65; }

@@ -38,6 +38,7 @@ function win(title,desc,next,back=menu){
 }
 const woodStopCue='木頭人！放開手！';
 const woodStillCue='木頭人！先別動。';
+const woodStoppedCue='停住了！';
 const woodWarmupCue='綠燈亮了，按住小手。';
 function wood(){
  clean();audio.unlock();audio.play('welcome');const token=session,level=state.woodLevel;
@@ -81,9 +82,9 @@ function wood(){
   const ready=phase==='ready'||phase==='loading',paused=phase==='paused';
   const voiceAvailable=state.voice&&audio.canSpeak();
   signal.className='wood-signal '+phase;
-  signal.textContent=paused?'⏸ 暫停中，按繼續！':ready?(voiceAvailable?'🎧 聽口令，準備！':'⏳ 準備！'):phase==='green'?(warmup?'🟢 按住小手':'🟢 一、二、三！'):'🔴 木頭人！停！';
+  if(phase!=='red')signal.textContent=paused?'⏸ 暫停中，按繼續！':ready?(voiceAvailable?'🎧 聽口令，準備！':'⏳ 準備！'):warmup?'🟢 按住小手':'🟢 一、二、三！';
   mom.classList.toggle('turned',phase==='red');
-  words.textContent=paused?'⏸':ready?'⏳':phase==='green'?'👟 ➜ 🏠':'✋ 🧊';
+  if(phase!=='red')words.textContent=paused?'⏸':ready?'⏳':'👟 ➜ 🏠';
   button.disabled=ready||paused;
   if(ready||paused){
    button.textContent=paused?'⏸ 暫停中':voiceAvailable?'🎧 聽完就開始':'⏳ 等一下';
@@ -107,7 +108,11 @@ function wood(){
   button.classList.toggle('released',phase==='red'&&stoppedOnRed);
   button.classList.toggle('release-needed',needsRelease());
   if(phase==='green')button.textContent=walking?'正在走':'按住前進';
-  if(phase==='red')button.textContent=stoppedOnRed?'停住了！':needsRelease()?'放開小手':'等綠燈';
+  if(phase==='red'){
+   signal.textContent=stoppedOnRed?'🔴 ✓ '+woodStoppedCue:'🔴 木頭人！停！';
+   words.textContent=stoppedOnRed?'✋ ✓':'✋ 🧊';
+   button.textContent=stoppedOnRed?woodStoppedCue:needsRelease()?'放開小手':'等綠燈';
+  }
   if(phase==='green'||phase==='red')button.setAttribute('aria-label',button.textContent);
  }
  function paintProgress(){
@@ -178,7 +183,10 @@ function wood(){
  function releaseHold(input,confirmed=false){
   if(heldInput!==input)return;
   heldInput=null;
-  if(phase==='red'&&confirmed)stoppedOnRed=true;
+  if(phase==='red'&&confirmed){
+   stoppedOnRed=true;
+   audio.voice(woodStoppedCue);
+  }
   if(warmup&&phase==='red'){
    if(confirmed)warmup=false;
    later(green,confirmed?1350:450);
@@ -227,7 +235,7 @@ function wood(){
   paint();
   if(phase==='paused')audio.voice('現在暫停了，按繼續再開始！');
   else if(phase==='green'&&warmup)audio.voice(woodWarmupCue);
-  else if(phase==='red')audio.voice(stoppedOnRed?'停住了，等綠燈。':stopCue());
+  else if(phase==='red')audio.voice(stoppedOnRed?woodStoppedCue:stopCue());
  };
  paint();
  const introRound=round;

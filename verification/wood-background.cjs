@@ -112,8 +112,11 @@ for (const releasedPointer of [1, 2]) {
   'only a deliberate release of the controlling finger displays a check');
  assert.equal(button.classList.contains('release-needed'),releasedPointer===2);
  if(releasedPointer===1){
+  assert.equal(game.spoken.at(-1),'停住了！','a confirmed release replaces the earlier stop instruction');
+  assert.equal(game.node('#wood-words').textContent,'✋ ✓','the large picture confirms the release');
+  assert(game.node('#wood-signal').textContent.includes('🔴'),'the signal remains red during confirmation');
   game.node('#classic-speak').onclick();
-  assert.equal(game.spoken.at(-1),'停住了，等綠燈。','replay confirms a release');
+  assert.equal(game.spoken.at(-1),'停住了！','replay confirms a release');
  }
  game.run();
  assert.equal(game.node('#wood-status').textContent.includes('再試'), releasedPointer === 2,
