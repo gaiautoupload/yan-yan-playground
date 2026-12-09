@@ -2,7 +2,10 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 let audio,screen={},observer,retryButton=null;
 class AudioMock{constructor(){audio=this}pause(){this.paused=true}play(){this.paused=false;return Promise.resolve()}removeAttribute(){this.src=''}load(){}}
 const listeners={};
-const document={hidden:false,body:{appendChild(){}},querySelector:selector=>selector==='#app > .screen'?screen:retryButton&&selector.split(',').includes('#'+retryButton.id)?retryButton:null,getElementById:()=>({}),addEventListener:(name,fn)=>listeners[name]=fn};
+const document={hidden:false,body:{appendChild(){}},querySelector:selector=>{
+ if(selector==='#app > .screen')return screen;
+ return retryButton&&selector.split(',').some(part=>part==='#'+retryButton.id||part==='[id$="-speak"]'&&retryButton.id.endsWith('-speak'))?retryButton:null;
+},getElementById:()=>({}),addEventListener:(name,fn)=>listeners[name]=fn};
 const window={YanClassicShared:{state:{voice:true}}};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../speech.js'),'utf8'),{Audio:AudioMock,document,window,MutationObserver:class{constructor(fn){observer=fn}observe(){}}});
 const speech=window.YanSpeech;
@@ -27,7 +30,7 @@ for(const terminal of ['ended','error']){
  assert.equal(speech.pending,false);assert.equal(starts,expectedStarts,'late playing cannot call onStart');
  assert.equal(finishes,1);speech.cancel();
 }
-for(const id of ['seek-voice','pretend-voice']){
+for(const id of ['seek-voice','pretend-voice','hands-speak']){
  const attributes={'aria-label':'再聽一次'};retryButton={id,title:'原本提示',setAttribute(name,value){attributes[name]=value;if(name==='title')this.title=value},getAttribute(name){return name==='title'?this.title??null:attributes[name]??null},removeAttribute(name){delete attributes[name];if(name==='title')delete this.title}};
  let reason=null;speech.speak('失敗的語音',value=>reason=value);audio.onerror();
  assert.equal(reason,'error');assert.equal(speech.pending,false);
@@ -50,7 +53,7 @@ for(const id of ['seek-voice','pretend-voice']){
  lateAfterEnd();assert.equal(attributes['data-speech-retry'],undefined,'late error after successful completion cannot show retry');
  speech.cancel();
 }
-console.log('Speech errors: both preschool retry buttons, retry playback and stale-error cancellation passed.');
+console.log('Speech errors: preschool retry buttons, retry playback and stale-error cancellation passed.');
 retryButton={id:'seek-voice',title:'new prompt',setAttribute(){}};
 speech.speak('舊句失敗',()=>speech.speak('下一句'));audio.onerror();
 assert.equal(retryButton.title,'new prompt','old failure must not decorate the next speech');speech.cancel();
