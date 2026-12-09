@@ -106,6 +106,7 @@
 .pretend-screen[data-activity=hug] :is(.pretend-hugging,.pretend-hugged) .pretend-hand { visibility: hidden; }
 .pretend-screen[data-activity=hug] .pretend-hand { bottom: 18%; left: 22%; }
 .pretend-hugged .pretend-hug-hearts i { animation: hug-heart .42s ease-out both; }
+.pretend-hug-restored .pretend-hug-hearts i { animation: none; }
 @keyframes hug-heart { from { opacity: .5; scale: .85; } 60% { scale: 1.15; } }
 @media (prefers-reduced-motion: reduce) {
   .pretend-hugged .pretend-hug-hearts i { animation: none; }
@@ -489,6 +490,7 @@
 }
 .pretend-choose-food .pretend-food { border-color: #9a5a3f; background: #fff8de; }
 .pretend-choose-food .pretend-effect { visibility: hidden; }
+.pretend-guided:not(.pretend-doing) .pretend-food { visibility: hidden; }
 .pretend-guided:not(.pretend-doing) .pretend-hand,
 .pretend-guided:not(.pretend-doing) .pretend-food button::after { visibility: hidden; }
 .pretend-screen[data-activity=hug] .pretend-baby { --hug-character-size: clamp(86px, 34vmin, 135px); }

@@ -13,6 +13,13 @@ const activities={
  sleep:{icon:'🌙',label:'睡覺',choose:'點點月亮。',do:'把星星被子拉向小兔。'}
 };
 const foodNames={'🍌':'香蕉','🍓':'草莓','🥣':'粥'};
+const reactions={
+ feed:'好好吃，謝謝你！',
+ bath:'搓搓洗洗，娃娃洗乾淨了！',
+ rinse:'泡泡沖乾淨了，香香的！',
+ hug:'抱緊緊！小兔好開心。',
+ sleep:'被子蓋好了，晚安。'
+};
 const feedReleaseCue='在小兔嘴邊放手。';
 const bathReleaseCue='在浴缸上放手。';
 const blanketReleaseCue='放手，幫小兔蓋被子。';
@@ -24,7 +31,10 @@ function guideCheckpoint(saved){
  if(saved.foodChosen!==undefined&&typeof saved.foodChosen!=='boolean')return null;
  // Older guides already offered the selected food for any active feeding step.
  const foodChosen=care.activity==='feed'&&(saved.foodChosen??saved.doing);
- return {...care,doing:saved.doing,foodChosen,done:[...saved.done]};
+ const outcome={feed:care.fed,bath:care.washed,hug:true,sleep:care.sleeping};
+ const reactionActivity=saved.reaction==='rinse'?'bath':saved.reaction;
+ const reacted=!saved.doing&&saved.done.includes(care.activity)&&outcome[care.activity]&&reactionActivity===care.activity;
+ return {...care,doing:saved.doing,foodChosen,done:[...saved.done],reaction:reacted?saved.reaction:null};
 }
 function start(onBack,restart=false){
  stop();audio.unlock();
@@ -34,12 +44,12 @@ function start(onBack,restart=false){
  const done=new Set(saved?.done);
  let doing=saved?.doing??false;
  let foodChosen=saved?.foodChosen??false;
- let reactionText='';
+ let reaction=saved?.reaction??null;
  const choosingFood=()=>guided&&doing&&activity==='feed'&&!foodChosen;
  const suggested=()=>Object.keys(activities).find(key=>!done.has(key));
  const save=()=>{
   const care={version:1,activity,food,sleeping,washed,fed};
-  if(guided)sh.state.pretendGuideSession={...care,doing,foodChosen,done:[...done]};
+  if(guided)sh.state.pretendGuideSession={...care,doing,foodChosen,done:[...done],reaction};
   else sh.state.pretendSession=care;
   sh.persist();
  };
@@ -76,7 +86,8 @@ function start(onBack,restart=false){
   return '';
  };
  function paint(){
-  baby.classList.remove('pretend-scrubbing','bath-ready','pretend-hugged');
+  baby.classList.remove('pretend-scrubbing','bath-ready','pretend-hugged','pretend-hug-restored');
+  if(reaction==='hug')baby.classList.add('pretend-hugged','pretend-hug-restored');
   bite.classList.remove('pretend-eating');
   const roomProps = { feed: '🪑', bath: '🛁', hug: '🧸', sleep: '🛏️' };
   screen.querySelector('.pretend-bed').textContent = roomProps[activity];
@@ -93,12 +104,14 @@ function start(onBack,restart=false){
   baby.setAttribute('aria-label',activity==='feed'?'餵娃娃吃東西':activity==='bath'?(washed?'再玩一次泡泡':'幫娃娃洗泡泡'):activity==='sleep'?(sleeping?'叫醒娃娃':'拉被子或點一下，哄娃娃睡覺'):'抱抱娃娃');
  }
  function guideCue(speak=true){
+  const reactionText=reaction?reactions[reaction]:'';
   const next=suggested();
   const item=activities[doing?activity:next];
   screen.classList.toggle('pretend-reaction',!!reactionText);
   screen.classList.toggle('pretend-doing',doing);
   screen.classList.toggle('pretend-choose-food',choosingFood());
   baby.setAttribute('aria-disabled',String(!doing||choosingFood()));
+  screen.querySelectorAll('[data-food]').forEach(button=>{button.disabled=!doing});
   screen.querySelectorAll('[data-activity]').forEach(b=>{
    const complete=done.has(b.dataset.activity);
    b.classList.toggle('care-next',!doing&&b.dataset.activity===next);
@@ -125,14 +138,11 @@ function start(onBack,restart=false){
   screen.querySelector('#pretend-again').hidden=doing||!!next;
   return tell(message,speak);
  }
- function feedback(text,complete=true){
-  if(guided&&complete){done.add(activity);doing=false}
+ function feedback(key){
+  if(guided){done.add(activity);doing=false;reaction=key}
   save();
-  if(!guided)tell(text);
-  else if(complete){
-   reactionText=text;
-   guideCue();
-  }
+  if(guided)guideCue();
+  else tell(reactions[key]);
  }
  let completedStrokeDistance=0;
  let drag=null,wash=null,hugging=null,blanketDrag=null,suppressBabyClick=false;const listeners=new AbortController();
@@ -164,7 +174,7 @@ function start(onBack,restart=false){
  function finishWashing(){
   completedStrokeDistance=0;
   washed=true;
-  paint();audio.play('pop');feedback('搓搓洗洗，娃娃洗乾淨了！');
+  paint();audio.play('pop');feedback('bath');
  }
  function bathReady(bubbles,strokeDistance=0){
   return completedStrokeDistance+strokeDistance>=80
@@ -177,12 +187,12 @@ function start(onBack,restart=false){
   bite.textContent=food;
   void bite.offsetWidth;
   bite.classList.add('pretend-eating');
-  audio.play('pop');feedback('好好吃，謝謝你！');
+  audio.play('pop');feedback('feed');
  }
  function hugDoll(){
   baby.classList.add('pretend-hugged');
   audio.play('pop');
-  feedback('抱緊緊！小兔好開心。');
+  feedback('hug');
  }
  function endBlanketDrag(){
   const {id}=blanketDrag;
@@ -195,7 +205,8 @@ function start(onBack,restart=false){
  function setSleeping(next){
   sleeping=next;
   paint();audio.play('tap');
-  feedback(sleeping?'被子蓋好了，晚安。':'早安！我們再一起玩。',sleeping);
+  if(sleeping)feedback('sleep');
+  else{save();tell('早安！我們再一起玩。')}
  }
  function cancelDrag(){
   showReleaseReady('pretend-hugging',false);
@@ -215,7 +226,7 @@ function start(onBack,restart=false){
  const prompts={feed:'把食物送到小兔嘴邊。也可以點小兔餵一口。',bath:'洗澡囉！在泡泡上搓搓，也可以點一下。',hug:'按住娃娃，抱緊緊！放開再抱一次。',sleep:'把被子拉向娃娃，或點一下，陪他睡覺。'};
  function chooseActivity(key){
   if(!live())return;
-  reactionText='';
+  reaction=null;
   cancelDrag();
   const previouslyDoing=doing;
   doing=guided;
@@ -227,7 +238,7 @@ function start(onBack,restart=false){
   if(guided)guideCue();else tell(prompt());
  }
  screen.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>chooseActivity(b.dataset.activity));
- if(forward)forward.onclick=()=>{const next=suggested();if(reactionText&&next)chooseActivity(next)};
+ if(forward)forward.onclick=()=>{const next=suggested();if(reaction&&next)chooseActivity(next)};
  function reaches(event, element, margin=14){
   const bounds=element.getBoundingClientRect();
   return event.clientX>=bounds.left-margin && event.clientX<=bounds.right+margin
@@ -378,7 +389,8 @@ function start(onBack,restart=false){
   if(activity==='bath'){completedStrokeDistance=0;washed=!washed}
   else if(activity==='sleep'){setSleeping(!sleeping);return}
   paint();audio.play('pop');
-  feedback(washed?'泡泡沖乾淨了，香香的！':'搓搓泡泡，洗洗小手！',washed);
+  if(washed)feedback('rinse');
+  else{save();tell('搓搓泡泡，洗洗小手！')}
  };
  const back=screen.querySelector('#pretend-home');
  const hub=window.YanGameHub;
@@ -395,7 +407,7 @@ function start(onBack,restart=false){
   if(release&&spoken)releaseSpeechId=window.YanSpeech?.id??null;
  };
  paint();save();
- if(guided){screen.querySelector('#pretend-again').onclick=()=>start(onBack,true);guideCue()}
+ if(guided){screen.querySelector('#pretend-again').onclick=()=>start(onBack,true);guideCue(!reaction)}
  else tell(saved?prompt():'我們來照顧小兔娃娃！想玩哪一個都可以。');
 }
 window.YanPretendPlay={start,stop,checkpoint};
