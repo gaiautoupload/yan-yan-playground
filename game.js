@@ -280,7 +280,7 @@ function stepGuide(q){
  const replay=()=>{stop();if(live()&&message)say(message)};
  return {
   update(icon,text){
-   picture.textContent=icon;label.textContent=text;
+   picture.replaceChildren(icon);label.textContent=text;
    if(text===message)return;
    message=text;stop();
    if(state.voice!==false)timer=setTimeout(replay,240);
@@ -325,11 +325,26 @@ function start(returnToLibrary){solved=false;errors=0;selected=null;matches=[];f
 
 // Tap-to-swap and drag-to-swap. No written instructions are required to solve.
 function renderOrdering(board,q){
+ function growthImage(card){
+  return q.story.name==='蘋果樹長大'?`./assets/apple-growth-${card.key}.svg`:'';
+ }
  function storyPicture(card){
-  if(q.story.name!=='蘋果樹長大')return card.icon;
-  const stage=q.story.items.indexOf(card.icon);
-  if(stage<0)return card.icon;
-  return `<img src="./assets/apple-growth-${stage}.svg" alt="" draggable="false" style="width:1.3em;height:1.3em;vertical-align:middle;pointer-events:none">`;
+  const src=growthImage(card);
+  return src?`<img src="${src}" alt="" draggable="false" style="width:1.3em;height:1.3em;vertical-align:middle;pointer-events:none">`:card.icon;
+ }
+ function orderStepPicture(card,action){
+  const preview=document.createElement('span');
+  preview.className='order-step-picture';
+  const src=growthImage(card);
+  if(src){
+   const img=document.createElement('img');
+   img.src=src;img.alt='';
+   preview.append(img);
+  }else preview.append(card.icon);
+  const mark=document.createElement('span');
+  mark.textContent=action==='pick'?'👆':action==='place'?'◎':'↶';
+  preview.append(mark);
+  return preview;
  }
  let picked=null,down=null;
  const goal=q.correct.map(card=>card.key);
@@ -360,11 +375,12 @@ function renderOrdering(board,q){
   if(q.guide){
    const cue=swapCue(q.cards.map(card=>card.key),goal,picked);
    if(!cue){q.guide.stop();return}
-   track.querySelector(`[data-order="${cue.target}"]`)?.classList.add('step-target');
-   const picture=q.stepVoices[q.cards[cue.target].key];
-   if(cue.action==='pick')q.guide.update('👆','先點「'+picture+'」這張圖。');
-   else if(cue.action==='place')q.guide.update('🎯','再點亮亮的位置，交換圖片。');
-   else q.guide.update('↩️','這張已經排好，再點一下放回去。');
+   track.querySelector(`[data-order="${cue.target}"]`)?.classList.add('step-target','step-'+cue.action);
+   const card=q.cards[picked??cue.target];
+   const preview=orderStepPicture(card,cue.action);
+   if(cue.action==='pick')q.guide.update(preview,'點「'+q.stepVoices[card.key]+'」這張圖。');
+   else if(cue.action==='place')q.guide.update(preview,'點亮亮的圓圈，交換圖片。');
+   else q.guide.update(preview,'這張排好了，再點一下放回去。');
   }
  }
  function select(i){if(solved||game!==q)return;

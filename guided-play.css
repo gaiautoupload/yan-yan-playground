@@ -80,7 +80,27 @@
 .guided-play .order-card.step-target { background: #fff2bf; }
 .guided-play .order-card.placed:not(.step-target) { border-color: #67a985; }
 .guided-play .order-card.picked { background: #f0e1ff; }
-.guided-done-back { margin-top: 8px; width: 100%; }
+.guided-play .order-card .order-num { display: none; }
+.order-step-picture { display: inline-flex; align-items: center; gap: 2px; }
+.order-step-picture img { width: clamp(28px, 10vw, 42px); border: 0; border-radius: 8px; }
+.order-step-picture > span { color: #754120; }
+.guided-play .order-card.step-place::after {
+  content: '◎' / '';
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: 4px;
+  top: 4px;
+  width: clamp(21px, 6vmin, 29px);
+  aspect-ratio: 1;
+  border: 2px solid white;
+  border-radius: 50%;
+  color: #754120;
+  background: #ffed9f;
+  font: 900 clamp(15px, 4vmin, 22px)/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+.guided-play .guided-done-back { margin-top: 8px; width: 100%; min-height: 44px; }
 .hub-guided { display: grid; gap: 5px; }
 .hub-guided h2 { margin: 0; font-size: 18px; color: #584272; }
 .hub-guided .hub-quick-card { min-height: clamp(74px, 14dvh, 108px); }
@@ -733,8 +753,18 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .guided-play .puzzle-grid { width: min(42vw, 53dvh); height: min(42vw, 53dvh); }
   .guided-play :is(.puzzle-info, .puzzle-tools) { width: auto; }
-  .guided-play .order-scene { display: flex; }
-  .guided-play .order-track { height: 32dvh; }
+  .guided-play .order-shell {
+    display: grid;
+    grid-template: "story undo" auto "cards cards" minmax(0, 1fr) "arrows arrows" auto / minmax(0, 1fr) auto;
+    width: min(100%, 620px);
+    margin-inline: auto;
+  }
+  .guided-play .order-scene { grid-area: story; display: flex; min-width: 0; width: 100%; }
+  .guided-play .order-checkpoint { grid-area: undo; width: auto; }
+  .guided-play .order-track { grid-area: cards; width: 100%; height: 100%; }
+  .guided-play .order-arrows { grid-area: arrows; width: 100%; }
+  .guided-play .order-progress { display: none; }
+  .guided-play .order-emoji { font-size: clamp(32px, 14dvh, 58px); }
   .guided-play .step-strip { grid-template-columns: auto minmax(0,1fr) auto; padding-block: 2px; }
   .guided-play .step-strip img { width: 32px; }
   .guided-play .step-strip #speak { height: 44px; }
