@@ -276,7 +276,7 @@ function start(onBack,restart=false){
    cancelDrag();
    if(hit){food=b.dataset.food;feedDoll()}
    else if(moved){
-    if(choosingFood())guideCue();
+    if(guided)guideCue();
     else tell('再試一次，拖到小兔嘴邊。');
    }
   };
