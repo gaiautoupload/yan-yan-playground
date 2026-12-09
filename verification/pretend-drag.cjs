@@ -520,5 +520,10 @@ directCare.food[1].onpointerup(directCare.event(140,140));
 assert(!directCare.modes[0].classList.contains('care-done'),'a late release still cannot feed');
 directCare.begin();
 assert.equal(directCue(),'在小兔嘴邊放手。');
+directCare.runTimers();
+assert.equal(directCare.spoken.at(-1),'在小兔嘴邊放手。','holding food at the target plays the release cue');
+const directReleaseVoice=directCare.window.YanSpeech.id;
 directCare.food[1].onpointerup(directCare.event(140,140));
 assert.equal(directCue(),'好好吃，謝謝你！','a new direct drag feeds normally');
+
+assert(directCare.cancelled.includes(directReleaseVoice),'feeding cancels the release cue before the success response');
