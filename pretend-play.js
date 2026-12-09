@@ -60,7 +60,7 @@ function start(onBack,restart=false){
  <div class="pretend-window" aria-hidden="true">☀️ ☁️</div><div class="pretend-rug" aria-hidden="true"></div>
  <button class="pretend-baby" id="pretend-baby" aria-label="抱抱娃娃">
  <span class="bath-tub" aria-hidden="true"><i></i></span><span class="bath-foam" aria-hidden="true"><i></i><i></i><i></i></span><span class="bath-check" aria-hidden="true">✓</span><span class="bath-sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span><span class="pretend-pillow" aria-hidden="true"></span>
- <span class="pretend-face" aria-hidden="true"><span class="plush-body"></span><span class="plush-ear"></span><span class="plush-ear plush-ear-right"></span><span class="plush-paw"></span><span class="plush-paw plush-paw-right"></span><span class="plush-head"><i class="plush-eye"></i><i class="plush-eye plush-eye-right"></i><i class="plush-nose"></i><i class="plush-smile"></i><span class="pretend-bite"></span></span><span class="plush-arm"></span><span class="plush-arm plush-arm-right"></span><span class="plush-hug-mark">💗</span></span>
+ <span class="pretend-face" aria-hidden="true"><span class="plush-body"></span><span class="plush-ear"></span><span class="plush-ear plush-ear-right"></span><span class="plush-paw"></span><span class="plush-paw plush-paw-right"></span><span class="plush-head"><i class="plush-eye"></i><i class="plush-eye plush-eye-right"></i><i class="plush-nose"></i><i class="plush-smile"></i><span class="pretend-feeding-guide"></span><span class="pretend-bite"></span></span><span class="plush-arm"></span><span class="plush-arm plush-arm-right"></span><span class="plush-hug-mark">💗</span></span>
  <span class="blanket-target" aria-hidden="true"></span><span class="pretend-blanket" aria-hidden="true"><span class="blanket-star">★</span><span class="blanket-handle"><i>←</i><b>✓</b></span></span><span class="pretend-effect" aria-hidden="true">💛</span><span class="pretend-hug-hearts" aria-hidden="true"><i>💗</i><i>💛</i></span><span class="pretend-hug-check" aria-hidden="true">✓</span><span class="pretend-hand" aria-hidden="true">👆</span>
  </button>
  <div class="pretend-bed" aria-hidden="true">🛏️</div><div class="pretend-food" aria-label="選擇食物" hidden><button data-food="🍌" aria-label="選香蕉">🍌</button><button data-food="🍓" aria-label="選草莓">🍓</button><button data-food="🥣" aria-label="選粥">🥣</button></div>
@@ -105,11 +105,14 @@ function start(onBack,restart=false){
  }
  function guideCue(speak=true){
   const reactionText=reaction?reactions[reaction]:'';
+  const movingFood=drag?.moved?drag.button.dataset.food:null;
+  const pickFood=choosingFood()&&!movingFood;
+  const shownFood=movingFood||food;
   const next=suggested();
   const item=activities[doing?activity:next];
   screen.classList.toggle('pretend-reaction',!!reactionText);
   screen.classList.toggle('pretend-doing',doing);
-  screen.classList.toggle('pretend-choose-food',choosingFood());
+  screen.classList.toggle('pretend-choose-food',pickFood);
   baby.setAttribute('aria-disabled',String(!doing||choosingFood()));
   screen.querySelectorAll('[data-food]').forEach(button=>{button.disabled=!doing});
   screen.querySelectorAll('[data-activity]').forEach(b=>{
@@ -121,10 +124,10 @@ function start(onBack,restart=false){
   });
   let line=item?(doing?item.do:item.choose):'小兔好開心，謝謝你！';
   const release=doing&&releaseCue();
-  const pictures={feed:`${food} → 🐰`,bath:'🖐️ ↔ 🫧',hug:'🫶 → 🐰',sleep:'🐰 ← ⭐'};
+  const pictures={feed:`${shownFood} → 🐰`,bath:'🖐️ ↔ 🫧',hug:'🫶 → 🐰',sleep:'🐰 ← ⭐'};
   if(doing&&activity==='feed'){
-   line=choosingFood()?'挑一樣食物。':`把${foodNames[food]}送到小兔嘴邊。`;
-   if(choosingFood())pictures.feed='🍌 🍓 🥣';
+   line=pickFood?'挑一樣食物。':`把${foodNames[shownFood]}送到小兔嘴邊。`;
+   if(pickFood)pictures.feed='🍌 🍓 🥣';
   }
   if(release)line=release;
   const releasePicture=release===feedReleaseCue?`${drag.button.dataset.food} 🖐️ ↑ ✓`:'🖐️ ↑ ✓';
@@ -148,7 +151,7 @@ function start(onBack,restart=false){
  let drag=null,wash=null,hugging=null,blanketDrag=null,suppressBabyClick=false;const listeners=new AbortController();
  let releaseSpeechId=null,releaseSpeechTimer=null;
  function showReleaseReady(className,ready){
-  if(baby.classList.contains(className)===ready)return;
+  if(baby.classList.contains(className)===ready)return false;
   baby.classList.toggle(className,ready);
   if(!ready){
    clearTimeout(releaseSpeechTimer);releaseSpeechTimer=null;
@@ -162,6 +165,7 @@ function start(onBack,restart=false){
     if(live()&&doing&&releaseCue()&&guideCue())releaseSpeechId=window.YanSpeech?.id??null;
    },420);
   }
+  return true;
  }
  function endWash(keepBubbles) {
   const stroke = wash;
@@ -218,8 +222,9 @@ function start(onBack,restart=false){
   if(blanketDrag){suppressBabyClick=true;endBlanketDrag()}
   const old=drag;
   drag=null;
+  if(old?.speechId!=null)window.YanSpeech?.cancelIf(old.speechId);
   screen.querySelector('.pretend-drag-food')?.remove();
-  showReleaseReady('pretend-drop-ready',false);
+  if(!showReleaseReady('pretend-drop-ready',false)&&old?.moved&&guided&&doing)guideCue(false);
   if(old&&old.button.hasPointerCapture(old.id))old.button.releasePointerCapture(old.id);
  }
  cleanup=()=>{cancelDrag();listeners.abort()};
@@ -256,11 +261,12 @@ function start(onBack,restart=false){
   b.onpointermove=e=>{
    if(!drag||drag.id!==e.pointerId||drag.button!==b)return;
    if(!live()||activity!=='feed'){cancelDrag();return}
-   if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+   const firstMove=!drag.moved;
+   if(firstMove&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
    drag.moved=true;suppressClick=true;e.preventDefault();
    let ghost=screen.querySelector('.pretend-drag-food');if(!ghost){ghost=document.createElement('span');ghost.className='pretend-drag-food';ghost.setAttribute('aria-hidden','true');ghost.textContent=b.dataset.food;screen.appendChild(ghost)}
    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
-   showReleaseReady('pretend-drop-ready',reaches(e,head));
+   if(!showReleaseReady('pretend-drop-ready',reaches(e,head))&&firstMove&&guided)guideCue(false);
   };
   b.onpointerup=e=>{
    if(!drag||drag.id!==e.pointerId||drag.button!==b)return;
@@ -405,6 +411,7 @@ function start(onBack,restart=false){
   const release=releaseCue();
   const spoken=guided?guideCue():tell(release||prompt());
   if(release&&spoken)releaseSpeechId=window.YanSpeech?.id??null;
+  else if(guided&&drag?.moved&&spoken)drag.speechId=window.YanSpeech?.id;
  };
  paint();save();
  if(guided){screen.querySelector('#pretend-again').onclick=()=>start(onBack,true);guideCue(!reaction)}
