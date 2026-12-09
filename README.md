@@ -1,6 +1,6 @@
 # 彥彥配對樂園
 
-主線遊戲版本：Release 532。[開啟彥彥配對樂園](https://yan-yan-playground-pioter.vercel.app)
+主線遊戲版本：Release 533。[開啟彥彥配對樂園](https://yan-yan-playground-pioter.vercel.app)
 
 遊戲圖書館上方的耳機和玩偶按鈕分別帶到「跟著玩」和「自由玩」。「跟著玩」有十六張圖卡，木頭人、躲貓貓和照顧娃娃也可以從「自由玩」直接開啟。從這兩區選遊戲後，返回會回到剛才的圖卡。從首頁進入時，房子圖示會帶你回首頁。
 

@@ -54,7 +54,7 @@
 .seek-target .seek-face{transform:translateX(-14px)}
 .seek-target small{visibility:hidden}
 .seek-compare .seek-target .seek-ear-example{transform:translateY(-50%) scale(.68);filter:drop-shadow(0 0 4px #af6519)}
-.seek-compare .seek-clue{filter:drop-shadow(0 0 4px #875322)}
+.seek-compare .seek-clue{filter:drop-shadow(0 1px 1px #694d42)}
 @media(orientation:landscape) and (max-height:500px){.seek-spot{--cover-size:clamp(48px,20dvh,65px)}}
 .seek-yard {
   background: radial-gradient(ellipse at 14% 66%, #c5e5b7 0 28%, transparent 29%),
@@ -105,7 +105,7 @@
   height: 37px; padding-inline: 5px; border-radius: 13px; background: #fffdf3;
 }
 .seek-compare .seek-cue .seek-cue-ears {
-  width: 65px; margin-inline: 0; transform: scale(.88);
+  width: 65px; margin-inline: 0; transform: scale(.96);
 }
 .seek-pointing .seek-cue .follow-picture { white-space: nowrap; }
 .seek-pointing .seek-peek .seek-hand {
