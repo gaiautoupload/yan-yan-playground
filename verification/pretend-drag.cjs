@@ -527,3 +527,17 @@ directCare.food[1].onpointerup(directCare.event(140,140));
 assert.equal(directCue(),'好好吃，謝謝你！','a new direct drag feeds normally');
 
 assert(directCare.cancelled.includes(directReleaseVoice),'feeding cancels the release cue before the success response');
+
+const switchedCare=fixture();
+switchedCare.window.YanPretendPlay.start(()=>{});
+switchedCare.modes[0].click();
+switchedCare.begin();
+assert.equal(switchedCare.map['.follow-cue strong'].textContent,'在小兔嘴邊放手。');
+switchedCare.modes[1].click();
+const bathPrompt=switchedCare.map['.follow-cue strong'].textContent;
+const speechCount=switchedCare.spoken.length;
+switchedCare.runTimers();
+switchedCare.food[1].onpointerup(switchedCare.event(140,140));
+assert.equal(switchedCare.spoken.length,speechCount,'switching activities cancels a pending feeding release cue');
+assert.equal(switchedCare.spoken.at(-1),bathPrompt);
+assert(!switchedCare.modes[0].classList.contains('care-done'),'late release cannot feed during bath');
