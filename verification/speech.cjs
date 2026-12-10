@@ -30,7 +30,7 @@ for(const terminal of ['ended','error']){
  assert.equal(speech.pending,false);assert.equal(starts,expectedStarts,'late playing cannot call onStart');
  assert.equal(finishes,1);speech.cancel();
 }
-for(const id of ['seek-voice','pretend-voice','hands-speak']){
+for(const id of ['seek-voice','pretend-voice','hands-speak','scene-speak']){
  const attributes={'aria-label':'再聽一次'};retryButton={id,title:'原本提示',setAttribute(name,value){attributes[name]=value;if(name==='title')this.title=value},getAttribute(name){return name==='title'?this.title??null:attributes[name]??null},removeAttribute(name){delete attributes[name];if(name==='title')delete this.title}};
  let reason=null;speech.speak('失敗的語音',value=>reason=value);audio.onerror();
  assert.equal(reason,'error');assert.equal(speech.pending,false);
