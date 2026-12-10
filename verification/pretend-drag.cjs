@@ -541,3 +541,15 @@ switchedCare.food[1].onpointerup(switchedCare.event(140,140));
 assert.equal(switchedCare.spoken.length,speechCount,'switching activities cancels a pending feeding release cue');
 assert.equal(switchedCare.spoken.at(-1),bathPrompt);
 assert(!switchedCare.modes[0].classList.contains('care-done'),'late release cannot feed during bath');
+
+const hiddenCare=fixture();
+hiddenCare.window.YanPretendPlay.start(()=>{});
+const beforeBackground=hiddenCare.spoken.length;
+hiddenCare.document.hidden=true;
+hiddenCare.listeners.visibilitychange();
+hiddenCare.modes[1].click();
+const backgroundCue=hiddenCare.map['.follow-cue strong'].textContent;
+assert.equal(hiddenCare.spoken.length,beforeBackground,'an action arriving in the background cannot start narration');
+hiddenCare.document.hidden=false;
+hiddenCare.map['#pretend-voice'].click();
+assert.equal(hiddenCare.spoken.at(-1),backgroundCue,'the current cue can be replayed on return');

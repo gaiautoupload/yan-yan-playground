@@ -76,7 +76,7 @@ function start(onBack,restart=false){
  const tell=(text,speak=true)=>{
   if(!live())return false;
   screen.querySelector('.pretend-status').textContent=text;
-  return speak&&sh.say(text);
+  return speak&&!document.hidden&&sh.say(text);
  };
  const releaseCue=()=>{
   if(baby.classList.contains('pretend-drop-ready'))return feedReleaseCue;
