@@ -48,7 +48,7 @@ function start(onBack,song=0){
   });
   score.forEach((slot,i)=>slot.classList.toggle('band-slot-next',i===step));
   again.hidden=!!note;
-  sh.say(cue);
+  if(!document.hidden)sh.say(cue);
  }
  pads.forEach(b=>b.onclick=()=>{
   if(!screen.isConnected||playing||step===notes.length)return;
