@@ -132,7 +132,8 @@ function start(reset=false,onBack){
   hintButton.textContent=last?'🐰 🐱 🐶':'👣 ➜';
   hintButton.setAttribute('aria-label',last?'看看三位朋友':'找下一位朋友');
   if(newlyFound)hintButton.focus({preventScroll:true});
-  guide('找到'+friends[friend][1]+'了！',newlyFound);
+  const nextCue=last?'點下面的動物。':'點下面的腳印。';
+  guide('找到'+friends[friend][1]+'了！'+nextCue,newlyFound);
  };
  const hint=()=>{
   if(!live())return;
