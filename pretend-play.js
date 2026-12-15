@@ -139,7 +139,8 @@ function start(onBack,restart=false){
   forward.textContent=next?activities[next].icon+' ➜':'➜';
   forward.setAttribute('aria-label',next?'接著'+activities[next].label:'下一個照顧動作');
   screen.querySelector('#pretend-again').hidden=doing||!!next;
-  return tell(message,speak);
+  const spokenMessage=reactionText&&next?reactionText+'點右邊的箭頭。':message;
+  return tell(spokenMessage,speak);
  }
  function feedback(key){
   if(guided){done.add(activity);doing=false;reaction=key}

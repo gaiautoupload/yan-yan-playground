@@ -366,9 +366,9 @@ assert(guided.modes[3].classList.contains('care-done'),'putting the doll to bed 
 assert.equal(guided.map['.follow-cue strong'].textContent,'被子蓋好了，晚安。');
 assert(guided.modes[0].classList.contains('care-next'),'the next suggestion lights up while the bunny reacts');
 guided.runTimers();
-assert.equal(guided.spoken.at(-1),'被子蓋好了，晚安。','the next prompt waits for an activity to be chosen');
+assert.equal(guided.spoken.at(-1),'被子蓋好了，晚安。點右邊的箭頭。','the next prompt waits for an activity to be chosen');
 guided.map['#pretend-voice'].click();
-assert.equal(guided.spoken.at(-1),'被子蓋好了，晚安。','replay reads the reaction without advancing');
+assert.equal(guided.spoken.at(-1),'被子蓋好了，晚安。點右邊的箭頭。','replay reads the reaction without advancing');
 guided.baby.click();
 assert(guided.screen.classList.contains('is-asleep'),'extra tap during the next prompt does not undo the completed step');
 assert.equal(JSON.stringify(guided.window.YanClassicShared.state.pretendSession),beforeGuide,'guided play leaves free play progress intact');
