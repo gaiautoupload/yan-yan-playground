@@ -987,3 +987,41 @@
 }
 .snowman-face[hidden] { display: none; }
 .snowman-hat { position: absolute; left: 50%; bottom: 83%; translate: -50% 0; line-height: 1; }
+.toy-screen { background: #fff2e5; gap: 8px; }
+.toy-screen[data-toy=telescope] { background: #eae7ff; }
+.toy-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  overflow: hidden;
+  border: 4px solid white;
+  border-radius: 28px;
+  background: radial-gradient(ellipse at 50% 70%, #fff7cb, #fbcfe0);
+}
+[data-toy=telescope] .toy-stage { background: radial-gradient(circle, #5d5a96, #33345e); }
+.toy-picture {
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  font-size: clamp(38px, min(16vw, 16dvh), 108px);
+  transform: scale(var(--toy-grow, 1));
+  transition: transform .18s ease-out;
+}
+.toy-photo { background: #5d5a96; border: 8px solid #fff8ef; border-bottom-width: 18px; border-radius: 12px; padding: 6px 14px; }
+.toy-progress { color: #704664; background: #fffaf0; border-radius: 16px; padding: 4px 14px; margin: 6px; letter-spacing: .25em; }
+.toy-action {
+  flex: none;
+  align-self: center;
+  min-width: 112px;
+  min-height: 54px;
+  border: 3px solid white;
+  border-radius: 22px;
+  background: #ffe1a7;
+  color: #553653;
+  font-size: 30px;
+  touch-action: manipulation;
+}
+.toy-action:active { background: #ffd38c; }
+@media (prefers-reduced-motion: reduce) { .toy-picture { transition: none; } }

@@ -573,6 +573,13 @@
 .plush-nose { background: #ba7b76; }
 .plush-smile { left: 39%; width: 22%; border-color: #98615d; }
 .plush-hug-mark { color: #bf657e; }
+.plush-ear { background: #fff1e6; }
+.plush-ear::after { background: #f1c1cb; inset: 18% 27%; }
+.plush-head { background: #fff7ed; border-radius: 49% 49% 46% 46%; }
+.plush-eye { top: 48%; width: 6%; height: 8%; background: #705359; box-shadow: none; }
+.plush-nose { top: 58%; left: 47%; width: 6%; height: 5%; background: #c58691; }
+.plush-smile { top: 61%; left: 42%; width: 16%; height: 13%; border-color: #a4767e; }
+.plush-body { background: #edc3d6; }
 .pretend-guided .bar .iconbtn { min-width: 44px; min-height: 44px; }
 .pretend-guided .follow-cue strong { flex: 0 1 auto; min-width: 0; }
 .pretend-guided #pretend-forward {
